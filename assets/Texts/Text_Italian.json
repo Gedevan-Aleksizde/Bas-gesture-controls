@@ -1,0 +1,114 @@
+{
+  "$type": "ThunderRoad.TextData, ThunderRoad",
+  "id": "Italian",
+  "version": 1,
+  "textGroups": [
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOpt",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Method",
+          "text": "Gesto"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block",
+          "text": "Disattiva input normale"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "Disattivato"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PalmForward",
+          "text": "Palmo in avanti"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PointUp",
+          "text": "Indicare verso l’alto"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "OpenBook",
+          "text": "Aprire un libro"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Swipe",
+          "text": "Scorrimento mano sinistra"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightThumb",
+          "text": "Pollice destro"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftThumb",
+          "text": "Pollice sinistro"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel_desc",
+          "text": "Mantieni la posa per 0,5 secondi. La ruota resta aperta finché non cambi posa. Predefinito: Palmo in avanti."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book_desc",
+          "text": "Durante il gesto, una scia segue la punta dell’indice sinistro. Unisci le mani aperte all’altezza del petto per 0,5 secondi, poi separale con i palmi verso l’alto. Riuniscile per chiudere. Alternativa: con l’indice sinistro teso all’altezza degli occhi, sposta la mano a sinistra per aprire e a destra per chiudere. Predefinito: Aprire un libro."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm_desc",
+          "text": "Puntando l’interfaccia, stendi il pollice destro, piegalo per premere e stendilo per rilasciare. Predefinito: Pollice destro."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll_desc",
+          "text": "Puntando l’interfaccia, piega il pollice sinistro per scorrere in basso e stendilo per scorrere in alto. Da fermo non scorre. Predefinito: Pollice sinistro."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block_desc",
+          "text": "Blocca l’input normale di questa azione quando il gesto è attivo. Predefinito: Disattivato."
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOptCat",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftWheel",
+          "text": "Ruota magica sinistra"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightWheel",
+          "text": "Ruota magica destra"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book",
+          "text": "Libro del menu"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm",
+          "text": "Conferma interfaccia"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll",
+          "text": "Scorrimento interfaccia"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "$type": "ThunderRoad.TextData, ThunderRoad",
+  "id": "English",
+  "version": 1,
+  "textGroups": [
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOpt",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Method",
+          "text": "Gesture"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block",
+          "text": "Disable normal input"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "Disabled"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PalmForward",
+          "text": "Palm forward"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PointUp",
+          "text": "Point upward"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "OpenBook",
+          "text": "Open a book"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Swipe",
+          "text": "Left-hand swipe"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightThumb",
+          "text": "Right thumb"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftThumb",
+          "text": "Left thumb"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel_desc",
+          "text": "Hold the selected pose for 0.5 seconds. The wheel stays open until the pose is released. Default is Palm forward."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book_desc",
+          "text": "During a swipe, a trail follows the left index fingertip. Join open hands at chest height for 0.5 seconds, then separate them with palms upward. Bring the hands together to close. Alternatively, swipe the pointing left hand left at eye height to open, then right to close. Default is Open a book."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm_desc",
+          "text": "While pointing at UI, extend the right thumb, then bend it to press and extend it to release. Default is Right thumb."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll_desc",
+          "text": "While pointing at UI, bend the left thumb to scroll down and extend it to scroll up. A resting thumb does not scroll. Default is Left thumb."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block_desc",
+          "text": "Suppress normal input for this operation while its gesture method is enabled. Default is Disabled."
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOptCat",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftWheel",
+          "text": "Left spell wheel"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightWheel",
+          "text": "Right spell wheel"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book",
+          "text": "Menu book"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm",
+          "text": "UI confirmation"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll",
+          "text": "UI scrolling"
+        }
+      ]
+    }
+  ]
+}

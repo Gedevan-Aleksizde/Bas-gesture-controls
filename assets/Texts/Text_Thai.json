@@ -1,0 +1,114 @@
+{
+  "$type": "ThunderRoad.TextData, ThunderRoad",
+  "id": "Thai",
+  "version": 1,
+  "textGroups": [
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOpt",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Method",
+          "text": "ท่าทาง"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block",
+          "text": "ปิดอินพุตปกติ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "ปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PalmForward",
+          "text": "หันฝ่ามือไปข้างหน้า"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PointUp",
+          "text": "ชี้นิ้วขึ้น"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "OpenBook",
+          "text": "เปิดหนังสือ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Swipe",
+          "text": "ปัดมือซ้าย"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightThumb",
+          "text": "นิ้วโป้งขวา"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftThumb",
+          "text": "นิ้วโป้งซ้าย"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel_desc",
+          "text": "ค้างท่าที่เลือกไว้ 0.5 วินาทีเพื่อเปิดวงล้อ วงล้อจะเปิดอยู่จนกว่าจะเปลี่ยนท่า ค่าเริ่มต้นคือหันฝ่ามือไปข้างหน้า"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book_desc",
+          "text": "ระหว่างปัดมือ จะมีเส้นแสดงวิถีตามปลายนิ้วชี้ซ้าย ประกบมือที่กางไว้ระดับอกค้าง 0.5 วินาที แล้วแยกมือโดยหงายฝ่ามือเพื่อเปิด ประกบมือเพื่อปิด อีกวิธีคือเหยียดนิ้วชี้ซ้ายระดับสายตา ปัดไปทางซ้ายเพื่อเปิดและทางขวาเพื่อปิด ค่าเริ่มต้นคือเปิดหนังสือ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm_desc",
+          "text": "ขณะชี้ที่ส่วนติดต่อ ให้เหยียดนิ้วโป้งขวาแล้วงอเพื่อกด และเหยียดเพื่อปล่อย ค่าเริ่มต้นคือนิ้วโป้งขวา"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll_desc",
+          "text": "ขณะชี้ที่ส่วนติดต่อ ให้งอนิ้วโป้งซ้ายเพื่อเลื่อนลง และเหยียดเพื่อเลื่อนขึ้น เมื่อหยุดนิ่งจะไม่เลื่อน ค่าเริ่มต้นคือนิ้วโป้งซ้าย"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block_desc",
+          "text": "ระงับอินพุตปกติของการกระทำนี้เมื่อเปิดใช้ท่าทาง ค่าเริ่มต้นคือปิดใช้งาน"
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOptCat",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftWheel",
+          "text": "วงล้อเวทมนตร์ซ้าย"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightWheel",
+          "text": "วงล้อเวทมนตร์ขวา"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book",
+          "text": "หนังสือเมนู"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm",
+          "text": "ยืนยันส่วนติดต่อ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll",
+          "text": "เลื่อนส่วนติดต่อ"
+        }
+      ]
+    }
+  ]
+}

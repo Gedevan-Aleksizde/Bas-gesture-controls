@@ -1,0 +1,114 @@
+{
+  "$type": "ThunderRoad.TextData, ThunderRoad",
+  "id": "French",
+  "version": 1,
+  "textGroups": [
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOpt",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Method",
+          "text": "Geste"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block",
+          "text": "Désactiver les commandes normales"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "Désactivé"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PalmForward",
+          "text": "Paume vers l’avant"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PointUp",
+          "text": "Pointer vers le haut"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "OpenBook",
+          "text": "Ouvrir un livre"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Swipe",
+          "text": "Balayage de la main gauche"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightThumb",
+          "text": "Pouce droit"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftThumb",
+          "text": "Pouce gauche"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel_desc",
+          "text": "Maintenez la posture pendant 0,5 seconde. La roue reste ouverte jusqu’au relâchement. Par défaut : Paume vers l’avant."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book_desc",
+          "text": "Pendant le balayage, une traînée suit le bout de l’index gauche. Joignez les mains ouvertes à hauteur de poitrine pendant 0,5 seconde, puis écartez-les, paumes vers le haut. Rapprochez-les pour fermer. Autre méthode : index gauche tendu à hauteur des yeux, balayez vers la gauche pour ouvrir et vers la droite pour fermer. Par défaut : Ouvrir un livre."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm_desc",
+          "text": "En pointant une interface, tendez le pouce droit, pliez-le pour appuyer et tendez-le pour relâcher. Par défaut : Pouce droit."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll_desc",
+          "text": "En pointant une interface, pliez le pouce gauche pour descendre et tendez-le pour monter. Aucun défilement au repos. Par défaut : Pouce gauche."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block_desc",
+          "text": "Bloque les commandes normales de cette action lorsque son geste est activé. Par défaut : Désactivé."
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOptCat",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftWheel",
+          "text": "Roue magique gauche"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightWheel",
+          "text": "Roue magique droite"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book",
+          "text": "Livre de menu"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm",
+          "text": "Confirmation de l’interface"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll",
+          "text": "Défilement de l’interface"
+        }
+      ]
+    }
+  ]
+}

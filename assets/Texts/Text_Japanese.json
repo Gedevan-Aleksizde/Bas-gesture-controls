@@ -1,0 +1,114 @@
+{
+  "$type": "ThunderRoad.TextData, ThunderRoad",
+  "id": "Japanese",
+  "version": 1,
+  "textGroups": [
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOpt",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Method",
+          "text": "ジェスチャー"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block",
+          "text": "通常入力の無効化"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "無効"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PalmForward",
+          "text": "手のひらを前方へ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PointUp",
+          "text": "人差し指を上方へ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "OpenBook",
+          "text": "本の開閉"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Swipe",
+          "text": "左手の横移動"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightThumb",
+          "text": "右親指"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftThumb",
+          "text": "左親指"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel_desc",
+          "text": "選択した姿勢を0.5秒維持すると展開します。姿勢の解除まで展開を維持します。デフォルトは「手のひらを前方へ」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book_desc",
+          "text": "横移動中は左人差し指の先に軌跡を表示します。 胸の高さで開いた両手を合わせて0.5秒維持し、手のひらを上向きにして左右へ開くと表示します。両手を合わせると閉じます。横移動では、人差し指を伸ばした左手を目線の高さで左方向へ移動すると表示し、右方向へ移動すると閉じます。デフォルトは「本の開閉」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm_desc",
+          "text": "UIのポイント中に右親指を伸ばしてから曲げると決定し、伸ばすと入力を解除します。デフォルトは「右親指」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll_desc",
+          "text": "UIのポイント中に左親指を曲げる動作で下方向へ、伸ばす動作で上方向へスクロールします。静止中はスクロールしません。デフォルトは「左親指」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block_desc",
+          "text": "ジェスチャーが有効な場合、この操作の通常入力を無効化します。デフォルトは「無効」です。"
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOptCat",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftWheel",
+          "text": "左魔法ホイール"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightWheel",
+          "text": "右魔法ホイール"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book",
+          "text": "メニューブック"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm",
+          "text": "UIの決定"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll",
+          "text": "UIのスクロール"
+        }
+      ]
+    }
+  ]
+}

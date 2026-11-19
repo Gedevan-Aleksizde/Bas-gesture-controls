@@ -1,0 +1,114 @@
+{
+  "$type": "ThunderRoad.TextData, ThunderRoad",
+  "id": "Korean",
+  "version": 1,
+  "textGroups": [
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOpt",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Method",
+          "text": "제스처"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block",
+          "text": "기본 입력 비활성화"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "비활성"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PalmForward",
+          "text": "손바닥을 앞으로"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PointUp",
+          "text": "검지를 위로"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "OpenBook",
+          "text": "책 펼치기"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Swipe",
+          "text": "왼손 가로 이동"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightThumb",
+          "text": "오른쪽 엄지"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftThumb",
+          "text": "왼쪽 엄지"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel_desc",
+          "text": "선택한 자세를 0.5초 유지하면 휠이 열립니다. 자세를 풀 때까지 유지됩니다. 기본값은 손바닥을 앞으로입니다."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book_desc",
+          "text": "가로 이동 중에는 왼쪽 검지 끝에 궤적이 표시됩니다. 가슴 높이에서 편 두 손을 0.5초 모은 뒤 손바닥을 위로 향하며 벌리면 열립니다. 두 손을 모으면 닫힙니다. 다른 방법은 눈높이에서 왼쪽 검지를 펴고 왼쪽으로 이동하여 열고 오른쪽으로 이동하여 닫는 것입니다. 기본값은 책 펼치기입니다."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm_desc",
+          "text": "UI를 가리킬 때 오른쪽 엄지를 편 뒤 굽히면 누르고 다시 펴면 해제합니다. 기본값은 오른쪽 엄지입니다."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll_desc",
+          "text": "UI를 가리킬 때 왼쪽 엄지를 굽히는 동작으로 아래로, 펴는 동작으로 위로 스크롤합니다. 정지 중에는 스크롤하지 않습니다. 기본값은 왼쪽 엄지입니다."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Block_desc",
+          "text": "제스처가 활성화된 경우 이 동작의 기본 입력을 차단합니다. 기본값은 비활성입니다."
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesOptCat",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftWheel",
+          "text": "왼쪽 마법 휠"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightWheel",
+          "text": "오른쪽 마법 휠"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Book",
+          "text": "메뉴 책"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Confirm",
+          "text": "UI 확인"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Scroll",
+          "text": "UI 스크롤"
+        }
+      ]
+    }
+  ]
+}
