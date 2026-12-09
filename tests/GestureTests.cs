@@ -1,7 +1,7 @@
 using System;
 using ImmersiveGestures;
 
-internal static class GestureTests
+internal static partial class GestureTests
 {
     private static int passed;
     private static void Check(bool value, string message)
@@ -14,8 +14,11 @@ internal static class GestureTests
     }
     private static HandSample Hand(float x = 0, float y = -.35f, float z = .35f) => new HandSample
     {
-        Position = new V3(x, y, z), Palm = new V3(0, 1, 0),
-        IndexDirection = new V3(0, 1, 0), Available = true
+        Position = new V3(x, y, z),
+        Palm = new V3(0, 1, 0),
+        IndexDirection = new V3(0, 1, 0),
+        Available = true,
+        ArmDirection = new V3(0, y + .25f, z).Normalized
     };
     private static void Join(out HandSample left, out HandSample right)
     {
@@ -26,8 +29,15 @@ internal static class GestureTests
     {
         for (int i = 0; i < 55; i++) Check(book.Step(left, right, false, .01f) == BookAction.None, "Premature book open");
     }
-    public static void Main()
+    public static int Main()
     {
+        try { Run(); return 0; }
+        catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+    }
+
+    private static void Run()
+    {
+        TelekinesisTests();
         Test("Hold requires half a second", () =>
         {
             var h = new HoldGesture();
@@ -53,7 +63,7 @@ internal static class GestureTests
         {
             var h = Hand(0, -.2f, .5f); h.Palm = new V3(.3f, .2f, .9f);
             Check(Poses.Wheel(h, 1, false), "Valid palm pose rejected");
-            h.Palm.Z = .72f;
+            h.Palm.Z = .50f;
             Check(!Poses.Wheel(h, 1, false) && Poses.Wheel(h, 1, true), "Missing hysteresis");
         });
         Test("Held items and disabled mode cannot trigger wheels", () =>
@@ -62,6 +72,20 @@ internal static class GestureTests
             Check(!Poses.Wheel(h, 0, false), "Disabled pose active");
             h.Available = false; Check(!Poses.Wheel(h, 1, false), "Occupied hand active");
         });
+        Test("Palm-forward wheel accepts a relaxed diagonal hand at a natural reach", () =>
+        {
+            var h = Hand(-.25f, -.40f, .30f);
+            h.Palm = new V3(.7f, .2f, .68f);
+            h.Index = .4f; h.Middle = .42f; h.Ring = .36f; h.Little = .46f;
+            Check(Poses.Wheel(h, 1, false), "Natural palm pose rejected by combined angle, reach and curl limits");
+        });
+        Test("Point-up wheel accepts a shoulder-height wrist and partly curled fingers", () =>
+        {
+            var h = Hand(.25f, -.35f, .30f);
+            h.IndexDirection = new V3(.7f, .70f, .14f);
+            h.Index = .4f; h.Middle = .48f; h.Ring = .7f; h.Little = .65f;
+            Check(Poses.Wheel(h, 2, false), "Natural upward point required the wrist to be at eye height");
+        });
         Test("Point-up requires index extended and other fingers curled", () =>
         {
             var h = Hand(0, .1f); h.Middle = h.Ring = h.Little = .8f;
@@ -69,6 +93,94 @@ internal static class GestureTests
             h.Index = .9f; Check(!Poses.Wheel(h, 2, false), "Fist accepted");
             h.Index = 0; h.IndexDirection = new V3(0, 0, 1);
             Check(!Poses.Wheel(h, 2, false), "Horizontal pointing accepted");
+        });
+        Test("Wheel acquisition tolerates drift after entering and still requires half a second", () =>
+        {
+            var wheel = new WheelGesture(); var h = Hand(0, -.3f, .35f); h.Palm = new V3(0, 0, 1);
+            Check(!wheel.Step(h, 1, .1f), "Wheel opened immediately");
+            h.Palm.Z = .50f; h.Index = h.Middle = h.Ring = h.Little = .58f;
+            Check(!Poses.Wheel(h, 1, false), "Drift sample unexpectedly in entry region");
+            for (int i = 0; i < 3; i++) Check(!wheel.Step(h, 1, .1f), "Wheel opened before half a second");
+            Check(wheel.Step(h, 1, .11f), "Acquisition reset on drift within retention region");
+            h.Index = .9f;
+            Check(wheel.Step(h, 1, .10f), "Short tracking noise closed wheel");
+            Check(!wheel.Step(h, 1, .11f) && wheel.Progress == 0, "Sustained release left wheel open");
+        });
+        Test("Wheel mode changes and occupied hands immediately cancel recognition", () =>
+        {
+            var wheel = new WheelGesture(); var h = Hand(0, -.3f, .35f); h.Palm = new V3(0, 0, 1);
+            for (int i = 0; i < 6; i++) wheel.Step(h, 1, .1f);
+            Check(wheel.Active, "Wheel did not arm");
+            Check(!wheel.Step(h, 0, .01f), "Disabled mode retained wheel");
+            for (int i = 0; i < 6; i++) wheel.Step(h, 1, .1f);
+            h.Available = false;
+            Check(!wheel.Step(h, 1, .01f), "Occupied hand retained wheel");
+        });
+        Test("Expanded wheel regions reject fists, lowered hands, backward palms and invalid curls", () =>
+        {
+            var h = Hand(0, -.3f, .35f); h.Palm = new V3(0, 0, -1);
+            Check(!Poses.Wheel(h, 1, false), "Backward palm accepted");
+            h.Palm.Z = 1; h.Index = .9f;
+            Check(!Poses.Wheel(h, 1, false) && !Poses.Wheel(h, 2, false), "Fist accepted");
+            h.Index = 0; h.ArmDirection = new V3(0, -1, 0);
+            Check(!Poses.Wheel(h, 1, false) && !Poses.Wheel(h, 2, false), "Waist-level hand accepted");
+            h.ArmDirection = new V3(0, 0, 1); h.Middle = float.NaN;
+            Check(!Poses.Wheel(h, 1, false) && !Poses.Wheel(h, 2, false), "Invalid fingers accepted");
+            h.Middle = h.Ring = h.Little = 0;
+            Check(!Poses.Wheel(h, 2, false), "Open hand accepted as point-up");
+            h.Index = h.Middle = h.Ring = h.Little = .46f;
+            Check(!Poses.Wheel(h, 2, false) && !Poses.Wheel(h, 2, true), "Uniform relaxed curl masqueraded as an extended index");
+        });
+        Test("Palm wheel and signs accept the same direction at short and long reaches", () =>
+        {
+            foreach (float reach in new[] { .08f, .18f, .35f, .7f, 1.4f })
+            {
+                var h = Hand(.2f, -.3f, reach); h.Palm = new V3(0, 0, 1);
+                h.ArmDirection = (new V3(.2f, -.1f, 1) * reach).Normalized;
+                var wheel = new WheelGesture(); var sign = new HandSignGesture();
+                int selected = -1;
+                for (int i = 0; i < 6; i++)
+                {
+                    wheel.Step(h, 1, .1f);
+                    int result = sign.Step(h, true, .1f);
+                    if (result >= 0) selected = result;
+                }
+                Check(wheel.Active && selected == 0, "Reach-dependent recognition at " + reach);
+            }
+        });
+        Test("Point-up wheel has no wrist position or arm reach requirement", () =>
+        {
+            foreach (var position in new[] { new V3(0, -.9f, .08f), new V3(1.5f, 1, -.4f) })
+            {
+                var h = Hand(); h.Position = position; h.ArmDirection = default;
+                h.Middle = h.Ring = h.Little = .8f;
+                var wheel = new WheelGesture();
+                for (int i = 0; i < 6; i++) wheel.Step(h, 2, .1f);
+                Check(wheel.Active, "Wrist position restricted upward pointing");
+            }
+        });
+        Test("Palm wheel and signs reject non-forward or unavailable arm directions", () =>
+        {
+            foreach (var direction in new[] { default(V3), new V3(0, -1, 0), new V3(0, 0, -1) })
+            {
+                var h = Hand(); h.Palm = new V3(0, 0, 1); h.ArmDirection = direction;
+                var sign = new HandSignGesture();
+                Check(!Poses.Wheel(h, 1, false), "Non-forward arm opened wheel");
+                for (int i = 0; i < 6; i++) Check(sign.Step(h, true, .1f) == -1, "Non-forward arm selected spell");
+            }
+            var drift = Hand(); drift.Palm = new V3(0, 0, 1); drift.ArmDirection = new V3(0, -.95f, .3f).Normalized;
+            Check(!Poses.Wheel(drift, 1, false) && Poses.Wheel(drift, 1, true), "Arm direction lacks retention tolerance");
+        });
+        Test("Both wheel methods activate at common VR frame rates", () =>
+        {
+            foreach (int mode in new[] { 1, 2 }) foreach (int rate in new[] { 72, 90, 120, 144 })
+                {
+                    var wheel = new WheelGesture(); var h = Hand(0, -.35f, .35f); h.Palm = new V3(.6f, 0, .8f);
+                    if (mode == 2) h.Middle = h.Ring = h.Little = .65f;
+                    int frame = 0;
+                    while (!wheel.Active && frame < rate) { wheel.Step(h, mode, 1f / rate); frame++; }
+                    Check(wheel.Active && Math.Abs(frame / (float)rate - .5f) < .02f, "Wheel timing differs at " + rate);
+                }
         });
         Test("Book preview precedes opening and requires palms opening upward", () =>
         {
@@ -83,6 +195,33 @@ internal static class GestureTests
         {
             var b = new BookGesture(); Join(out var l, out var r); l.Position.Y = r.Position.Y = .2f;
             Ready(b, l, r); Check(!b.Preview, "Above-head book accepted");
+        });
+        Test("Brief finger noise during book opening preserves the preview", () =>
+        {
+            var b = new BookGesture(); Join(out var l, out var r); Ready(b, l, r);
+            l.Index = .4f;
+            b.Step(l, r, false, .01f);
+            Check(b.Preview, "One noisy finger sample cancelled the prepared book");
+            l.Index = 0;
+            l.Position.X = -.2f; r.Position.X = .2f;
+            l.Palm = r.Palm = new V3(0, 1, 0);
+            Check(b.Step(l, r, false, .01f) == BookAction.Open, "Could not finish after a brief gap");
+        });
+        Test("Sustained loss of the book pose cancels the preview", () =>
+        {
+            var b = new BookGesture(); Join(out var l, out var r); Ready(b, l, r);
+            l.Available = false;
+            b.Step(l, r, false, .13f);
+            Check(!b.Preview, "Unavailable hand retained preview");
+        });
+        Test("Book preview survives 100ms of noise but cancels after 120ms", () =>
+        {
+            var b = new BookGesture(); Join(out var l, out var r); Ready(b, l, r);
+            l.Index = .4f;
+            for (int i = 0; i < 10; i++) b.Step(l, r, false, .01f);
+            Check(b.Preview, "Brief pose loss cancelled preview");
+            for (int i = 0; i < 4; i++) b.Step(l, r, false, .01f);
+            Check(!b.Preview, "Sustained pose loss retained preview");
         });
         Test("Book preview expires without opening", () =>
         {
@@ -100,6 +239,59 @@ internal static class GestureTests
             l.Position.X = -.04f; r.Position.X = .04f;
             Check(b.Step(l, r, true, .01f) == BookAction.Close, "Closing ignored");
         });
+        Test("Book has no guidance clutter before the preparation wait completes", () =>
+        {
+            var b = new BookGesture(); Join(out var l, out var r);
+            l.Position.X = -.15f; r.Position.X = .15f;
+            b.Step(l, r, false, .01f);
+            Check(!b.Preview && b.Guidance.Cue == BookCue.None, "Unrequested joining guidance shown");
+        });
+        Test("Book displays completion after a quarter second without waiting-progress guidance", () =>
+        {
+            var b = new BookGesture(); Join(out var l, out var r);
+            b.Step(l, r, false, .2f);
+            Check(!b.Preview && b.Guidance.Cue == BookCue.None, "Preparation finished before 0.25 seconds");
+            b.Step(l, r, false, .06f);
+            Check(b.Preview && b.Guidance.Cue == BookCue.Ready && b.Guidance.Progress == 1, "No completion cue after quarter second");
+        });
+        Test("Book completion cue clears on reset, occupied hands and menu transition", () =>
+        {
+            var b = new BookGesture(); Join(out var l, out var r); Ready(b, l, r);
+            b.Reset(); Check(b.Guidance.Cue == BookCue.None, "Reset retained guide");
+            l.Available = false; b.Step(l, r, false, .01f);
+            Check(b.Guidance.Cue == BookCue.None, "Guide shown with occupied hand");
+            l.Available = true; b.Step(l, r, true, .01f);
+            Check(b.Guidance.Cue == BookCue.None, "Guide obscures the open menu");
+        });
+        Test("Open book shows inward closing guidance and its targets close the book", () =>
+        {
+            var b = new BookGesture(); Join(out var l, out var r);
+            Ready(b, l, r);
+            l.Position.X = -.2f; r.Position.X = .2f;
+            l.Palm = r.Palm = new V3(0, 1, 0);
+            Check(b.Step(l, r, false, .01f) == BookAction.Open, "Book did not open");
+            b.Step(l, r, true, .01f); b.Step(l, r, true, .01f);
+            Check(b.Guidance.Cue == BookCue.Close, "No closing cue after opening");
+            Check(b.Guidance.LeftTarget.X > l.Position.X && b.Guidance.RightTarget.X < r.Position.X, "Closing arrows point outward");
+            l.Position = b.Guidance.LeftTarget; r.Position = b.Guidance.RightTarget;
+            l.Palm = new V3(1, 0, 0); r.Palm = new V3(-1, 0, 0);
+            Check(b.Step(l, r, true, .01f) == BookAction.Close && b.Guidance.Cue == BookCue.None, "Closing target failed to close and hide cue");
+        });
+        Test("Book textures contain leather tooling and paper edges within color range", () =>
+        {
+            foreach (bool paper in new[] { false, true })
+            {
+                V3 first = BookTexture.Pixel(paper, 0, 0); bool varied = false;
+                for (int y = 0; y < BookTexture.Size; y++)
+                    for (int x = 0; x < BookTexture.Size; x++)
+                    {
+                        V3 p = BookTexture.Pixel(paper, x, y);
+                        Check(p.X >= 0 && p.X <= 1 && p.Y >= 0 && p.Y <= 1 && p.Z >= 0 && p.Z <= 1, "Invalid texture color");
+                        varied |= (p - first).Length > .1f;
+                    }
+                Check(varied, "Texture is a flat color");
+            }
+        });
         Test("Left swipe opens and reverse closes without releasing the pose", () =>
         {
             var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
@@ -110,6 +302,32 @@ internal static class GestureTests
             Check(s.Step(h, true, .1f) == BookAction.None, "Swipe ignored cooldown");
             Check(s.Step(h, true, .1f) == BookAction.Close, "Reverse swipe did not close");
             Check(s.Step(h, false, .1f) == BookAction.None, "Stationary endpoint reopened menu");
+        });
+        Test("Right menu hand mirrors opening and closing directions", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(-.25f, 0); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, false, .01f, true); h.Position.X = .1f;
+            Check(s.Step(h, false, .1f, true) == BookAction.Open, "Rightward opening rejected");
+            h.Position.X = -.3f;
+            Check(s.Step(h, true, .1f, true) == BookAction.None, "Right-hand cooldown ignored");
+            s.Step(h, true, .1f, true);
+            Check(s.Step(h, true, .1f, true) == BookAction.Close, "Leftward closing rejected");
+        });
+        Test("Right menu hand rejects the left-hand opening direction", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, false, .01f, true); h.Position.X = -.1f;
+            Check(s.Step(h, false, .1f, true) == BookAction.None, "Wrong direction opened menu");
+        });
+        Test("Changing menu hand discards the previous hand's movement", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(.2f, 0); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, false, .01f); h.Position.X = .6f;
+            Check(s.Step(h, false, .1f, true) == BookAction.None, "Hand change fabricated a swipe");
+            h.Position.X = .65f;
+            Check(s.Step(h, false, .1f, true) == BookAction.None, "Old origin survived hand change");
+            h.Position.X = .9f;
+            Check(s.Step(h, false, .1f, true) == BookAction.Open, "New hand could not complete its own swipe");
         });
         Test("Swipe feedback follows valid pose and clears on release or reset", () =>
         {
@@ -122,6 +340,46 @@ internal static class GestureTests
             Check(!s.PoseActive, "Feedback persisted after pose release");
             h.Available = true; s.Step(h, true, .01f); s.Reset();
             Check(!s.PoseActive, "Feedback persisted after mode or scene reset");
+        });
+        Test("Swipe trail waits for a continuous 0.2-second pointing pose", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, false, .19f);
+            Check(s.PoseActive && !s.TrailReady, "Trail appeared before the delay");
+            s.Step(h, false, .02f); Check(s.TrailReady, "Trail missing after delay");
+            h.Available = false; s.Step(h, false, .01f);
+            Check(!s.TrailReady, "Trail survived release");
+            h.Available = true; s.Step(h, false, .19f);
+            Check(!s.TrailReady, "Pose reentry skipped delay");
+            s.Step(h, false, .02f); Check(s.TrailReady, "Reentered pose never displayed trail");
+            s.Reset(); Check(!s.TrailReady, "Reset retained trail readiness");
+        });
+        Test("Trail delay does not delay book recognition or restart on successful opening", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, false, .01f); h.Position.X = -.1f;
+            Check(s.Step(h, false, .1f) == BookAction.Open && !s.TrailReady, "Display delay changed swipe recognition");
+            s.Step(h, true, .1f); Check(s.TrailReady, "Successful opening restarted display wait");
+        });
+        Test("Trail delay restarts on hand change, external menu changes and invalid movement", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, false, .2f); Check(s.TrailReady, "Missing initial trail");
+            s.Step(h, false, .01f, true); Check(!s.TrailReady, "New hand inherited display readiness");
+            s.Step(h, false, .2f, true); Check(s.TrailReady, "New hand failed to arm trail");
+            s.Step(h, true, .01f, true); Check(!s.TrailReady, "External menu transition inherited wait");
+            s.Step(h, true, .2f, true); h.Position.Y = .15f;
+            s.Step(h, true, .01f, true); Check(!s.TrailReady, "Invalid vertical movement retained trail");
+        });
+        Test("Swipe trail delay agrees across common VR frame rates", () =>
+        {
+            foreach (int rate in new[] { 72, 90, 120, 144 })
+            {
+                var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
+                int frames = 0;
+                while (!s.TrailReady && frames < rate) { s.Step(h, false, 1f / rate); frames++; }
+                Check(s.TrailReady && Math.Abs(frames / (float)rate - .2f) < .02f, "Display delay differs at " + rate);
+            }
         });
         Test("Occupied hands and off-height poses never display swipe feedback", () =>
         {
@@ -155,13 +413,39 @@ internal static class GestureTests
             t.Step(1, false, out _, out var up); Check(up && !t.Pressed, "Stuck UI click");
             t.Step(1, true, out var down, out _); Check(!down, "Click after focus return");
         });
-        Test("Native and gesture clicks cannot release each other", () =>
+        Test("Native release wins over a resting gesture", () =>
         {
             var c = new CombinedClick(); c.Step(true, false, true, false, out var down, out _);
             Check(down, "Native click ignored");
             c.Step(false, true, true, true, out down, out var up);
-            Check(!down && !up, "Native release cancelled thumb hold");
-            c.Step(false, false, true, false, out down, out up); Check(up, "No final release");
+            Check(!down && up, "Native release was swallowed by thumb hold");
+            c.Step(false, false, true, false, out down, out up); Check(!down && !up, "Thumb release duplicated native release");
+        });
+        Test("Held thumb cannot swallow repeated native UI clicks", () =>
+        {
+            var c = new CombinedClick();
+            c.Step(false, false, true, true, out var down, out var up);
+            Check(down && !up, "Initial gesture click missing");
+            for (int i = 0; i < 4; i++)
+            {
+                c.Step(true, false, true, true, out down, out up);
+                Check(down && !up, "Held thumb swallowed native trigger-down");
+                c.Step(false, true, true, true, out down, out up);
+                Check(!down && up, "Held thumb swallowed native trigger-up");
+                c.Step(false, false, true, true, out down, out up);
+                Check(!down && !up, "Resting thumb fabricated another click");
+            }
+            c.Step(false, false, true, false, out down, out up);
+            Check(!down && !up, "Thumb release after native ownership duplicated release");
+            c.Step(false, false, true, true, out down, out up);
+            Check(down && !up, "Gesture could not rearm after thumb release");
+            Check(c.Reset(), "Reset failed to release a held gesture");
+        });
+        Test("Native click down and up in the same sample survive", () =>
+        {
+            var c = new CombinedClick();
+            c.Step(true, true, true, true, out var down, out var up);
+            Check(down && up, "Short native UI click was dropped");
         });
         Test("Blocking native clicks leaves gesture clicks operational", () =>
         {
@@ -201,6 +485,7 @@ internal static class GestureTests
             Check(s.Step(float.NaN, true, .01f) == 0, "Invalid sample scrolled");
             Check(s.Step(.2f, true, .01f) == 0 && s.Step(.8f, true, .01f) < 0, "Scroll did not recover");
         });
+        SpellTests();
         Console.WriteLine(passed + " recognition tests passed.");
     }
 }

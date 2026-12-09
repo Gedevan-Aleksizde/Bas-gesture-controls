@@ -15,7 +15,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block",
-          "text": "通常入力の無効化"
+          "text": "通常入力"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -40,7 +40,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Swipe",
-          "text": "左手の横移動"
+          "text": "指で直線を描く"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -55,27 +55,287 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "選択した姿勢を0.5秒維持すると展開します。姿勢の解除まで展開を維持します。デフォルトは「手のひらを前方へ」です。"
+          "text": "ハンドサインはValve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。指追跡非対応ではグリップを握り、トリガーを離して描きます。グリップを離すと確定します。手のひらと上向きの指差しは0.5秒維持すると展開します。軌跡とハンドサインは魔法を直接選択します。デフォルトは「手のひらを前方へ」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "横移動中は左人差し指の先に軌跡を表示します。 胸の高さで開いた両手を合わせて0.5秒維持し、手のひらを上向きにして左右へ開くと表示します。両手を合わせると閉じます。横移動では、人差し指を伸ばした左手を目線の高さで左方向へ移動すると表示し、右方向へ移動すると閉じます。デフォルトは「本の開閉」です。"
+          "text": "操作手はゲーム設定に追従し、人差し指の先に軌跡を表示します。 胸の高さで開いた両手を合わせて0.25秒維持し、手のひらを上向きにして左右へ開くと表示します。両手を合わせると閉じます。直線では、メニューブックを持つ手の人差し指を目線の高さで外側へ移動すると表示し、内側へ移動すると閉じます。デフォルトは「本の開閉」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Confirm_desc",
-          "text": "UIのポイント中に右親指を伸ばしてから曲げると決定し、伸ばすと入力を解除します。デフォルトは「右親指」です。"
+          "text": "Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。UIのポイント中に右親指を伸ばしてから曲げると決定し、伸ばすと入力を解除します。デフォルトは「右親指」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll_desc",
-          "text": "UIのポイント中に左親指を曲げる動作で下方向へ、伸ばす動作で上方向へスクロールします。静止中はスクロールしません。デフォルトは「左親指」です。"
+          "text": "Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。UIのポイント中に左親指を曲げる動作で下方向へ、伸ばす動作で上方向へスクロールします。静止中はスクロールしません。デフォルトは「左親指」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block_desc",
-          "text": "ジェスチャーが有効な場合、この操作の通常入力を無効化します。デフォルトは「無効」です。"
+          "text": "ジェスチャー有効時の通常入力を有効または無効にします。デフォルトは「有効」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug",
+          "text": "デバッグログ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug_desc",
+          "text": "デバッグ用の情報をログに出力します。デフォルトは「無効」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Enabled",
+          "text": "有効"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns",
+          "text": "個別ジェスチャーを使用"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns",
+          "text": "個別ハンドサインを使用"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns_desc",
+          "text": "左右の魔法の9点の軌跡を一括で有効または無効にします。指追跡非対応ではグリップを握り、トリガーを離して描きます。グリップを離すと確定します。デフォルトは「有効」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns_desc",
+          "text": "左右の魔法のハンドサインを一括で有効または無効にします。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「有効」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab_desc",
+          "text": "曲げる指の番号を指定します。0は全指伸展です。サインを0.5秒維持すると対象を掴みます。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「0」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin_desc",
+          "text": "曲げる指の番号を指定します。サインを0.5秒維持すると保持中の物体を回転します。回転スキルが必要です。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「2 3 5」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull_desc",
+          "text": "曲げる指の番号を指定します。サインを0.5秒維持すると保持中の物体を引き寄せます。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「1 2 3 4」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel_desc",
+          "text": "曲げる指の番号を指定します。サインを0.5秒維持すると保持中の物体を遠ざけます。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「1 2 3 5」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign0",
+          "text": "0"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign1",
+          "text": "1"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign2",
+          "text": "2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign3",
+          "text": "1 2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign4",
+          "text": "3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign5",
+          "text": "1 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign6",
+          "text": "2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign7",
+          "text": "1 2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign8",
+          "text": "4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign9",
+          "text": "1 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign10",
+          "text": "2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign11",
+          "text": "1 2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign12",
+          "text": "3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign13",
+          "text": "1 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign14",
+          "text": "2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign15",
+          "text": "1 2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign16",
+          "text": "5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign17",
+          "text": "1 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign18",
+          "text": "2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign19",
+          "text": "1 2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign20",
+          "text": "3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign21",
+          "text": "1 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign22",
+          "text": "2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign23",
+          "text": "1 2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign24",
+          "text": "4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign25",
+          "text": "1 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign26",
+          "text": "2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign27",
+          "text": "1 2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign28",
+          "text": "3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign29",
+          "text": "1 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign30",
+          "text": "2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign31",
+          "text": "1 2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "設定"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "認識確認"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "9点の軌跡"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "ハンドサイン"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "開く"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "魔法のジェスチャー割り当て画面を開きます。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "魔法を変更せずに認識結果を確認します。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "念動力のハンドサイン設定画面を開きます。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "物体を動かさずにハンドサインの認識を確認します。"
         }
       ]
     },
@@ -107,6 +367,242 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll",
           "text": "UIのスクロール"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Advanced",
+          "text": "高度な設定"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "念動力の掴み"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "念動力の回転"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "念動力の引き寄せ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "念動力の排斥"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellGestures",
+          "text": "魔法ジェスチャー"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "念動力のハンドサイン"
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesUI",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Category",
+          "text": "魔法ジェスチャー"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "設定"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "認識確認"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "9点の軌跡"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "ハンドサイン"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SlowTime",
+          "text": "スローモーション"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "開く"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Unassigned",
+          "text": "未割り当て"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Record",
+          "text": "記録"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Save",
+          "text": "保存"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Defaults",
+          "text": "初期値"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Saved",
+          "text": "保存しました"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveFailed",
+          "text": "保存できませんでした"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Conflict",
+          "text": "別の魔法と重複しています"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternHelp",
+          "text": "点を押すか、記録を選び人差し指で線を描きます。指の姿勢を解除して確定します。最大9点です。 指追跡非対応ではグリップを握り、トリガーを離して描きます。グリップを離すと確定します。 描く大きさと位置は自動補正します。形と方向と順序を合わせてください。登録は2〜9点です。描画中は指先の軌跡を表示します。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SignHelp",
+          "text": "1 小指 2 薬指 3 中指 4 人差し指 5 親指。曲げる指を選択します。0は全指伸展です。 ハンドサインはValve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoSpells",
+          "text": "使用可能な魔法がありません。プレイヤー生成後に開いてください。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Recorded",
+          "text": "記録しました"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoMatch",
+          "text": "一致なし"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Matched",
+          "text": "一致"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "魔法のジェスチャー割り当て画面を開きます。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "魔法を変更せずに認識結果を確認します。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TrackingRequired",
+          "text": "ハンドサインはValve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "念動力のハンドサイン"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKHelp",
+          "text": "操作を選び、曲げる指を指定して保存します。未割り当てで無効にできます。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyLeft",
+          "text": "左手に使用"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyRight",
+          "text": "右手に使用"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Applied",
+          "text": "選択方式を適用しました。画面を閉じると使用できます。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Left",
+          "text": "左手"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Right",
+          "text": "右手"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel",
+          "text": "魔法ホイール"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "無効"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "念動力のハンドサイン設定画面を開きます。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "物体を動かさずにハンドサインの認識を確認します。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKConflict",
+          "text": "別の念動力操作と重複しています。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "念動力の掴み"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "念動力の回転"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "念動力の引き寄せ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "念動力の排斥"
         }
       ]
     }

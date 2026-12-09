@@ -15,7 +15,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block",
-          "text": "Desactivar entrada normal"
+          "text": "Entrada normal"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -40,7 +40,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Swipe",
-          "text": "Deslizar mano izquierda"
+          "text": "Dibujar una línea"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -55,27 +55,287 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Mantén la postura durante 0,5 segundos. La rueda sigue abierta hasta que cambies de postura. Predeterminado: Palma hacia delante."
+          "text": "Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Sin seguimiento de dedos, mantén el agarre y suelta el gatillo para dibujar. Suelta el agarre para terminar. Mantén la palma al frente o el índice hacia arriba durante 0,5 segundos para abrir la rueda. Los patrones y señas eligen hechizos directamente. Predeterminado: Palma hacia delante."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "Durante el gesto, una estela sigue la punta del índice izquierdo. Junta las manos abiertas a la altura del pecho durante 0,5 segundos y sepáralas con las palmas hacia arriba. Júntalas para cerrar. Alternativa: con el índice izquierdo extendido a la altura de los ojos, desliza hacia la izquierda para abrir y hacia la derecha para cerrar. Predeterminado: Abrir un libro."
+          "text": "La mano del menú sigue los ajustes del juego. Una estela sigue su índice. Junta las manos abiertas a la altura del pecho durante 0,25 segundos y sepáralas con las palmas hacia arriba. Júntalas para cerrar. Alternativa: con el índice de la mano del menú a la altura de los ojos, traza una línea hacia fuera para abrir y hacia dentro para cerrar. Predeterminado: Abrir un libro."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Confirm_desc",
-          "text": "Al apuntar a la interfaz, extiende el pulgar derecho, dóblalo para pulsar y extiéndelo para soltar. Predeterminado: Pulgar derecho."
+          "text": "Solo funciona con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Al apuntar a la interfaz, extiende el pulgar derecho, dóblalo para pulsar y extiéndelo para soltar. Predeterminado: Pulgar derecho."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll_desc",
-          "text": "Al apuntar a la interfaz, dobla el pulgar izquierdo para bajar y extiéndelo para subir. En reposo no hay desplazamiento. Predeterminado: Pulgar izquierdo."
+          "text": "Solo funciona con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Al apuntar a la interfaz, dobla el pulgar izquierdo para bajar y extiéndelo para subir. En reposo no hay desplazamiento. Predeterminado: Pulgar izquierdo."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block_desc",
-          "text": "Bloquea la entrada normal de esta acción cuando su gesto está activado. Predeterminado: Desactivado."
+          "text": "Activa o desactiva la entrada normal con los gestos activados. Predeterminado: Activado."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug",
+          "text": "Registro de depuración"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug_desc",
+          "text": "Registra entradas y estados de reconocimiento cada segundo en Player.log. Predeterminado: Desactivado."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Enabled",
+          "text": "Activado"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns",
+          "text": "Usar gestos individuales"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns",
+          "text": "Usar señas individuales"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns_desc",
+          "text": "Activa o desactiva los patrones de hechizos de nueve puntos para ambas manos. Sin seguimiento de dedos, mantén el agarre y suelta el gatillo para dibujar. Suelta el agarre para terminar. Predeterminado: Activado."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns_desc",
+          "text": "Activa o desactiva las señas de hechizos para ambas manos. Solo funciona con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Predeterminado: Activado."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab_desc",
+          "text": "Elige dedos doblados. 0 indica todos extendidos. Mantén la seña 0,5 segundos para agarrar el objetivo. Solo funciona con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Predeterminado: 0."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin_desc",
+          "text": "Elige dedos doblados. Mantén la seña 0,5 segundos para girar un objeto sostenido. Requiere la habilidad de giro. Solo funciona con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Predeterminado: 2 3 5."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull_desc",
+          "text": "Elige dedos doblados. Mantén la seña 0,5 segundos para acercar un objeto sostenido. Solo funciona con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Predeterminado: 1 2 3 4."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel_desc",
+          "text": "Elige dedos doblados. Mantén la seña 0,5 segundos para alejar un objeto sostenido. Solo funciona con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Predeterminado: 1 2 3 5."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign0",
+          "text": "0"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign1",
+          "text": "1"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign2",
+          "text": "2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign3",
+          "text": "1 2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign4",
+          "text": "3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign5",
+          "text": "1 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign6",
+          "text": "2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign7",
+          "text": "1 2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign8",
+          "text": "4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign9",
+          "text": "1 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign10",
+          "text": "2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign11",
+          "text": "1 2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign12",
+          "text": "3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign13",
+          "text": "1 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign14",
+          "text": "2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign15",
+          "text": "1 2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign16",
+          "text": "5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign17",
+          "text": "1 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign18",
+          "text": "2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign19",
+          "text": "1 2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign20",
+          "text": "3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign21",
+          "text": "1 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign22",
+          "text": "2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign23",
+          "text": "1 2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign24",
+          "text": "4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign25",
+          "text": "1 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign26",
+          "text": "2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign27",
+          "text": "1 2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign28",
+          "text": "3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign29",
+          "text": "1 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign30",
+          "text": "2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign31",
+          "text": "1 2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "Configurar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "Probar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "Patrón de nueve puntos"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "Seña de mano"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "Abrir"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "Abre la asignación de gestos a hechizos."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "Comprueba el reconocimiento sin cambiar de hechizo."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "Abre el editor de señas de telequinesis."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "Prueba las señas sin mover objetos."
         }
       ]
     },
@@ -107,6 +367,242 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll",
           "text": "Desplazamiento de interfaz"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Advanced",
+          "text": "Avanzado"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "Agarre telequinético"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "Giro telequinético"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "Atracción telequinética"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "Repulsión telequinética"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellGestures",
+          "text": "Gestos de hechizos"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "Señas de telequinesis"
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesUI",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Category",
+          "text": "Gestos de hechizos"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "Configurar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "Probar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "Patrón de nueve puntos"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "Seña de mano"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SlowTime",
+          "text": "Cámara lenta"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "Abrir"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Unassigned",
+          "text": "Sin asignar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Record",
+          "text": "Grabar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Save",
+          "text": "Guardar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Defaults",
+          "text": "Predeterminados"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Saved",
+          "text": "Guardado"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveFailed",
+          "text": "Error al guardar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Conflict",
+          "text": "Ya asignado a otro hechizo"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternHelp",
+          "text": "Pulsa puntos o elige Grabar y dibuja solo con el índice extendido. Suelta la postura para terminar. Máximo nueve puntos. Sin seguimiento de dedos, mantén el agarre y suelta el gatillo para dibujar. Suelta el agarre para terminar. Se normalizan tamaño y posición. Conserva forma, dirección y orden. Usa de 2 a 9 puntos. La estela del dedo permanece visible al dibujar."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SignHelp",
+          "text": "1 Meñique 2 Anular 3 Medio 4 Índice 5 Pulgar. Elige dedos doblados. 0 indica todos extendidos. Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoSpells",
+          "text": "No hay hechizos disponibles. Abre tras aparecer el personaje."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Recorded",
+          "text": "Grabado"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoMatch",
+          "text": "Sin coincidencia"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Matched",
+          "text": "Coincidencia"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "Abre la asignación de gestos a hechizos."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "Comprueba el reconocimiento sin cambiar de hechizo."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TrackingRequired",
+          "text": "Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "Señas de telequinesis"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKHelp",
+          "text": "Elige una acción y los dedos doblados y guarda. Sin asignar desactiva la acción."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyLeft",
+          "text": "Usar mano izquierda"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyRight",
+          "text": "Usar mano derecha"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Applied",
+          "text": "Método aplicado. Cierra el panel para usarlo."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Left",
+          "text": "Mano izquierda"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Right",
+          "text": "Mano derecha"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel",
+          "text": "Rueda de hechizos"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "Desactivado"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "Abre el editor de señas de telequinesis."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "Prueba las señas sin mover objetos."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKConflict",
+          "text": "Otra acción de telequinesis ya usa esta seña."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "Agarre telequinético"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "Giro telequinético"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "Atracción telequinética"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "Repulsión telequinética"
         }
       ]
     }

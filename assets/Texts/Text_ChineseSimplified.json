@@ -15,7 +15,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block",
-          "text": "禁用常规输入"
+          "text": "常规输入"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -40,7 +40,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Swipe",
-          "text": "左手横向滑动"
+          "text": "画直线"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -55,27 +55,287 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "保持所选姿势0.5秒以打开轮盘。改变姿势后关闭。默认为手掌朝前。"
+          "text": "手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 无手指追踪时，按住握持键并松开扳机绘制，松开握持键完成。 手掌朝前或食指朝上保持0.5秒以打开轮盘。轨迹和手指姿势可直接选择魔法。默认为手掌朝前。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "横向滑动时，左手食指尖会显示运动轨迹。 在胸前将张开的双手合拢并保持0.5秒，再将手掌朝上向两侧展开以打开菜单。合拢双手以关闭。另一方式是在视线高度伸出左手食指，向左滑动打开，向右滑动关闭。默认为翻开书本。"
+          "text": "操作手跟随游戏设置，食指尖会显示运动轨迹。 在胸前将张开的双手合拢并保持0.25秒，再将手掌朝上向两侧展开以打开菜单。合拢双手以关闭。另一方式是在视线高度用菜单操作手的食指向外画直线打开，向内画直线关闭。默认为翻开书本。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Confirm_desc",
-          "text": "指向界面时，先伸直右手拇指，再弯曲以按下，伸直以松开。默认为右手拇指。"
+          "text": "仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 指向界面时，先伸直右手拇指，再弯曲以按下，伸直以松开。默认为右手拇指。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll_desc",
-          "text": "指向界面时，弯曲左手拇指的动作向下滚动，伸直的动作向上滚动。静止时不滚动。默认为左手拇指。"
+          "text": "仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 指向界面时，弯曲左手拇指的动作向下滚动，伸直的动作向上滚动。静止时不滚动。默认为左手拇指。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block_desc",
-          "text": "启用手势时，屏蔽此操作的常规输入。默认为禁用。"
+          "text": "手势启用时，启用或禁用常规输入。默认为启用。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug",
+          "text": "调试日志"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug_desc",
+          "text": "每秒将输入值和识别状态记录到 Player.log。默认为禁用。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Enabled",
+          "text": "启用"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns",
+          "text": "使用独立手势"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns",
+          "text": "使用独立手指姿势"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns_desc",
+          "text": "统一启用或禁用双手的九点魔法轨迹。 无手指追踪时，按住握持键并松开扳机绘制，松开握持键完成。 默认为启用。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns_desc",
+          "text": "统一启用或禁用双手的魔法手指姿势。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为启用。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab_desc",
+          "text": "选择弯曲的手指，0代表全部伸直。保持姿势0.5秒以抓取目标。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为0。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin_desc",
+          "text": "选择弯曲的手指。保持姿势0.5秒以旋转抓住的物体，需要旋转技能。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为2 3 5。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull_desc",
+          "text": "选择弯曲的手指。保持姿势0.5秒以拉近抓住的物体。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为1 2 3 4。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel_desc",
+          "text": "选择弯曲的手指。保持姿势0.5秒以推远抓住的物体。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为1 2 3 5。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign0",
+          "text": "0"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign1",
+          "text": "1"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign2",
+          "text": "2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign3",
+          "text": "1 2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign4",
+          "text": "3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign5",
+          "text": "1 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign6",
+          "text": "2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign7",
+          "text": "1 2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign8",
+          "text": "4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign9",
+          "text": "1 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign10",
+          "text": "2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign11",
+          "text": "1 2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign12",
+          "text": "3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign13",
+          "text": "1 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign14",
+          "text": "2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign15",
+          "text": "1 2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign16",
+          "text": "5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign17",
+          "text": "1 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign18",
+          "text": "2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign19",
+          "text": "1 2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign20",
+          "text": "3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign21",
+          "text": "1 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign22",
+          "text": "2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign23",
+          "text": "1 2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign24",
+          "text": "4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign25",
+          "text": "1 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign26",
+          "text": "2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign27",
+          "text": "1 2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign28",
+          "text": "3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign29",
+          "text": "1 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign30",
+          "text": "2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign31",
+          "text": "1 2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "设置"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "识别测试"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "九点轨迹"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "手指姿势"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "打开"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "打开魔法手势分配界面。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "测试识别结果而不切换魔法。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "打开念动力手势设置界面。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "测试手势识别而不移动物体。"
         }
       ]
     },
@@ -107,6 +367,242 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll",
           "text": "界面滚动"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Advanced",
+          "text": "高级设置"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "念力抓取"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "念力旋转"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "念力拉近"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "念力推远"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellGestures",
+          "text": "魔法手势"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "念动力手势"
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesUI",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Category",
+          "text": "魔法手势"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "设置"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "识别测试"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "九点轨迹"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "手指姿势"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SlowTime",
+          "text": "慢动作"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "打开"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Unassigned",
+          "text": "未分配"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Record",
+          "text": "记录"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Save",
+          "text": "保存"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Defaults",
+          "text": "默认值"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Saved",
+          "text": "已保存"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveFailed",
+          "text": "保存失败"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Conflict",
+          "text": "与其他魔法重复"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternHelp",
+          "text": "点击节点，或选择记录后只伸出食指绘制。松开姿势完成，最多九点。 无手指追踪时，按住握持键并松开扳机绘制，松开握持键完成。 绘制大小和位置会自动归一化。请保持形状、方向和顺序。使用2至9个节点。绘制时显示指尖轨迹。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SignHelp",
+          "text": "1 小指 2 无名指 3 中指 4 食指 5 拇指。选择弯曲的手指，0代表全部伸直。 手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoSpells",
+          "text": "没有可用魔法，请在角色生成后打开。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Recorded",
+          "text": "已记录"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoMatch",
+          "text": "不匹配"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Matched",
+          "text": "匹配"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "打开魔法手势分配界面。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "测试识别结果而不切换魔法。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TrackingRequired",
+          "text": "手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "念动力手势"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKHelp",
+          "text": "选择操作和弯曲的手指，然后保存。未分配将禁用该操作。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyLeft",
+          "text": "用于左手"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyRight",
+          "text": "用于右手"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Applied",
+          "text": "已应用选择方式。关闭面板后即可使用。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Left",
+          "text": "左手"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Right",
+          "text": "右手"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel",
+          "text": "法术轮盘"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "禁用"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "打开念动力手势设置界面。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "测试手势识别而不移动物体。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKConflict",
+          "text": "另一个念动力操作已使用此手势。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "念力抓取"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "念力旋转"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "念力拉近"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "念力推远"
         }
       ]
     }

@@ -15,7 +15,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block",
-          "text": "Normale Eingabe deaktivieren"
+          "text": "Normale Eingabe"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -40,7 +40,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Swipe",
-          "text": "Mit linker Hand wischen"
+          "text": "Eine Linie zeichnen"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -55,27 +55,287 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Die Haltung 0,5 Sekunden halten. Das Rad bleibt bis zum Lösen der Haltung geöffnet. Standard: Handfläche nach vorn."
+          "text": "Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen. Handfläche nach vorn oder Zeigefinger nach oben 0,5 Sekunden halten, um das Rad zu öffnen. Muster und Handzeichen wählen Zauber direkt. Standard: Handfläche nach vorn."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "Beim Wischen folgt eine Spur der linken Zeigefingerspitze. Offene Hände auf Brusthöhe 0,5 Sekunden zusammenhalten, dann mit Handflächen nach oben auseinanderführen. Zum Schließen zusammenführen. Alternative: Mit gestrecktem linken Zeigefinger auf Augenhöhe nach links zum Öffnen und nach rechts zum Schließen wischen. Standard: Buch öffnen."
+          "text": "Die Menühand folgt den Spieleinstellungen. Eine Spur folgt ihrer Zeigefingerspitze. Offene Hände auf Brusthöhe 0,25 Sekunden zusammenhalten, dann mit Handflächen nach oben auseinanderführen. Zum Schließen zusammenführen. Alternative: Mit dem Zeigefinger der Menühand auf Augenhöhe nach außen zum Öffnen und nach innen zum Schließen eine Linie zeichnen. Standard: Buch öffnen."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Confirm_desc",
-          "text": "Beim Zeigen auf die Oberfläche den rechten Daumen strecken, zum Drücken beugen und zum Loslassen strecken. Standard: Rechter Daumen."
+          "text": "Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Beim Zeigen auf die Oberfläche den rechten Daumen strecken, zum Drücken beugen und zum Loslassen strecken. Standard: Rechter Daumen."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll_desc",
-          "text": "Beim Zeigen auf die Oberfläche den linken Daumen zum Abwärtsscrollen beugen und zum Aufwärtsscrollen strecken. Im Stillstand wird nicht gescrollt. Standard: Linker Daumen."
+          "text": "Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Beim Zeigen auf die Oberfläche den linken Daumen zum Abwärtsscrollen beugen und zum Aufwärtsscrollen strecken. Im Stillstand wird nicht gescrollt. Standard: Linker Daumen."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block_desc",
-          "text": "Unterdrückt die normale Eingabe dieser Aktion bei aktivierter Geste. Standard: Deaktiviert."
+          "text": "Normale Eingaben bei aktivierten Gesten aktivieren oder deaktivieren. Standard: Aktiviert."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug",
+          "text": "Debug-Protokoll"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug_desc",
+          "text": "Protokolliert Eingaben und Erkennungszustände jede Sekunde in Player.log. Standard: Deaktiviert."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Enabled",
+          "text": "Aktiviert"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns",
+          "text": "Einzelne Gesten verwenden"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns",
+          "text": "Einzelne Handzeichen verwenden"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns_desc",
+          "text": "Aktiviert oder deaktiviert Neun-Punkte-Zaubergesten für beide Hände. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen. Standard: Aktiviert."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns_desc",
+          "text": "Aktiviert oder deaktiviert Zauberhandzeichen für beide Hände. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: Aktiviert."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab_desc",
+          "text": "Gebeugte Finger wählen. 0 bedeutet alle gestreckt. Zeichen 0,5 Sekunden halten, um das Ziel zu greifen. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 0."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin_desc",
+          "text": "Gebeugte Finger wählen. Zeichen 0,5 Sekunden halten, um ein gehaltenes Objekt zu drehen. Drehfähigkeit erforderlich. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 2 3 5."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull_desc",
+          "text": "Gebeugte Finger wählen. Zeichen 0,5 Sekunden halten, um ein gehaltenes Objekt heranzuziehen. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 1 2 3 4."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel_desc",
+          "text": "Gebeugte Finger wählen. Zeichen 0,5 Sekunden halten, um ein gehaltenes Objekt wegzubewegen. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 1 2 3 5."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign0",
+          "text": "0"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign1",
+          "text": "1"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign2",
+          "text": "2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign3",
+          "text": "1 2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign4",
+          "text": "3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign5",
+          "text": "1 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign6",
+          "text": "2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign7",
+          "text": "1 2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign8",
+          "text": "4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign9",
+          "text": "1 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign10",
+          "text": "2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign11",
+          "text": "1 2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign12",
+          "text": "3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign13",
+          "text": "1 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign14",
+          "text": "2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign15",
+          "text": "1 2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign16",
+          "text": "5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign17",
+          "text": "1 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign18",
+          "text": "2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign19",
+          "text": "1 2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign20",
+          "text": "3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign21",
+          "text": "1 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign22",
+          "text": "2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign23",
+          "text": "1 2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign24",
+          "text": "4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign25",
+          "text": "1 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign26",
+          "text": "2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign27",
+          "text": "1 2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign28",
+          "text": "3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign29",
+          "text": "1 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign30",
+          "text": "2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign31",
+          "text": "1 2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "Konfigurieren"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "Testen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "Neun-Punkte-Muster"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "Handzeichen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "Öffnen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "Öffnet die Zuweisung von Zaubergesten."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "Prüft die Erkennung ohne Zauberwechsel."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "Öffnet den Editor für Telekinese-Handzeichen."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "Handzeichen ohne Bewegung von Objekten testen."
         }
       ]
     },
@@ -107,6 +367,242 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll",
           "text": "Oberfläche scrollen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Advanced",
+          "text": "Erweitert"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "Telekinese greifen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "Telekinese drehen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "Telekinese heranziehen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "Telekinese abstoßen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellGestures",
+          "text": "Zaubergesten"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "Telekinese-Handzeichen"
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesUI",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Category",
+          "text": "Zaubergesten"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "Konfigurieren"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "Testen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "Neun-Punkte-Muster"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "Handzeichen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SlowTime",
+          "text": "Zeitlupe"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "Öffnen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Unassigned",
+          "text": "Nicht zugewiesen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Record",
+          "text": "Aufnehmen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Save",
+          "text": "Speichern"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Defaults",
+          "text": "Standard"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Saved",
+          "text": "Gespeichert"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveFailed",
+          "text": "Speichern fehlgeschlagen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Conflict",
+          "text": "Bereits einem anderen Zauber zugewiesen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternHelp",
+          "text": "Punkte anklicken oder nach Aufnehmen nur mit gestrecktem Zeigefinger zeichnen. Haltung lösen zum Beenden. Bis zu neun Punkte. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen. Größe und Position werden normalisiert. Form, Richtung und Reihenfolge beibehalten. 2–9 Punkte verwenden. Die Fingerspur bleibt beim Zeichnen sichtbar."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SignHelp",
+          "text": "1 Kleiner 2 Ring 3 Mittel 4 Zeige 5 Daumen. Gebeugte Finger wählen. 0 bedeutet alle gestreckt. Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoSpells",
+          "text": "Keine Zauber verfügbar. Nach dem Erscheinen der Spielfigur öffnen."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Recorded",
+          "text": "Aufgenommen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoMatch",
+          "text": "Keine Übereinstimmung"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Matched",
+          "text": "Erkannt"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "Öffnet die Zuweisung von Zaubergesten."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "Prüft die Erkennung ohne Zauberwechsel."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TrackingRequired",
+          "text": "Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "Telekinese-Handzeichen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKHelp",
+          "text": "Aktion und gebeugte Finger wählen, dann speichern. Nicht zugewiesen deaktiviert die Aktion."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyLeft",
+          "text": "Links verwenden"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyRight",
+          "text": "Rechts verwenden"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Applied",
+          "text": "Auswahl angewendet. Dieses Fenster zur Verwendung schließen."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Left",
+          "text": "Linke Hand"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Right",
+          "text": "Rechte Hand"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel",
+          "text": "Zauberrad"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "Deaktiviert"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "Öffnet den Editor für Telekinese-Handzeichen."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "Handzeichen ohne Bewegung von Objekten testen."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKConflict",
+          "text": "Eine andere Telekinese-Aktion verwendet dieses Zeichen bereits."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "Telekinese greifen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "Telekinese drehen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "Telekinese heranziehen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "Telekinese abstoßen"
         }
       ]
     }

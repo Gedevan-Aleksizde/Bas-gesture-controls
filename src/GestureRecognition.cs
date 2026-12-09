@@ -2,13 +2,14 @@ using System;
 
 namespace ImmersiveGestures
 {
-    // Pure recognition code: coordinates are in metres relative to the head,
-    // with a horizontal forward axis. No Unity runtime is needed to test it.
+    // Pure recognition code: positions are in metres relative to the head;
+    // directions are unit vectors in its horizontal frame. No Unity runtime is needed.
     public struct V3
     {
         public float X, Y, Z;
         public V3(float x, float y, float z) { X = x; Y = y; Z = z; }
         public float Length => (float)Math.Sqrt(X * X + Y * Y + Z * Z);
+        public V3 Normalized => Length > 0 ? this * (1f / Length) : default;
         public static V3 operator -(V3 a, V3 b) => new V3(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
         public static V3 operator +(V3 a, V3 b) => new V3(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
         public static V3 operator *(V3 a, float b) => new V3(a.X * b, a.Y * b, a.Z * b);
@@ -17,7 +18,7 @@ namespace ImmersiveGestures
 
     public struct HandSample
     {
-        public V3 Position, Palm, IndexDirection;
+        public V3 Position, Palm, IndexDirection, ArmDirection;
         public float Thumb, Index, Middle, Ring, Little;
         public bool Available;
         public bool Open => Index < .35f && Middle < .35f && Ring < .35f && Little < .35f;
@@ -28,32 +29,60 @@ namespace ImmersiveGestures
     {
         private float elapsed, gap;
         public bool Active { get; private set; }
-        public bool Step(bool inside, float dt, float duration = .5f)
+        public float Progress { get; private set; }
+        public bool Step(bool inside, float dt, float duration = .5f, float releaseDelay = .12f)
         {
             if (inside)
             {
                 gap = 0;
                 elapsed += dt;
+                Progress = duration > 0 ? Math.Min(1, elapsed / duration) : 1;
                 if (elapsed >= duration) Active = true;
             }
             else
             {
                 gap += dt;
-                if (gap > .12f) Reset();
+                if (gap > releaseDelay) Reset();
             }
             return Active;
         }
-        public void Reset() { elapsed = gap = 0; Active = false; }
+        public void Reset() { elapsed = gap = Progress = 0; Active = false; }
+    }
+
+    public sealed class WheelGesture
+    {
+        private readonly HoldGesture hold = new HoldGesture();
+        private int previousMode = -1;
+        public bool Active => hold.Active;
+        public float Progress => hold.Progress;
+        public bool Step(HandSample hand, int mode, float dt)
+        {
+            if (mode != previousMode) { Reset(); previousMode = mode; }
+            if (!hand.Available || (mode != 1 && mode != 2) || dt <= 0 || dt > .2f) { Reset(); return false; }
+            // Hysteresis also covers the half-second acquisition, rather than
+            // requiring every sample to remain in the narrow entry region.
+            return hold.Step(Poses.Wheel(hand, mode, hold.Progress > 0), dt, .5f, .20f);
+        }
+        public void Reset() { hold.Reset(); previousMode = -1; }
     }
 
     public enum BookAction { None, Open, Close }
+    public enum BookCue { None, Ready, Close }
+    public struct BookGuidance
+    {
+        public BookCue Cue;
+        public V3 LeftTarget, RightTarget;
+        public float Progress;
+    }
 
     public sealed class BookGesture
     {
+        public const float PreparationDuration = .25f;
         private readonly HoldGesture joined = new HoldGesture();
         private bool ready, closingReady, wasShown, awaitingRelease;
-        private float readyTime, previousDistance;
+        private float readyTime, previousDistance, poseGap;
         public bool Preview => ready;
+        public BookGuidance Guidance { get; private set; }
 
         public BookAction Step(HandSample left, HandSample right, bool shown, float dt)
         {
@@ -84,12 +113,13 @@ namespace ImmersiveGestures
             }
             else
             {
-                if (joined.Step(together, dt)) ready = true;
+                if (joined.Step(together, dt, PreparationDuration)) ready = true;
                 if (ready)
                 {
                     readyTime += dt;
-                    if (!chest || readyTime > 4f) Reset();
-                    else if (distance > .30f && Math.Abs(left.Position.Y - right.Position.Y) < .18f
+                    poseGap = chest ? 0 : poseGap + dt;
+                    if (!left.Available || !right.Available || poseGap > .12f || readyTime > 4f) Reset();
+                    else if (chest && distance > .30f && Math.Abs(left.Position.Y - right.Position.Y) < .18f
                         && left.Palm.Y > .4f && right.Palm.Y > .4f)
                     {
                         Reset(); awaitingRelease = true; return BookAction.Open;
@@ -97,54 +127,75 @@ namespace ImmersiveGestures
                 }
             }
             previousDistance = distance;
+            Guidance = GetGuidance(left, right, shown);
             return BookAction.None;
+        }
+
+        private BookGuidance GetGuidance(HandSample left, HandSample right, bool shown)
+        {
+            if (awaitingRelease || !left.Available || !right.Available || !left.Open || !right.Open
+                || !AtChest(left.Position) || !AtChest(right.Position)) return default;
+            if ((!shown && !ready) || (shown && !closingReady)) return default;
+            V3 center = (left.Position + right.Position) * .5f;
+            return new BookGuidance
+            {
+                Cue = shown ? BookCue.Close : BookCue.Ready,
+                LeftTarget = center + new V3(-.04f, 0, 0),
+                RightTarget = center + new V3(.04f, 0, 0),
+                Progress = 1
+            };
         }
 
         private static bool AtChest(V3 p) => p.Y > -.65f && p.Y < -.15f && p.Z > .05f && p.Z < .65f;
         public void Reset()
         {
             joined.Reset(); ready = closingReady = wasShown = awaitingRelease = false;
-            readyTime = previousDistance = 0;
+            readyTime = previousDistance = poseGap = 0;
+            Guidance = default;
         }
     }
 
     public sealed class SwipeGesture
     {
-        private bool tracking, menuShown;
+        public const float TrailDelay = .2f;
+        private bool tracking, menuShown, trackingRightHand;
         private V3 start;
-        private float elapsed, cooldown;
+        private float elapsed, cooldown, poseElapsed;
         public bool PoseActive { get; private set; }
-        public BookAction Step(HandSample left, bool shown, float dt)
+        public bool TrailReady => PoseActive && poseElapsed >= TrailDelay;
+        public BookAction Step(HandSample hand, bool shown, float dt, bool rightHand = false)
         {
-            bool pose = left.Available && left.Point && left.Position.Y > -.23f && left.Position.Y < .20f
-                && left.Position.Z > .12f && left.Position.Z < .8f;
+            bool pose = hand.Available && hand.Point && hand.Position.Y > -.23f && hand.Position.Y < .20f
+                && hand.Position.Z > .12f && hand.Position.Z < .8f;
             if (!pose || dt <= 0 || dt > .2f)
             {
                 Reset();
                 return BookAction.None;
             }
             PoseActive = true;
-            if (!tracking || menuShown != shown)
+            if (!tracking || menuShown != shown || trackingRightHand != rightHand)
             {
-                start = left.Position; elapsed = cooldown = 0;
-                tracking = true; menuShown = shown;
+                start = hand.Position; elapsed = cooldown = poseElapsed = 0;
+                tracking = true; menuShown = shown; trackingRightHand = rightHand;
             }
             elapsed += dt;
+            poseElapsed += dt;
             cooldown = Math.Max(0, cooldown - dt);
-            V3 delta = left.Position - start;
+            V3 delta = hand.Position - start;
             if (elapsed > 1f || Math.Abs(delta.Y) > .12f || Math.Abs(delta.Z) > .18f)
             {
-                tracking = false; PoseActive = false; return BookAction.None;
+                Reset(); return BookAction.None;
             }
-            if (cooldown == 0 && ((!shown && delta.X < -.25f) || (shown && delta.X > .25f)))
+            float horizontal = rightHand ? -delta.X : delta.X;
+            if (cooldown == 0 && ((!shown && horizontal < -.25f) || (shown && horizontal > .25f)))
             {
                 // Begin the reverse gesture from this endpoint without requiring a pose reset.
-                start = left.Position; elapsed = 0; cooldown = .25f; menuShown = !shown;
+                start = hand.Position; elapsed = 0; cooldown = .25f; menuShown = !shown;
                 return shown ? BookAction.Close : BookAction.Open;
             }
             return BookAction.None;
         }
-        public void Reset() { tracking = PoseActive = false; elapsed = cooldown = 0; }
+        public void Reset() { tracking = PoseActive = false; elapsed = cooldown = poseElapsed = 0; }
     }
 
     public sealed class ThumbClick
@@ -191,20 +242,29 @@ namespace ImmersiveGestures
 
     public sealed class CombinedClick
     {
-        private bool nativeHeld, held;
+        private bool nativeHeld, held, nativePriority;
         public void Step(bool nativeDown, bool nativeUp, bool nativeAllowed, bool gestureHeld,
             out bool down, out bool up)
         {
-            if (nativeDown && nativeAllowed) nativeHeld = true;
+            // Native input remains usable while the thumb rests in its flexed
+            // pose. OR-ing held states swallowed every subsequent trigger edge.
+            bool pressed = nativeAllowed && nativeDown;
+            bool released = nativeAllowed && nativeUp;
+            if (pressed || released) nativePriority = true;
+            if (pressed) nativeHeld = true;
             if (nativeUp || !nativeAllowed) nativeHeld = false;
-            bool now = nativeHeld || gestureHeld;
-            down = !held && now;
-            up = held && !now;
+            if (!nativeAllowed) nativePriority = false;
+            bool now = nativeHeld || (!nativePriority && gestureHeld);
+            down = pressed || (!held && now);
+            up = released || (held && !now);
             held = now;
+            // A thumb already held down cannot resume a synthetic press as soon
+            // as the trigger is released. Require a real gesture release first.
+            if (!nativeHeld && !gestureHeld) nativePriority = false;
         }
         public bool Reset()
         {
-            bool released = held; nativeHeld = held = false; return released;
+            bool released = held; nativeHeld = held = nativePriority = false; return released;
         }
     }
 
@@ -212,14 +272,20 @@ namespace ImmersiveGestures
     {
         public static bool Wheel(HandSample hand, int mode, bool alreadyActive)
         {
-            if (!hand.Available) return false;
-            float alignment = alreadyActive ? .65f : .82f;
+            if (!hand.Available || !ValidCurl(hand.Index) || !ValidCurl(hand.Middle)
+                || !ValidCurl(hand.Ring) || !ValidCurl(hand.Little)) return false;
+            float alignment = alreadyActive ? .40f : .60f;
+            float extended = alreadyActive ? .65f : .50f;
             if (mode == 1)
-                return hand.Open && hand.Palm.Z > alignment && hand.Position.Z > (alreadyActive ? .30f : .40f)
-                    && hand.Position.Y > -.45f && hand.Position.Y < .25f;
+                return hand.Index < extended && hand.Middle < extended && hand.Ring < extended && hand.Little < extended
+                    && hand.Palm.Z > alignment && hand.ArmDirection.Z > (alreadyActive ? .20f : .35f);
             if (mode == 2)
-                return hand.Point && hand.IndexDirection.Y > alignment && hand.Position.Y > -.10f;
+                return hand.Index < extended && (hand.Middle + hand.Ring + hand.Little) / 3f > (alreadyActive ? .30f : .45f)
+                    && (hand.Middle + hand.Ring + hand.Little) / 3f - hand.Index > (alreadyActive ? .06f : .12f)
+                    && Math.Min(hand.Middle, Math.Min(hand.Ring, hand.Little)) > (alreadyActive ? .10f : .20f)
+                    && hand.IndexDirection.Y > alignment;
             return false;
         }
+        private static bool ValidCurl(float value) => value >= 0 && value <= 1;
     }
 }

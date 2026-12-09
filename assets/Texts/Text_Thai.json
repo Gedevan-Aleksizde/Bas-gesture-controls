@@ -15,7 +15,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block",
-          "text": "ปิดอินพุตปกติ"
+          "text": "อินพุตปกติ"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -40,7 +40,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Swipe",
-          "text": "ปัดมือซ้าย"
+          "text": "วาดเส้นตรง"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -55,27 +55,287 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "ค้างท่าที่เลือกไว้ 0.5 วินาทีเพื่อเปิดวงล้อ วงล้อจะเปิดอยู่จนกว่าจะเปลี่ยนท่า ค่าเริ่มต้นคือหันฝ่ามือไปข้างหน้า"
+          "text": "สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ หากไม่มีการติดตามนิ้ว ให้กดปุ่มจับค้างและปล่อยไกเพื่อวาด ปล่อยปุ่มจับเพื่อจบ หันฝ่ามือไปข้างหน้าหรือชี้นิ้วขึ้นค้าง 0.5 วินาทีเพื่อเปิดวงล้อ รูปแบบและสัญญาณมือเลือกเวทมนตร์โดยตรง ค่าเริ่มต้นคือหันฝ่ามือไปข้างหน้า"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "ระหว่างปัดมือ จะมีเส้นแสดงวิถีตามปลายนิ้วชี้ซ้าย ประกบมือที่กางไว้ระดับอกค้าง 0.5 วินาที แล้วแยกมือโดยหงายฝ่ามือเพื่อเปิด ประกบมือเพื่อปิด อีกวิธีคือเหยียดนิ้วชี้ซ้ายระดับสายตา ปัดไปทางซ้ายเพื่อเปิดและทางขวาเพื่อปิด ค่าเริ่มต้นคือเปิดหนังสือ"
+          "text": "มือเมนูเปลี่ยนตามการตั้งค่าเกม โดยมีเส้นวิถีตามปลายนิ้วชี้ ประกบมือที่กางไว้ระดับอกค้าง 0.25 วินาที แล้วแยกมือโดยหงายฝ่ามือเพื่อเปิด ประกบมือเพื่อปิด อีกวิธีคือใช้นิ้วชี้ของมือเมนูที่ระดับสายตาวาดเส้นตรงออกด้านนอกเพื่อเปิดและเข้าด้านในเพื่อปิด ค่าเริ่มต้นคือเปิดหนังสือ"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Confirm_desc",
-          "text": "ขณะชี้ที่ส่วนติดต่อ ให้เหยียดนิ้วโป้งขวาแล้วงอเพื่อกด และเหยียดเพื่อปล่อย ค่าเริ่มต้นคือนิ้วโป้งขวา"
+          "text": "ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ขณะชี้ที่ส่วนติดต่อ ให้เหยียดนิ้วโป้งขวาแล้วงอเพื่อกด และเหยียดเพื่อปล่อย ค่าเริ่มต้นคือนิ้วโป้งขวา"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll_desc",
-          "text": "ขณะชี้ที่ส่วนติดต่อ ให้งอนิ้วโป้งซ้ายเพื่อเลื่อนลง และเหยียดเพื่อเลื่อนขึ้น เมื่อหยุดนิ่งจะไม่เลื่อน ค่าเริ่มต้นคือนิ้วโป้งซ้าย"
+          "text": "ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ขณะชี้ที่ส่วนติดต่อ ให้งอนิ้วโป้งซ้ายเพื่อเลื่อนลง และเหยียดเพื่อเลื่อนขึ้น เมื่อหยุดนิ่งจะไม่เลื่อน ค่าเริ่มต้นคือนิ้วโป้งซ้าย"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Block_desc",
-          "text": "ระงับอินพุตปกติของการกระทำนี้เมื่อเปิดใช้ท่าทาง ค่าเริ่มต้นคือปิดใช้งาน"
+          "text": "เปิดหรือปิดอินพุตปกติเมื่อเปิดใช้ท่าทาง ค่าเริ่มต้นคือเปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug",
+          "text": "บันทึกดีบัก"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Debug_desc",
+          "text": "บันทึกค่าอินพุตและสถานะการจดจำทุกวินาทีใน Player.log ค่าเริ่มต้นคือปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Enabled",
+          "text": "เปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns",
+          "text": "ใช้ท่าทางแยกตามเวทมนตร์"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns",
+          "text": "ใช้สัญญาณมือแยกตามเวทมนตร์"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UsePatterns_desc",
+          "text": "เปิดหรือปิดรูปแบบเวทมนตร์เก้าจุดของทั้งสองมือพร้อมกัน หากไม่มีการติดตามนิ้ว ให้กดปุ่มจับค้างและปล่อยไกเพื่อวาด ปล่อยปุ่มจับเพื่อจบ ค่าเริ่มต้นคือ เปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "UseSigns_desc",
+          "text": "เปิดหรือปิดสัญญาณมือเวทมนตร์ของทั้งสองมือพร้อมกัน ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ เปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab_desc",
+          "text": "เลือกนิ้วที่งอ 0 คือเหยียดทั้งหมด ค้างสัญญาณมือ 0.5 วินาทีเพื่อจับเป้าหมาย ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 0"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin_desc",
+          "text": "เลือกนิ้วที่งอ ค้างสัญญาณมือ 0.5 วินาทีเพื่อหมุนวัตถุที่จับ ต้องมีทักษะหมุน ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull_desc",
+          "text": "เลือกนิ้วที่งอ ค้างสัญญาณมือ 0.5 วินาทีเพื่อดึงวัตถุที่จับเข้ามา ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 1 2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel_desc",
+          "text": "เลือกนิ้วที่งอ ค้างสัญญาณมือ 0.5 วินาทีเพื่อผลักวัตถุที่จับออกไป ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 1 2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign0",
+          "text": "0"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign1",
+          "text": "1"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign2",
+          "text": "2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign3",
+          "text": "1 2"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign4",
+          "text": "3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign5",
+          "text": "1 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign6",
+          "text": "2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign7",
+          "text": "1 2 3"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign8",
+          "text": "4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign9",
+          "text": "1 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign10",
+          "text": "2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign11",
+          "text": "1 2 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign12",
+          "text": "3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign13",
+          "text": "1 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign14",
+          "text": "2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign15",
+          "text": "1 2 3 4"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign16",
+          "text": "5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign17",
+          "text": "1 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign18",
+          "text": "2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign19",
+          "text": "1 2 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign20",
+          "text": "3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign21",
+          "text": "1 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign22",
+          "text": "2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign23",
+          "text": "1 2 3 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign24",
+          "text": "4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign25",
+          "text": "1 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign26",
+          "text": "2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign27",
+          "text": "1 2 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign28",
+          "text": "3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign29",
+          "text": "1 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign30",
+          "text": "2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Sign31",
+          "text": "1 2 3 4 5"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "ตั้งค่า"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "ทดสอบ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "รูปแบบเก้าจุด"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "สัญญาณมือ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "เปิด"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "เปิดหน้ากำหนดท่าทางเวทมนตร์"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "ทดสอบการจดจำโดยไม่เปลี่ยนเวทมนตร์"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "เปิดหน้าตั้งค่าสัญญาณมือพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "ทดสอบสัญญาณมือโดยไม่เคลื่อนย้ายวัตถุ"
         }
       ]
     },
@@ -107,6 +367,242 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Scroll",
           "text": "เลื่อนส่วนติดต่อ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Advanced",
+          "text": "ขั้นสูง"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "จับด้วยพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "หมุนด้วยพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "ดึงด้วยพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "ผลักด้วยพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellGestures",
+          "text": "ท่าทางเวทมนตร์"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "สัญญาณมือพลังจิต"
+        }
+      ]
+    },
+    {
+      "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
+      "id": "ImmersiveGesturesUI",
+      "texts": [
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Category",
+          "text": "ท่าทางเวทมนตร์"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup",
+          "text": "ตั้งค่า"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice",
+          "text": "ทดสอบ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Pattern",
+          "text": "รูปแบบเก้าจุด"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "HandSign",
+          "text": "สัญญาณมือ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SlowTime",
+          "text": "สโลว์โมชัน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Open",
+          "text": "เปิด"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Unassigned",
+          "text": "ยังไม่กำหนด"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Record",
+          "text": "บันทึกท่า"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Save",
+          "text": "บันทึก"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Defaults",
+          "text": "ค่าเริ่มต้น"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Saved",
+          "text": "บันทึกแล้ว"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveFailed",
+          "text": "บันทึกไม่สำเร็จ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Conflict",
+          "text": "ซ้ำกับเวทมนตร์อื่น"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternHelp",
+          "text": "กดจุดหรือเลือกบันทึกท่าแล้ววาดโดยเหยียดเฉพาะนิ้วชี้ คลายท่าเพื่อจบ สูงสุดเก้าจุด หากไม่มีการติดตามนิ้ว ให้กดปุ่มจับค้างและปล่อยไกเพื่อวาด ปล่อยปุ่มจับเพื่อจบ ปรับขนาดและตำแหน่งให้เป็นมาตรฐานอัตโนมัติ รักษารูปร่าง ทิศทาง และลำดับ ใช้ 2–9 จุด แสดงรอยปลายนิ้วขณะวาด"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SignHelp",
+          "text": "1 ก้อย 2 นาง 3 กลาง 4 ชี้ 5 โป้ง เลือกนิ้วที่งอ 0 คือเหยียดทั้งหมด สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoSpells",
+          "text": "ไม่มีเวทมนตร์ให้ใช้ เปิดหลังตัวละครปรากฏแล้ว"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Recorded",
+          "text": "บันทึกท่าแล้ว"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "NoMatch",
+          "text": "ไม่ตรงกัน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Matched",
+          "text": "ตรงกัน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Setup_desc",
+          "text": "เปิดหน้ากำหนดท่าทางเวทมนตร์"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Practice_desc",
+          "text": "ทดสอบการจดจำโดยไม่เปลี่ยนเวทมนตร์"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TrackingRequired",
+          "text": "สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Telekinesis",
+          "text": "สัญญาณมือพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKHelp",
+          "text": "เลือกการกระทำและนิ้วที่งอแล้วบันทึก ไม่กำหนดจะปิดการกระทำนั้น"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyLeft",
+          "text": "ใช้กับมือซ้าย"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyRight",
+          "text": "ใช้กับมือขวา"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Applied",
+          "text": "ใช้วิธีที่เลือกแล้ว ปิดแผงเพื่อใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Left",
+          "text": "มือซ้าย"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Right",
+          "text": "มือขวา"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Wheel",
+          "text": "วงล้อเวทมนตร์"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Disabled",
+          "text": "ปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup_desc",
+          "text": "เปิดหน้าตั้งค่าสัญญาณมือพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice_desc",
+          "text": "ทดสอบสัญญาณมือโดยไม่เคลื่อนย้ายวัตถุ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKConflict",
+          "text": "การกระทำพลังจิตอื่นใช้สัญญาณมือนี้แล้ว"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKGrab",
+          "text": "จับด้วยพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSpin",
+          "text": "หมุนด้วยพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPull",
+          "text": "ดึงด้วยพลังจิต"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKRepel",
+          "text": "ผลักด้วยพลังจิต"
         }
       ]
     }

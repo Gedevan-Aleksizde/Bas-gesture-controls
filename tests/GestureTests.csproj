@@ -1,11 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <AssemblyName>GestureRecognitionTests</AssemblyName>
     <TargetFramework>net9.0</TargetFramework>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../src/GestureRecognition.cs" Link="GestureRecognition.cs" />
+    <Compile Include="../src/BookTexture.cs" Link="BookTexture.cs" />
+    <Compile Include="../src/SpellGestures.cs" Link="SpellGestures.cs" />
+    <Compile Include="../src/GestureShape.cs" Link="GestureShape.cs" />
+    <Compile Include="ShapeGestureTests.cs" />
+    <Compile Include="../src/TelekinesisGestures.cs" Link="TelekinesisGestures.cs" />
+    <Compile Include="TelekinesisTests.cs" />
     <Compile Include="GestureTests.cs" />
+    <Compile Include="SpellGestureTests.cs" />
   </ItemGroup>
 </Project>

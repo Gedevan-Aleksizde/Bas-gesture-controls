@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace ImmersiveGestures
 {
-    // Follow the index fingertip, not the hand root used to recognize the swipe.
+    // Follow the selected menu hand's index fingertip, matching recognition.
     internal sealed class SwipeTrail
     {
         private readonly GameObject root;
@@ -11,14 +11,14 @@ namespace ImmersiveGestures
         private readonly Material material;
         private bool visible;
 
-        internal SwipeTrail(Transform parent)
+        internal SwipeTrail(Transform parent, string name = "Menu swipe fingertip trail", float lifetime = .35f)
         {
-            root = new GameObject("Menu swipe fingertip trail");
+            root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.SetActive(false);
             renderer = root.AddComponent<TrailRenderer>();
             renderer.emitting = false;
-            renderer.time = .35f;
+            renderer.time = lifetime;
             renderer.minVertexDistance = .003f;
             renderer.numCapVertices = 3;
             renderer.numCornerVertices = 3;

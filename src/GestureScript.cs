@@ -15,10 +15,12 @@ namespace ImmersiveGestures
             if (Running) return;
             try
             {
+                MigrateLegacyOptions();
                 InputHooks.Install();
                 driver = new GameObject("Immersive Gestures");
                 UnityEngine.Object.DontDestroyOnLoad(driver);
                 Runtime = driver.AddComponent<GestureRuntime>();
+                Runtime.InitializeTelekinesisBindings();
                 Running = true;
             }
             catch (Exception exception)
@@ -55,9 +57,9 @@ namespace ImmersiveGestures
         public override void ScriptUnload() => ScriptDisable();
     }
 
-    public sealed class GestureRuntime : MonoBehaviour
+    public sealed partial class GestureRuntime : MonoBehaviour
     {
-        private readonly HoldGesture[] wheels = { new HoldGesture(), new HoldGesture() };
+        private readonly WheelGesture[] wheels = { new WheelGesture(), new WheelGesture() };
         private readonly bool[] ownedWheel = new bool[2];
         private readonly int[] previousMode = { -1, -1 };
         private readonly BookGesture book = new BookGesture();
@@ -68,7 +70,9 @@ namespace ImmersiveGestures
         private Player previousPlayer;
         private int bookMode = -1;
         private BookPreview preview;
+        private BookGuide bookGuide;
         private SwipeTrail swipeTrail;
+        private Side swipeSide = Side.Left;
         private bool failed;
         private int uiFrame = -1;
         private bool uiDown, uiUp;
@@ -93,16 +97,18 @@ namespace ImmersiveGestures
 
         private void Tick()
         {
+            spellPanel?.Tick();
             if (previousPlayer != Player.local)
             {
                 ResetState();
                 previousPlayer = Player.local;
             }
-            if (!CanRun) { ResetState(); return; }
+            if (!CanRun) { TraceStatus(default, default, false); ResetState(!CanUseUI); return; }
             // Never count a long stall or a loading frame as a held gesture.
             float dt = Time.unscaledDeltaTime;
             if (dt <= 0 || dt > .20f) { ResetState(); return; }
             HandSample left = Sample(Side.Left), right = Sample(Side.Right);
+            TraceStatus(left, right, true);
             bool menuShown = UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer;
             if (bookMode != GestureScript.Book)
             {
@@ -110,22 +116,40 @@ namespace ImmersiveGestures
                 bookMode = GestureScript.Book;
             }
             BookAction action = BookAction.None;
-            if (UIPlayerMenu.instance && !UIPlayerMenu.instance.IsPinned)
+            if (UIPlayerMenu.instance && !UIPlayerMenu.instance.IsPinned && !SpellPanelOpen)
             {
                 if (bookMode == 1) action = book.Step(left, right, menuShown, dt);
-                if (bookMode == 2) action = swipe.Step(left, menuShown, dt);
+                if (bookMode == 2)
+                {
+                    Side side = UIPlayerMenu.instance.handSide;
+                    if (swipeSide != side)
+                    {
+                        swipe.Reset(); SetSwipeTrail(false); swipeSide = side;
+                    }
+                    action = swipe.Step(Sample(side, true), menuShown, dt, side == Side.Right);
+                }
             }
             else { book.Reset(); swipe.Reset(); }
-            SetSwipeTrail(bookMode == 2 && swipe.PoseActive);
+            SetSwipeTrail(bookMode == 2 && swipe.TrailReady);
             SetPreview(bookMode == 1 && book.Preview && !menuShown);
+            SetBookGuide(bookMode == 1 && !SpellPanelOpen, left, right);
             if (action != BookAction.None)
             {
                 PlayerControl.local.ToggleMenu(action == BookAction.Open, false);
                 SetPreview(false);
                 menuShown = UIPlayerMenu.instance.IsShownToPlayer;
             }
-            UpdateWheel(Side.Left, left, GestureScript.LeftWheel, menuShown || book.Preview, dt);
-            UpdateWheel(Side.Right, right, GestureScript.RightWheel, menuShown || book.Preview, dt);
+            bool blocked = menuShown || book.Preview || SpellPanelOpen;
+            UpdateTelekinesis(Side.Left, blocked, dt);
+            UpdateTelekinesis(Side.Right, blocked, dt);
+            // TK acquisition takes priority over an identical spell sign.
+            left = Sample(Side.Left); right = Sample(Side.Right);
+            UpdateWheel(Side.Left, left, GestureScript.LeftWheel, blocked || TelekinesisClaims(Side.Left), dt);
+            UpdateWheel(Side.Right, right, GestureScript.RightWheel, blocked || TelekinesisClaims(Side.Right), dt);
+            UpdateDirectSpells(Side.Left, left, GestureScript.LeftWheel, blocked || TelekinesisClaims(Side.Left), dt);
+            UpdateDirectSpells(Side.Right, right, GestureScript.RightWheel, blocked || TelekinesisClaims(Side.Right), dt);
+            UpdateTelekinesisFingers(Side.Left, blocked);
+            UpdateTelekinesisFingers(Side.Right, blocked);
         }
 
         private void UpdateWheel(Side side, HandSample sample, int mode, bool blocked, float dt)
@@ -138,17 +162,17 @@ namespace ImmersiveGestures
                 previousMode[index] = mode;
             }
             Pointer pointer = Pointer.GetPointer(side);
-            bool valid = mode > 0 && sample.Available && !blocked && !(pointer && pointer.isPointingUI);
+            bool valid = (mode == 1 || mode == 2) && sample.Available && !blocked && !SpellSelectionBlocked(side) && !(pointer && pointer.isPointingUI);
             if (!valid)
             {
                 wheels[index].Reset(); ReleaseWheel(side, index); return;
             }
-            bool active = wheels[index].Step(Poses.Wheel(sample, mode, wheels[index].Active), dt);
+            bool active = wheels[index].Step(sample, mode, dt);
             if (active)
             {
                 WheelMenuSpell wheel = WheelMenuSpell.GetSide(side);
                 if (wheel && !wheel.selectorActive)
-                    ownedWheel[index] = PlayerControl.local.SpellSelection(side, true);
+                    ownedWheel[index] = PlayerControl.local.SpellSelection(side, true) && wheel.selectorActive;
             }
             else ReleaseWheel(side, index);
         }
@@ -164,27 +188,37 @@ namespace ImmersiveGestures
 
         internal bool OwnsWheel(Side side) => ownedWheel[side == Side.Left ? 0 : 1];
 
-        private static HandSample Sample(Side side)
+        internal static HandSample Sample(Side side, bool fingertip = false)
         {
             PlayerHand hand = Player.local.GetHand(side);
             PlayerControl.Hand control = PlayerControl.GetHand(side);
             if (!hand || !hand.ragdollHand || control == null) return default;
             RagdollHand ragdoll = hand.ragdollHand;
+            if (fingertip && !ragdoll.fingerIndex.tip) return default;
             Transform head = Player.local.head.transform;
             Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up);
             if (forward.sqrMagnitude < .01f) forward = Vector3.ProjectOnPlane(Player.local.transform.forward, Vector3.up);
             Quaternion inverse = Quaternion.Inverse(Quaternion.LookRotation(forward.normalized, Vector3.up));
             float scale = Mathf.Max(.1f, Player.local.transform.lossyScale.x);
-            Vector3 indexDirection = ragdoll.fingerIndex.tip && ragdoll.fingerIndex.proximal.mesh
-                ? (ragdoll.fingerIndex.tip.position - ragdoll.fingerIndex.proximal.mesh.position).normalized
-                : ragdoll.transform.forward;
+            Transform shoulder = ragdoll.upperArmPart?.bone?.animation;
+            Vector3 shoulderPosition = shoulder ? shoulder.position : Player.local.GetShoulderCenter();
             return new HandSample
             {
-                Position = Convert(inverse * (ragdoll.transform.position - head.position) / scale),
-                Palm = Convert(inverse * ragdoll.transform.TransformDirection(ragdoll.axisPalm).normalized),
-                IndexDirection = Convert(inverse * indexDirection),
-                Thumb = control.thumbCurl, Index = control.indexCurl,
-                Middle = control.middleCurl, Ring = control.ringCurl, Little = control.littleCurl,
+                Position = Convert(inverse * ((fingertip ? ragdoll.fingerIndex.tip.position : ragdoll.transform.position) - head.position) / scale),
+                // Direction alone avoids requiring a fixed reach or assuming
+                // that avatar arm lengths measure the user's physical reach.
+                ArmDirection = Convert(inverse * (ragdoll.transform.position - shoulderPosition).normalized),
+                // axisPalm is a legacy local axis (default -X). The live hand's
+                // palm normal is -Z, exposed by ThunderRoad as PalmDir.
+                Palm = Convert(inverse * ragdoll.PalmDir.normalized),
+                // The wheel overrides animated finger poses. Its own pose must
+                // not feed back into the gesture that keeps the wheel open.
+                IndexDirection = Convert(inverse * ragdoll.PointDir.normalized),
+                Thumb = control.thumbCurl,
+                Index = control.indexCurl,
+                Middle = control.middleCurl,
+                Ring = control.ringCurl,
+                Little = control.littleCurl,
                 Available = !ragdoll.grabbedHandle && !(ragdoll.caster?.telekinesis?.catchedHandle)
                     && !ragdoll.climb.isGripping
             };
@@ -199,9 +233,9 @@ namespace ImmersiveGestures
             {
                 uiFrame = Time.frameCount;
                 Pointer pointer = Pointer.GetActive();
-                bool pointing = CanRun && !failed && pointer && pointer.isPointingUI;
+                bool pointing = CanUseUI && pointer && pointer.isPointingUI;
                 bool enabled = GestureScript.Confirm == 1 && pointing;
-                thumb.Step(PlayerControl.handRight.thumbCurl, enabled, out _, out _);
+                thumb.Step(PlayerControl.handRight?.thumbCurl ?? float.NaN, enabled, out _, out _);
                 if (pointing && GestureScript.Confirm == 1)
                 {
                     bool nativeAllowed = !(GestureScript.Confirm == 1 && GestureScript.BlockConfirm);
@@ -216,7 +250,7 @@ namespace ImmersiveGestures
                 }
                 uiUp |= pendingRelease;
                 pendingRelease = false;
-                float amount = scroll.Step(PlayerControl.handLeft.thumbCurl,
+                float amount = scroll.Step(PlayerControl.handLeft?.thumbCurl ?? float.NaN,
                     pointing && GestureScript.Scroll == 1, Time.unscaledDeltaTime);
                 // Scroll the hovered control regardless of which hand owns the pointer.
                 if (Math.Abs(amount) > 0)
@@ -237,31 +271,48 @@ namespace ImmersiveGestures
             else if (preview != null) preview.Hide();
         }
 
+        private void SetBookGuide(bool show, HandSample left, HandSample right)
+        {
+            if (show && book.Guidance.Cue != BookCue.None)
+            {
+                if (bookGuide == null) bookGuide = new BookGuide(transform);
+                bookGuide.Show(left, right, book.Guidance, Player.local.head.transform,
+                    Player.local.transform.forward, Mathf.Max(.1f, Player.local.transform.lossyScale.x));
+            }
+            else bookGuide?.Hide();
+        }
+
         private void SetSwipeTrail(bool show)
         {
-            Transform tip = show && Player.local && Player.local.handLeft && Player.local.handLeft.ragdollHand
-                ? Player.local.handLeft.ragdollHand.fingerIndex.tip : null;
+            PlayerHand hand = show && Player.local ? Player.local.GetHand(swipeSide) : null;
+            Transform tip = hand && hand.ragdollHand ? hand.ragdollHand.fingerIndex.tip : null;
             if (show && tip)
             {
-                if (swipeTrail == null) swipeTrail = new SwipeTrail(transform);
+                if (swipeTrail == null) swipeTrail = new SwipeTrail(transform, lifetime: .5f);
                 swipeTrail.Show(tip.position, Player.local.transform.lossyScale.x);
             }
             else swipeTrail?.Hide();
         }
 
-        internal void ResetState()
+        internal void ResetState(bool resetUI = true)
         {
             for (int i = 0; i < 2; i++)
             {
                 ReleaseWheel(i == 0 ? Side.Left : Side.Right, i);
                 wheels[i].Reset(); previousMode[i] = -1;
             }
-            book.Reset(); swipe.Reset(); thumb.Reset();
-            // Keep a pending up edge for the UI module if focus was lost while clicking.
-            pendingRelease |= combined.Reset();
-            scroll.Reset(); uiDown = false;
-            uiFrame = -1;
+            book.Reset(); swipe.Reset(); ResetDirectSpells(); ResetTelekinesis();
+            foreach (TrackedTelekinesisFingers fingers in tkFingerRendering) fingers.Reset();
+            if (resetUI)
+            {
+                thumb.Reset();
+                // Keep a pending up edge for the UI module if focus was lost while clicking.
+                pendingRelease |= combined.Reset();
+                scroll.Reset(); uiDown = false;
+                uiFrame = -1;
+            }
             SetPreview(false);
+            bookGuide?.Hide();
             SetSwipeTrail(false);
         }
 
@@ -290,7 +341,9 @@ namespace ImmersiveGestures
         {
             ResetState();
             preview?.Dispose();
+            bookGuide?.Dispose();
             swipeTrail?.Dispose();
+            DisposeSpellUI();
         }
     }
 }
