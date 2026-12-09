@@ -22,6 +22,7 @@ namespace ImmersiveGestures
                 Runtime = driver.AddComponent<GestureRuntime>();
                 Runtime.InitializeTelekinesisBindings();
                 Running = true;
+                MenuTouchContext.Enable();
             }
             catch (Exception exception)
             {
@@ -35,6 +36,7 @@ namespace ImmersiveGestures
             Running = false;
             try
             {
+                MenuTouchContext.Disable();
                 if (Runtime)
                 {
                     Runtime.ReleaseUI();
@@ -97,6 +99,7 @@ namespace ImmersiveGestures
 
         private void Tick()
         {
+            MenuPortCompatibility.Sync();
             spellPanel?.Tick();
             if (previousPlayer != Player.local)
             {
@@ -112,7 +115,7 @@ namespace ImmersiveGestures
             bool menuShown = UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer;
             if (bookMode != GestureScript.Book)
             {
-                book.Reset(); swipe.Reset(); SetPreview(false); SetSwipeTrail(false);
+                book.Reset(); swipe.Reset(); spellBookArbitration.Reset(); SetPreview(false); SetSwipeTrail(false);
                 bookMode = GestureScript.Book;
             }
             BookAction action = BookAction.None;
@@ -124,13 +127,15 @@ namespace ImmersiveGestures
                     Side side = UIPlayerMenu.instance.handSide;
                     if (swipeSide != side)
                     {
-                        swipe.Reset(); SetSwipeTrail(false); swipeSide = side;
+                        swipe.Reset(); spellBookArbitration.Reset(); SetSwipeTrail(false); swipeSide = side;
                     }
                     action = swipe.Step(Sample(side, true), menuShown, dt, side == Side.Right);
+                    action = spellBookArbitration.Filter(action, SpellPatternContext(side), side == Side.Right);
                 }
             }
             else { book.Reset(); swipe.Reset(); }
-            SetSwipeTrail(bookMode == 2 && swipe.TrailReady);
+            SetSwipeTrail(bookMode == 2 && swipe.TrailReady && !SpellPatternContext(swipeSide)
+                && !spellTraces[swipeSide == Side.Left ? 0 : 1].Active);
             SetPreview(bookMode == 1 && book.Preview && !menuShown);
             SetBookGuide(bookMode == 1 && !SpellPanelOpen, left, right);
             if (action != BookAction.None)
@@ -139,7 +144,7 @@ namespace ImmersiveGestures
                 SetPreview(false);
                 menuShown = UIPlayerMenu.instance.IsShownToPlayer;
             }
-            bool blocked = menuShown || book.Preview || SpellPanelOpen;
+            bool blocked = menuShown || book.Preview || SpellPanelOpen || MenubookTouch.Active;
             UpdateTelekinesis(Side.Left, blocked, dt);
             UpdateTelekinesis(Side.Right, blocked, dt);
             // TK acquisition takes priority over an identical spell sign.
@@ -147,6 +152,7 @@ namespace ImmersiveGestures
             UpdateWheel(Side.Left, left, GestureScript.LeftWheel, blocked || TelekinesisClaims(Side.Left), dt);
             UpdateWheel(Side.Right, right, GestureScript.RightWheel, blocked || TelekinesisClaims(Side.Right), dt);
             UpdateDirectSpells(Side.Left, left, GestureScript.LeftWheel, blocked || TelekinesisClaims(Side.Left), dt);
+            blocked |= UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer;
             UpdateDirectSpells(Side.Right, right, GestureScript.RightWheel, blocked || TelekinesisClaims(Side.Right), dt);
             UpdateTelekinesisFingers(Side.Left, blocked);
             UpdateTelekinesisFingers(Side.Right, blocked);
@@ -282,26 +288,36 @@ namespace ImmersiveGestures
             else bookGuide?.Hide();
         }
 
+        private readonly GestureLinePath menuLine = new GestureLinePath();
+        private int menuLineStroke = -1;
         private void SetSwipeTrail(bool show)
         {
-            PlayerHand hand = show && Player.local ? Player.local.GetHand(swipeSide) : null;
+            PlayerHand hand = bookMode == 2 && swipe.PoseActive && Player.local ? Player.local.GetHand(swipeSide) : null;
             Transform tip = hand && hand.ragdollHand ? hand.ragdollHand.fingerIndex.tip : null;
+            if (tip)
+            {
+                if (menuLineStroke != swipe.StrokeVersion) { menuLine.Reset(); menuLineStroke = swipe.StrokeVersion; }
+                menuLine.Step(Convert(tip.position), false);
+            }
+            else { menuLine.Reset(); menuLineStroke = -1; }
             if (show && tip)
             {
-                if (swipeTrail == null) swipeTrail = new SwipeTrail(transform, lifetime: .5f);
-                swipeTrail.Show(tip.position, Player.local.transform.lossyScale.x);
+                if (swipeTrail == null) swipeTrail = new SwipeTrail(transform);
+                swipeTrail.Show(menuLine.Points, null, Player.local.transform.lossyScale.x);
             }
             else swipeTrail?.Hide();
         }
 
         internal void ResetState(bool resetUI = true)
         {
+            MenubookTouch.Release(); TouchRipple.Clear();
             for (int i = 0; i < 2; i++)
             {
                 ReleaseWheel(i == 0 ? Side.Left : Side.Right, i);
                 wheels[i].Reset(); previousMode[i] = -1;
             }
             book.Reset(); swipe.Reset(); ResetDirectSpells(); ResetTelekinesis();
+            spellBookArbitration.Reset();
             foreach (TrackedTelekinesisFingers fingers in tkFingerRendering) fingers.Reset();
             if (resetUI)
             {

@@ -31,6 +31,8 @@ namespace ImmersiveGestures
                 if (from < 1 || from > 9 || to < 1 || to > 9 || from == to) continue;
                 V3 a = PatternTrace.Node(from) * 3.1f, b = PatternTrace.Node(to) * 3.1f;
                 V3 direction = (b - a).Normalized, normal = new V3(-direction.Y, direction.X, 0);
+                if (pattern.IndexOf(new string(new[] { pattern[i + 1], pattern[i] }), StringComparison.Ordinal) >= 0)
+                { a += normal * .015f; b += normal * .015f; }
                 V3 tip = b - direction * .06f;
                 Line(result, a + direction * .045f, tip, .025f, 0);
                 Line(result, tip, tip - direction * .09f + normal * .045f, .025f, 0);

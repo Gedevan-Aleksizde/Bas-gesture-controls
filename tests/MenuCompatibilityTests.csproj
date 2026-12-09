@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><UseAppHost>false</UseAppHost>
+    <TargetFramework>net9.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>MenuCompatibilityTests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="MenuCompatibilityTests.cs" /><Compile Include="../src/MenuPortCompatibility.cs" />
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const surfaces = fs.readFileSync('src/DirectTouchSurfaces.cs', 'utf8');
+const hands = fs.readFileSync('src/HandPanelConstraint.cs', 'utf8');
+const update = surfaces.split('private void Update()')[1].split('private static bool IsAvailable')[0];
+assert(!/Refresh\(|FindObjects|GetComponents/.test(update), 'steady update must not rescan objects or rebuild component arrays');
+assert(!/nextRefresh|nextVisualRefresh|ToArray\(/.test(surfaces), 'no timed full UI/cache rebuild');
+assert.match(surfaces, /GraphicRegistry.GetGraphicsForCanvas\(Canvas\)/);
+assert.match(surfaces, /HarmonyPatch\(typeof\(GraphicRegistry\), nameof\(GraphicRegistry.RegisterGraphicForCanvas\)\)/);
+const pending = surfaces.split('private void RegisterPending()')[1].split('internal static IReadOnlyList')[0];
+assert.equal((pending.match(/pending.Dequeue\(\)/g) || []).length, 1, 'one new canvas processed per update');
+assert(!/while\s*\(/.test(pending), 'discovery cannot drain an arbitrary backlog in one frame');
+assert.match(surfaces, /!driver.queued.Add\(canvas\)/, 'duplicate registration is coalesced');
+assert(!/nextRefresh|GetComponentsInChildren<Collider>\(true\)/.test(hands), 'no repeated hand collider arrays');
+assert(hands.indexOf('DirectTouchSurfaces.Roots.Count == 0') < hands.indexOf('var model ='), 'closed UI skips hand cache work');
+assert(hands.indexOf('NearRectangle(') < hands.indexOf('DirectTouchSurfaces.VisualPlane('), 'broad phase precedes graphic queries');
+assert.match(surfaces, /if \(box.size != size\)/, 'unchanged physics shape is not rebuilt');
+console.log('PASS: 11 touch performance integration checks (static contracts, not VR frame timings)');

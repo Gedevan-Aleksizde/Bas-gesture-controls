@@ -7,6 +7,19 @@ internal static partial class GestureTests
 {
     private static void SpellTests()
     {
+        Test("A forwarded native trigger stays native until release even when caster firing drops", () =>
+        {
+            var input = new SpellCastInput();
+            Check(input.RouteNative(.8f, false, false, false) == .8f, "Initial native press was consumed");
+            // Cast can keep castPressed while Fire rejects grip or changes state.
+            // A later hand pose must not reinterpret that same physical press.
+            Check(input.RouteNative(.8f, true, false, false) == .8f && !input.Reserved,
+                "A sign turned an already forwarded native press into release");
+            input.Reserve();
+            Check(input.Axis(false) == .8f && !input.Reserved, "Frame-side reservation stole an ongoing native press");
+            Check(input.RouteNative(0, true, false, false) == 0, "Native release was blocked");
+            Check(input.RouteNative(1, true, false, false) == 0 && input.Reserved, "A fresh sign cannot reserve after native release");
+        });
         Test("An existing native charge survives entering any sign context", () =>
         {
             var input = new SpellCastInput();
@@ -15,6 +28,31 @@ internal static partial class GestureTests
                 Check(input.RouteNative(.8f, true, false, true) == .8f && !input.Reserved, "Entering a sign cancels an existing charge");
             Check(input.RouteNative(0, true, false, true) == 0, "Physical release was swallowed");
             Check(input.RouteNative(1, true, false, false) == 0 && input.Reserved, "Fresh sign input no longer reserves the trigger after release");
+        });
+        Test("Independent native input outside the sign pose survives sign release", () =>
+        {
+            var input = new SpellCastInput();
+            Check(input.RouteNative(0, true, true, true) == 1, "Owned sign did not charge");
+            Check(input.RouteNative(.7f, false, true, true) == 1 && input.NativePressActive && !input.Reserved,
+                "A separate physical press during sign charging was consumed");
+            Check(input.Axis(false) == .7f, "Ending the sign cancelled the independent trigger");
+            Check(input.RouteNative(.7f, true, false, false) == .7f, "Next sign frame cancelled native continuation");
+            Check(input.RouteNative(0, true, false, false) == 0 && !input.NativePressActive, "Release left native ownership latched");
+        });
+        Test("Native press ownership remains per hand and resets on unavailable input", () =>
+        {
+            var left = new SpellCastInput(); var right = new SpellCastInput();
+            left.RouteNative(.6f, false, false);
+            Check(left.NativePressActive && right.RouteNative(1, true, false) == 0 && right.Reserved,
+                "Native ownership leaked across hands");
+            left.RouteNative(.6f, true, false, true);
+            Check(left.RouteNative(.4f, true, false, false) == .4f, "Caster flag loss stole a held input");
+            foreach (float value in new[] { float.NaN, float.PositiveInfinity, -1f })
+            {
+                left.Observe(value);
+                Check(!left.NativePressActive && !left.Reserved && left.Axis(false) == 0, "Invalid input retained native ownership");
+                left.RouteNative(.6f, false, false);
+            }
         });
         Test("Existing native charging clears stale trigger reservations without releasing either hand", () =>
         {
@@ -25,19 +63,49 @@ internal static partial class GestureTests
             Check(right.RouteNative(1, true, false, false) == 0 && right.Reserved, "Other hand inherits the charging hand's lock");
             Check(left.RouteNative(.6f, true, false, true) == .6f, "Other hand's sign interrupts native charging");
         });
-        Test("An owned sign continues charging and releases before a new full recognition", () =>
+        Test("An owned charge ignores another sign until the forward pose ends", () =>
         {
             var input = new SpellCastInput(); var sign = new HandSignGesture();
             var hand = Hand(0, -.2f, .5f); hand.Palm = new V3(0, 0, 1); hand.Index = 1;
             for (int i = 0; i < 6; i++) sign.Step(hand, true, .1f);
             Check(sign.HeldSign == 8 && input.RouteNative(0, true, true, true) == 1, "Owned charge was stopped by its own casting lock");
-            hand.Index = 0; sign.Step(hand, true, .1f);
-            Check(sign.HeldSign != 8, "Different sign still holds the old charge");
-            sign.Reset(); // Production continuation discards the new candidate on release.
+            hand.Index = 0;
+            for (int frame = 0; frame < 20; frame++)
+                Check(sign.ContinueCharge(hand, true, .1f) && sign.HeldSign == 8, "Another sign cancelled the old charge");
+            hand.Palm = new V3(0, -1, 0);
+            Check(!sign.ContinueCharge(hand, true, .1f) && sign.HeldSign == -1, "Pose release kept charging");
+            hand.Palm = new V3(0, 0, 1);
             for (int i = 0; i < 4; i++) Check(sign.Step(hand, true, .1f) == -1, "New sign accumulated recognition during old charge");
             Check(sign.Step(hand, true, .1f) == 0, "Fresh sign never rearms after charging ends");
         });
         ShapeTests();
+        Test("All finger shapes and transition curls preserve the original sign charge", () =>
+        {
+            foreach (int rate in new[] { 72, 90, 120, 144 })
+            {
+                var sign = new HandSignGesture(); var input = new SpellCastInput();
+                var hand = Hand(0, -.2f, .5f); hand.Palm = new V3(0, 0, 1);
+                for (int frame = 0; frame <= rate; frame++) sign.Step(hand, true, 1f / rate);
+                for (int mask = 0; mask < 32; mask++)
+                {
+                    hand.Little = (mask & 1) != 0 ? 1 : 0; hand.Ring = (mask & 2) != 0 ? 1 : 0;
+                    hand.Middle = (mask & 4) != 0 ? 1 : 0; hand.Index = (mask & 8) != 0 ? 1 : 0; hand.Thumb = (mask & 16) != 0 ? 1 : 0;
+                    for (int frame = 0; frame < rate; frame++)
+                    {
+                        Check(sign.ContinueCharge(hand, true, 1f / rate) && sign.HeldSign == 0, "Finger shape changed the original Gravity charge");
+                        Check(input.RouteNative(hand.Index, true, true, true) == 1, "Finger change released charge input");
+                    }
+                    hand.Index = .5f;
+                    for (int frame = 0; frame < rate; frame++)
+                        Check(sign.ContinueCharge(hand, true, 1f / rate), "Transition curls ended charging");
+                }
+                hand.Palm = new V3(0, -1, 0);
+                Check(!sign.ContinueCharge(hand, true, 1f / rate), "Pose release failed after finger transitions");
+                Check(input.Axis(false) == 0 && !input.NativePressActive, "Finger movements leaked into a separate native charge");
+                for (int frame = 0; frame < rate / 3; frame++)
+                    Check(sign.Step(hand, true, 1f / rate) == -1, "Released charge immediately selected another spell");
+            }
+        });
         Test("Untracked grip/trigger pointing works with the game's relaxed curl baseline", () =>
         {
             foreach (float baseline in new[] { 0f, .2f, .4f, .5f, .7f })
@@ -159,15 +227,18 @@ internal static partial class GestureTests
             hand.Palm = new V3(0, -1, 0); sign.Step(hand, true, .01f);
             Check(sign.HeldSign == -1, "Dropping the pose keeps charging");
         });
-        Test("Charge holds tolerate brief finger noise but end on sustained noise or reset", () =>
+        Test("Charge continuation ignores finger noise but stops on pose loss or reset", () =>
         {
             var sign = new HandSignGesture(); var hand = Hand(0, -.2f, .5f); hand.Palm = new V3(0, 0, 1);
             sign.Step(hand, true, .2f); sign.Step(hand, true, .2f); sign.Step(hand, true, .1f);
             Check(sign.HeldSign == 0, "All-open Gravity cannot charge");
-            hand.Index = .5f; sign.Step(hand, true, .05f);
+            hand.Index = .5f; sign.ContinueCharge(hand, true, .05f);
             Check(sign.HeldSign == 0, "Brief finger noise interrupts charging");
-            sign.Step(hand, true, .08f);
-            Check(sign.HeldSign == -1, "Sustained uncertainty keeps charging");
+            sign.ContinueCharge(hand, true, .08f);
+            Check(sign.HeldSign == 0, "Intermediate finger values cancelled charging");
+            hand.Palm = new V3(0, -1, 0);
+            Check(!sign.ContinueCharge(hand, true, .1f) && sign.HeldSign == -1, "Leaving the pose did not release charging");
+            hand.Palm = new V3(0, 0, 1);
             hand.Index = 0; sign.Step(hand, true, .2f); sign.Step(hand, true, .2f); sign.Step(hand, true, .1f);
             sign.Reset(); Check(sign.HeldSign == -1, "Reset keeps charging");
         });

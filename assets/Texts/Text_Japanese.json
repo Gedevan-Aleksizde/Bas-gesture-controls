@@ -55,12 +55,12 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "ハンドサインはValve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。指追跡非対応ではグリップを握り、トリガーを離して描きます。グリップを離すと確定します。手のひらと上向きの指差しは0.5秒維持すると展開します。軌跡とハンドサインは魔法を直接選択します。デフォルトは「手のひらを前方へ」です。"
+          "text": "ハンドサインはValve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。指追跡非対応ではグリップを握り、トリガーを離して描きます。グリップを離すと確定します。手のひらを前方へ向けるか、人差し指を上へ向けた姿勢を少し維持すると展開します。軌跡とハンドサインは魔法を直接選択します。デフォルトは「手のひらを前方へ」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "操作手はゲーム設定に追従し、人差し指の先に軌跡を表示します。 胸の高さで開いた両手を合わせて0.25秒維持し、手のひらを上向きにして左右へ開くと表示します。両手を合わせると閉じます。直線では、メニューブックを持つ手の人差し指を目線の高さで外側へ移動すると表示し、内側へ移動すると閉じます。デフォルトは「本の開閉」です。"
+          "text": "操作手はゲーム設定に追従し、人差し指の先に軌跡を表示します。 胸の高さで開いた両手を合わせて少し維持し、手のひらを上向きにして左右へ開くと表示します。両手を合わせると閉じます。直線では、メニューブックを持つ手の人差し指を目線の高さで外側へ移動すると表示し、内側へ移動すると閉じます。デフォルトは「本の開閉」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -94,6 +94,76 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor",
+          "text": "表示位置"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor_desc",
+          "text": "メニューブックの表示位置を従来通り手に追従させるか、固定するかを選択します。デフォルトは「固定」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset",
+          "text": "高さ調整"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset_desc",
+          "text": "表示位置を上下に-20cmから+20cmまで1cm単位で調整します。デフォルトは「0cm」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction",
+          "text": "操作方式"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction_desc",
+          "text": "光線または人差し指で操作します。直接接触ではタップや軽い押し込みで決定し、指を滑らせてスクロールします。デフォルトは「直接接触」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands",
+          "text": "両手で接触"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands_desc",
+          "text": "直接接触で両手を使用します。無効時はポインターで指定した手のみ反応します。デフォルトは「有効」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen",
+          "text": "高速展開"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen_desc",
+          "text": "メニューの展開と収納、手への追従を標準の10倍に高速化します。デフォルトは「有効」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorHand",
+          "text": "手"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorFixed",
+          "text": "固定"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputRay",
+          "text": "光線"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputTouch",
+          "text": "直接接触"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "UsePatterns",
           "text": "個別ジェスチャーを使用"
         },
@@ -115,22 +185,22 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKGrab_desc",
-          "text": "曲げる指の番号を指定します。0は全指伸展です。サインを0.5秒維持すると対象を掴みます。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「0」です。"
+          "text": "曲げる指の番号を指定します。0は全指伸展です。サインを少し維持すると対象を掴みます。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「0」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSpin_desc",
-          "text": "曲げる指の番号を指定します。サインを0.5秒維持すると保持中の物体を回転します。回転スキルが必要です。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「2 3 5」です。"
+          "text": "曲げる指の番号を指定します。サインを少し維持すると保持中の物体を回転します。回転スキルが必要です。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「2 3 5」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPull_desc",
-          "text": "曲げる指の番号を指定します。サインを0.5秒維持すると保持中の物体を引き寄せます。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「1 2 3 4」です。"
+          "text": "曲げる指の番号を指定します。サインを少し維持すると保持中の物体を引き寄せます。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「1 2 3 4」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel_desc",
-          "text": "曲げる指の番号を指定します。サインを0.5秒維持すると保持中の物体を遠ざけます。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「1 2 3 5」です。"
+          "text": "曲げる指の番号を指定します。サインを少し維持すると保持中の物体を遠ざけます。Valve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。デフォルトは「1 2 3 5」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -487,7 +557,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SignHelp",
-          "text": "1 小指 2 薬指 3 中指 4 人差し指 5 親指。曲げる指を選択します。0は全指伸展です。 ハンドサインはValve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。"
+          "text": "手の図の指を押すと屈曲と伸展を切り替えます。オレンジは屈曲、水色は伸展、斜線は未割り当てです。記録で実際の手から取得できます。 ハンドサインはValve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -583,6 +653,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKConflict",
           "text": "別の念動力操作と重複しています。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveOnly",
+          "text": "登録のみ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyNeeded",
+          "text": "登録しました。この方式は左右とも未適用です。左手に使用または右手に使用を選択してください。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

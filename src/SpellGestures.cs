@@ -152,6 +152,8 @@ namespace ImmersiveGestures
 
     public sealed class PatternTrace
     {
+        public static bool ControllerPointing(bool available, bool gripPressed, bool triggerPressed)
+            => available && gripPressed && !triggerPressed;
         public static bool IsPointing(HandSample hand, bool tracked, float relaxedCurl)
         {
             if (!hand.Available || !ValidCurl(hand.Index) || !ValidCurl(hand.Middle) || !ValidCurl(hand.Ring) || !ValidCurl(hand.Little)) return false;
@@ -251,6 +253,13 @@ namespace ImmersiveGestures
             return -1;
         }
         public void ConfirmSelection(bool succeeded) { if (!succeeded) Reset(); }
+        public bool ContinueCharge(HandSample hand, bool fingerTracking, float dt)
+        {
+            // Once charging, finger shapes are no longer selection input.
+            // Only leaving the recognition pose (or a runtime reset) releases it.
+            if (latched && CanRecognize(hand, fingerTracking) && dt > 0 && dt <= .2f) return true;
+            Reset(); return false;
+        }
         public void Reset() { candidate = -1; elapsed = gap = 0; latched = false; }
     }
 
@@ -260,20 +269,35 @@ namespace ImmersiveGestures
     {
         public float NativeAxis { get; private set; }
         public bool Reserved { get; private set; }
+        public bool NativePressActive { get; private set; }
         public void Observe(float axis)
         {
             NativeAxis = axis >= 0 && axis <= 1 ? axis : 0;
-            if (NativeAxis == 0) Reserved = false;
+            if (NativeAxis == 0) Reserved = NativePressActive = false;
         }
-        public void Reserve() { if (NativeAxis > 0) Reserved = true; }
+        public void Reserve() { if (NativeAxis > 0 && !NativePressActive) Reserved = true; }
         public float Axis(bool signHeld) => signHeld ? 1f : Reserved ? 0 : NativeAxis;
         public float RouteNative(float axis, bool signContext, bool signHeld, bool casting = false)
         {
             Observe(axis);
             // Existing native casting takes precedence over entering a sign
             // pose. Never reserve its trigger or convert it into a release.
-            if (casting && !signHeld) { Reserved = false; return NativeAxis; }
+            if ((casting || NativePressActive) && !signHeld)
+            {
+                Reserved = false; NativePressActive = NativeAxis > 0; return NativeAxis;
+            }
+            // Classify a physical press once, rather than once per frame. A
+            // temporary Fire rejection must not hand that press to a sign.
+            // An independent trigger pressed during a sign charge also survives
+            // releasing the sign; its original reserved trigger still does not.
+            if (signHeld)
+            {
+                if (signContext) Reserve();
+                else if (!Reserved && NativeAxis > 0) NativePressActive = true;
+                return Axis(true);
+            }
             if (signContext) Reserve();
+            if (!Reserved && NativeAxis > 0) NativePressActive = true;
             return Axis(signHeld);
         }
     }

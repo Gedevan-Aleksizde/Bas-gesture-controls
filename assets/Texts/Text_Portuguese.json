@@ -55,12 +55,12 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Sem rastreamento de dedos, segure o botão de agarre e solte o gatilho para desenhar. Solte o agarre para concluir. Mantenha a palma para a frente ou o indicador para cima por 0,5 segundo para abrir a roda. Padrões e sinais selecionam magias diretamente. Padrão: Palma para a frente."
+          "text": "Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Sem rastreamento de dedos, segure o botão de agarre e solte o gatilho para desenhar. Solte o agarre para concluir. Mantenha a palma para a frente ou o indicador para cima brevemente para abrir a roda. Padrões e sinais selecionam magias diretamente. Padrão: Palma para a frente."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "A mão do menu segue as configurações do jogo. Um rastro segue seu indicador. Junte as mãos abertas à altura do peito por 0,25 segundo e separe-as com as palmas para cima. Junte-as para fechar. Alternativa: com o indicador da mão do menu à altura dos olhos, trace uma linha para fora para abrir e para dentro para fechar. Padrão: Abrir um livro."
+          "text": "A mão do menu segue as configurações do jogo. Um rastro segue seu indicador. Junte as mãos abertas à altura do peito brevemente e separe-as com as palmas para cima. Junte-as para fechar. Alternativa: com o indicador da mão do menu à altura dos olhos, trace uma linha para fora para abrir e para dentro para fechar. Padrão: Abrir um livro."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -94,6 +94,76 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor",
+          "text": "Ancoragem"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor_desc",
+          "text": "Fixa o menu à altura do peito conforme a visão inicial ou segue a mão escolhida. Padrão: Fixo."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset",
+          "text": "Desvio da âncora"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset_desc",
+          "text": "Ajusta a altura de -20 cm a +20 cm em passos de 1 cm. Padrão: 0 cm."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction",
+          "text": "Interação"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction_desc",
+          "text": "Usa um raio ou o dedo. Um toque leve ou uma pressão suave confirma. Deslize o dedo para deslocar a lista. Padrão: Toque."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands",
+          "text": "Toque com ambas as mãos"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands_desc",
+          "text": "Permite ambas as mãos. Caso contrário, só responde a mão do ponteiro. Padrão: Ativado."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen",
+          "text": "Abertura rápida"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen_desc",
+          "text": "Abre, fecha e segue a mão com velocidade 10 vezes maior. Padrão: Ativado."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorHand",
+          "text": "Mão"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorFixed",
+          "text": "Fixo"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputRay",
+          "text": "Raio"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputTouch",
+          "text": "Toque"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "UsePatterns",
           "text": "Usar gestos individuais"
         },
@@ -115,22 +185,22 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKGrab_desc",
-          "text": "Escolha os dedos dobrados. 0 indica todos estendidos. Mantenha o sinal por 0,5 segundo para agarrar o alvo. Funciona apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Padrão: 0."
+          "text": "Escolha os dedos dobrados. 0 indica todos estendidos. Mantenha o sinal brevemente para agarrar o alvo. Funciona apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Padrão: 0."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSpin_desc",
-          "text": "Escolha os dedos dobrados. Mantenha o sinal por 0,5 segundo para girar um objeto segurado. Requer a habilidade de giro. Funciona apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Padrão: 2 3 5."
+          "text": "Escolha os dedos dobrados. Mantenha o sinal brevemente para girar um objeto segurado. Requer a habilidade de giro. Funciona apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Padrão: 2 3 5."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPull_desc",
-          "text": "Escolha os dedos dobrados. Mantenha o sinal por 0,5 segundo para aproximar um objeto segurado. Funciona apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Padrão: 1 2 3 4."
+          "text": "Escolha os dedos dobrados. Mantenha o sinal brevemente para aproximar um objeto segurado. Funciona apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Padrão: 1 2 3 4."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel_desc",
-          "text": "Escolha os dedos dobrados. Mantenha o sinal por 0,5 segundo para afastar um objeto segurado. Funciona apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Padrão: 1 2 3 5."
+          "text": "Escolha os dedos dobrados. Mantenha o sinal brevemente para afastar um objeto segurado. Funciona apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Padrão: 1 2 3 5."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -487,7 +557,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SignHelp",
-          "text": "1 Mínimo 2 Anelar 3 Médio 4 Indicador 5 Polegar. Escolha dedos dobrados. 0 indica todos estendidos. Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado."
+          "text": "Toque nos dedos do desenho para dobrar ou estender. Laranja indica dobrado e ciano estendido. Uma barra indica não atribuído. Gravar captura sua mão. Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -583,6 +653,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKConflict",
           "text": "Outra ação de telecinese já usa este sinal."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveOnly",
+          "text": "Somente salvar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyNeeded",
+          "text": "Salvo, mas este método não está ativo em nenhuma mão. Escolha Usar mão esquerda ou Usar mão direita."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

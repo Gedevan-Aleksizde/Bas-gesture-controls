@@ -55,12 +55,12 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Senza tracciamento delle dita, tieni la presa e rilascia il grilletto per disegnare. Rilascia la presa per finire. Tieni il palmo in avanti o l’indice in alto per 0,5 secondi per aprire la ruota. Schemi e segni selezionano direttamente gli incantesimi. Predefinito: Palmo in avanti."
+          "text": "I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Senza tracciamento delle dita, tieni la presa e rilascia il grilletto per disegnare. Rilascia la presa per finire. Tieni il palmo in avanti o l’indice in alto brevemente per aprire la ruota. Schemi e segni selezionano direttamente gli incantesimi. Predefinito: Palmo in avanti."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "La mano del menu segue le impostazioni del gioco. Una scia segue il suo indice. Unisci le mani aperte all’altezza del petto per 0,25 secondi, poi separale con i palmi verso l’alto. Riuniscile per chiudere. Alternativa: con l’indice della mano del menu all’altezza degli occhi, traccia una linea verso l’esterno per aprire e verso l’interno per chiudere. Predefinito: Aprire un libro."
+          "text": "La mano del menu segue le impostazioni del gioco. Una scia segue il suo indice. Unisci le mani aperte all’altezza del petto brevemente, poi separale con i palmi verso l’alto. Riuniscile per chiudere. Alternativa: con l’indice della mano del menu all’altezza degli occhi, traccia una linea verso l’esterno per aprire e verso l’interno per chiudere. Predefinito: Aprire un libro."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -94,6 +94,76 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor",
+          "text": "Ancoraggio"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor_desc",
+          "text": "Fissa il menu all’altezza del petto secondo la vista iniziale o segui la mano scelta. Predefinito: Fisso."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset",
+          "text": "Scarto ancoraggio"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset_desc",
+          "text": "Regola l’altezza da -20 cm a +20 cm con incrementi di 1 cm. Predefinito: 0 cm."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction",
+          "text": "Interazione"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction_desc",
+          "text": "Usa un raggio o il dito. Un tocco leggero o una lieve pressione conferma. Scorri con il dito. Predefinito: Tocco."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands",
+          "text": "Tocco con due mani"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands_desc",
+          "text": "Consente entrambe le mani. Altrimenti risponde solo la mano del puntatore. Predefinito: Attivato."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen",
+          "text": "Apertura rapida"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen_desc",
+          "text": "Apre, chiude e segue la mano a velocità decuplicata. Predefinito: Attivato."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorHand",
+          "text": "Mano"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorFixed",
+          "text": "Fisso"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputRay",
+          "text": "Raggio"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputTouch",
+          "text": "Tocco"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "UsePatterns",
           "text": "Usa gesti individuali"
         },
@@ -115,22 +185,22 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKGrab_desc",
-          "text": "Scegli le dita piegate. 0 indica tutte tese. Mantieni il segno per 0,5 secondi per afferrare il bersaglio. Funziona solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Predefinito: 0."
+          "text": "Scegli le dita piegate. 0 indica tutte tese. Mantieni il segno brevemente per afferrare il bersaglio. Funziona solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Predefinito: 0."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSpin_desc",
-          "text": "Scegli le dita piegate. Mantieni il segno per 0,5 secondi per ruotare un oggetto trattenuto. Richiede l’abilità di rotazione. Funziona solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Predefinito: 2 3 5."
+          "text": "Scegli le dita piegate. Mantieni il segno brevemente per ruotare un oggetto trattenuto. Richiede l’abilità di rotazione. Funziona solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Predefinito: 2 3 5."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPull_desc",
-          "text": "Scegli le dita piegate. Mantieni il segno per 0,5 secondi per avvicinare un oggetto trattenuto. Funziona solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Predefinito: 1 2 3 4."
+          "text": "Scegli le dita piegate. Mantieni il segno brevemente per avvicinare un oggetto trattenuto. Funziona solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Predefinito: 1 2 3 4."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel_desc",
-          "text": "Scegli le dita piegate. Mantieni il segno per 0,5 secondi per allontanare un oggetto trattenuto. Funziona solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Predefinito: 1 2 3 5."
+          "text": "Scegli le dita piegate. Mantieni il segno brevemente per allontanare un oggetto trattenuto. Funziona solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Predefinito: 1 2 3 5."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -487,7 +557,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SignHelp",
-          "text": "1 Mignolo 2 Anulare 3 Medio 4 Indice 5 Pollice. Scegli le dita piegate. 0 indica tutte tese. I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo."
+          "text": "Premi le dita del disegno per piegarle o tenderle. Arancione indica piegato, ciano teso. Una barra indica non assegnato. Registra acquisisce la tua mano. I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -583,6 +653,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKConflict",
           "text": "Un’altra azione di telecinesi usa già questo segno."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveOnly",
+          "text": "Salva soltanto"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyNeeded",
+          "text": "Salvato, ma questo metodo non è attivo per nessuna mano. Scegli Usa a sinistra o Usa a destra."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

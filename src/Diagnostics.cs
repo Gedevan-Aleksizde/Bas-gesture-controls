@@ -61,12 +61,15 @@ namespace ImmersiveGestures
                 + " firing=" + (ragdoll && ragdoll.caster && ragdoll.caster.isFiring)
                 + " signCharging=" + OwnsSpellCharge(side) + " heldSign=" + spellSigns[index].HeldSign
                 + " signTriggerReserved=" + InputHooks.ReservesSpellTrigger(side)
+                + " nativeCastHeld=" + InputHooks.NativeCastHeld(side)
                 + " castPressed=" + (PlayerControl.GetHand(side)?.castPressed ?? false)
                 + " gripPressed=" + (PlayerControl.GetHand(side)?.gripPressed ?? false)
                 + " allowCast=" + (ragdoll && ragdoll.caster && ragdoll.caster.allowCasting)
                 + " castAxis=" + F(ragdoll && ragdoll.caster ? ragdoll.caster.fireAxis : 0)
                 + " intensity=" + F(ragdoll && ragdoll.caster ? ragdoll.caster.intensity : 0)
                 + " patternActive=" + spellTraces[index].Active + " patternAccepting=" + spellTraces[index].Accepting
+                + " patternPointing=" + PatternPointing(hand, side)
+                + " usePressed=" + (PlayerControl.GetHand(side)?.usePressed ?? false)
                 + " patternSamples=" + spellTraces[index].PointCount
                 + " allowWheel=" + (ragdoll && ragdoll.caster && ragdoll.caster.allowSpellWheel)
                 + " touched=" + (ragdoll ? ragdoll.touchedInteractables.Count : 0)

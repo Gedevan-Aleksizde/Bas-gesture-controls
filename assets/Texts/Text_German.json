@@ -55,12 +55,12 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen. Handfläche nach vorn oder Zeigefinger nach oben 0,5 Sekunden halten, um das Rad zu öffnen. Muster und Handzeichen wählen Zauber direkt. Standard: Handfläche nach vorn."
+          "text": "Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen. Handfläche nach vorn oder Zeigefinger nach oben kurz halten, um das Rad zu öffnen. Muster und Handzeichen wählen Zauber direkt. Standard: Handfläche nach vorn."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "Die Menühand folgt den Spieleinstellungen. Eine Spur folgt ihrer Zeigefingerspitze. Offene Hände auf Brusthöhe 0,25 Sekunden zusammenhalten, dann mit Handflächen nach oben auseinanderführen. Zum Schließen zusammenführen. Alternative: Mit dem Zeigefinger der Menühand auf Augenhöhe nach außen zum Öffnen und nach innen zum Schließen eine Linie zeichnen. Standard: Buch öffnen."
+          "text": "Die Menühand folgt den Spieleinstellungen. Eine Spur folgt ihrer Zeigefingerspitze. Offene Hände auf Brusthöhe kurz zusammenhalten, dann mit Handflächen nach oben auseinanderführen. Zum Schließen zusammenführen. Alternative: Mit dem Zeigefinger der Menühand auf Augenhöhe nach außen zum Öffnen und nach innen zum Schließen eine Linie zeichnen. Standard: Buch öffnen."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -94,6 +94,76 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor",
+          "text": "Verankerung"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor_desc",
+          "text": "Menü auf Brusthöhe zur Blickrichtung beim Öffnen fixieren oder der gewählten Hand folgen. Standard: Fest."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset",
+          "text": "Ankerversatz"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset_desc",
+          "text": "Verschiebt die Höhe von -20 cm bis +20 cm in Schritten von 1 cm. Standard: 0 cm."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction",
+          "text": "Bedienung"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction_desc",
+          "text": "Bedienung per Strahl oder Finger. Leichtes Tippen oder sanftes Drücken bestätigt. Zum Scrollen den Finger bewegen. Standard: Berührung."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands",
+          "text": "Beidhändige Berührung"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands_desc",
+          "text": "Erlaubt beide Hände. Sonst reagiert nur die eingestellte Zeigerhand. Standard: Aktiviert."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen",
+          "text": "Schnelles Öffnen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen_desc",
+          "text": "Öffnet, schließt und folgt der Hand mit zehnfacher Geschwindigkeit. Standard: Aktiviert."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorHand",
+          "text": "Hand"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorFixed",
+          "text": "Fest"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputRay",
+          "text": "Zeigerstrahl"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputTouch",
+          "text": "Berührung"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "UsePatterns",
           "text": "Einzelne Gesten verwenden"
         },
@@ -115,22 +185,22 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKGrab_desc",
-          "text": "Gebeugte Finger wählen. 0 bedeutet alle gestreckt. Zeichen 0,5 Sekunden halten, um das Ziel zu greifen. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 0."
+          "text": "Gebeugte Finger wählen. 0 bedeutet alle gestreckt. Zeichen kurz halten, um das Ziel zu greifen. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 0."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSpin_desc",
-          "text": "Gebeugte Finger wählen. Zeichen 0,5 Sekunden halten, um ein gehaltenes Objekt zu drehen. Drehfähigkeit erforderlich. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 2 3 5."
+          "text": "Gebeugte Finger wählen. Zeichen kurz halten, um ein gehaltenes Objekt zu drehen. Drehfähigkeit erforderlich. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 2 3 5."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPull_desc",
-          "text": "Gebeugte Finger wählen. Zeichen 0,5 Sekunden halten, um ein gehaltenes Objekt heranzuziehen. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 1 2 3 4."
+          "text": "Gebeugte Finger wählen. Zeichen kurz halten, um ein gehaltenes Objekt heranzuziehen. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 1 2 3 4."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel_desc",
-          "text": "Gebeugte Finger wählen. Zeichen 0,5 Sekunden halten, um ein gehaltenes Objekt wegzubewegen. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 1 2 3 5."
+          "text": "Gebeugte Finger wählen. Zeichen kurz halten, um ein gehaltenes Objekt wegzubewegen. Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Standard: 1 2 3 5."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -487,7 +557,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SignHelp",
-          "text": "1 Kleiner 2 Ring 3 Mittel 4 Zeige 5 Daumen. Gebeugte Finger wählen. 0 bedeutet alle gestreckt. Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking."
+          "text": "Finger im Handbild anklicken zum Beugen oder Strecken. Orange ist gebeugt, Cyan gestreckt. Ein Schrägstrich bedeutet nicht zugewiesen. Aufnehmen erfasst Ihre Hand. Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -583,6 +653,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKConflict",
           "text": "Eine andere Telekinese-Aktion verwendet dieses Zeichen bereits."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveOnly",
+          "text": "Nur speichern"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyNeeded",
+          "text": "Gespeichert, aber für keine Hand aktiv. Links verwenden oder Rechts verwenden wählen."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

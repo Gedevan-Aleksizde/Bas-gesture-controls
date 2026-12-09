@@ -55,12 +55,12 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Without finger tracking, hold grip and release trigger to draw; release grip to finish. Palm and upward-pointing poses open the wheel after 0.5 seconds. Patterns and hand signs select spells directly. Default is Palm forward."
+          "text": "Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Without finger tracking, hold grip and release trigger to draw; release grip to finish. Palm and upward-pointing poses open the wheel when held briefly. Patterns and hand signs select spells directly. Default is Palm forward."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "The menu hand follows game settings. A trail follows its index fingertip. Join open hands at chest height for 0.25 seconds, then separate them with palms upward. Bring the hands together to close. Alternatively, draw a line outward with the menu hand at eye height to open, and inward to close. Default is Open a book."
+          "text": "The menu hand follows game settings. A trail follows its index fingertip. Join open hands at chest height briefly, then separate them with palms upward. Bring the hands together to close. Alternatively, draw a line outward with the menu hand at eye height to open, and inward to close. Default is Open a book."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -94,6 +94,76 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor",
+          "text": "Anchor"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor_desc",
+          "text": "Keep the menu at chest height facing the opening view, or follow the selected hand. Default is Fixed."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset",
+          "text": "Anchor offset"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset_desc",
+          "text": "Adjust vertical position from -20 cm to +20 cm in 1 cm steps. Default is 0 cm."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction",
+          "text": "Interaction"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction_desc",
+          "text": "Use ray casting or finger touch. A light tap or gentle push confirms; slide your finger to scroll. Default is Touch."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands",
+          "text": "Touch with both hands"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands_desc",
+          "text": "Allow both hands for direct touch. Otherwise only the configured pointer hand responds. Default is Enabled."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen",
+          "text": "Fast opening"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen_desc",
+          "text": "Open, close and follow the hand at 10 times the standard speed. Default is Enabled."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorHand",
+          "text": "Hand"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorFixed",
+          "text": "Fixed"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputRay",
+          "text": "Ray casting"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputTouch",
+          "text": "Touch"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "UsePatterns",
           "text": "Use individual gestures"
         },
@@ -115,22 +185,22 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKGrab_desc",
-          "text": "Choose bent fingers. 0 means all extended. Hold the sign for 0.5 seconds to grab the targeted object. Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Default is 0."
+          "text": "Choose bent fingers. 0 means all extended. Hold the sign briefly to grab the targeted object. Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Default is 0."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSpin_desc",
-          "text": "Choose bent fingers. Hold the sign for 0.5 seconds to spin a held object. Requires the spin skill. Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Default is 2 3 5."
+          "text": "Choose bent fingers. Hold the sign briefly to spin a held object. Requires the spin skill. Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Default is 2 3 5."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPull_desc",
-          "text": "Choose bent fingers. Hold the sign for 0.5 seconds to pull a held object closer. Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Default is 1 2 3 4."
+          "text": "Choose bent fingers. Hold the sign briefly to pull a held object closer. Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Default is 1 2 3 4."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel_desc",
-          "text": "Choose bent fingers. Hold the sign for 0.5 seconds to move a held object away. Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Default is 1 2 3 5."
+          "text": "Choose bent fingers. Hold the sign briefly to move a held object away. Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Default is 1 2 3 5."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -487,7 +557,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SignHelp",
-          "text": "1 Little  2 Ring  3 Middle  4 Index  5 Thumb. Select bent fingers. 0 means all extended. Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled."
+          "text": "Click fingers on the hand diagram to fold or extend them. Orange fingers are folded; cyan fingers are extended. A slash means unassigned. Record captures your real hand. Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -583,6 +653,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKConflict",
           "text": "Another telekinesis action already uses this sign."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveOnly",
+          "text": "Save only"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyNeeded",
+          "text": "Saved, but this method is not active on either hand. Choose Use on left hand or Use on right hand."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

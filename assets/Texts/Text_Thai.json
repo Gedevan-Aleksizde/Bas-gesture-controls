@@ -55,12 +55,12 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ หากไม่มีการติดตามนิ้ว ให้กดปุ่มจับค้างและปล่อยไกเพื่อวาด ปล่อยปุ่มจับเพื่อจบ หันฝ่ามือไปข้างหน้าหรือชี้นิ้วขึ้นค้าง 0.5 วินาทีเพื่อเปิดวงล้อ รูปแบบและสัญญาณมือเลือกเวทมนตร์โดยตรง ค่าเริ่มต้นคือหันฝ่ามือไปข้างหน้า"
+          "text": "สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ หากไม่มีการติดตามนิ้ว ให้กดปุ่มจับค้างและปล่อยไกเพื่อวาด ปล่อยปุ่มจับเพื่อจบ หันฝ่ามือไปข้างหน้าหรือชี้นิ้วขึ้นค้างสักครู่เพื่อเปิดวงล้อ รูปแบบและสัญญาณมือเลือกเวทมนตร์โดยตรง ค่าเริ่มต้นคือหันฝ่ามือไปข้างหน้า"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "มือเมนูเปลี่ยนตามการตั้งค่าเกม โดยมีเส้นวิถีตามปลายนิ้วชี้ ประกบมือที่กางไว้ระดับอกค้าง 0.25 วินาที แล้วแยกมือโดยหงายฝ่ามือเพื่อเปิด ประกบมือเพื่อปิด อีกวิธีคือใช้นิ้วชี้ของมือเมนูที่ระดับสายตาวาดเส้นตรงออกด้านนอกเพื่อเปิดและเข้าด้านในเพื่อปิด ค่าเริ่มต้นคือเปิดหนังสือ"
+          "text": "มือเมนูเปลี่ยนตามการตั้งค่าเกม โดยมีเส้นวิถีตามปลายนิ้วชี้ ประกบมือที่กางไว้ระดับอกค้างสักครู่ แล้วแยกมือโดยหงายฝ่ามือเพื่อเปิด ประกบมือเพื่อปิด อีกวิธีคือใช้นิ้วชี้ของมือเมนูที่ระดับสายตาวาดเส้นตรงออกด้านนอกเพื่อเปิดและเข้าด้านในเพื่อปิด ค่าเริ่มต้นคือเปิดหนังสือ"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -94,6 +94,76 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor",
+          "text": "จุดยึด"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor_desc",
+          "text": "ตรึงเมนูที่ระดับอกตามทิศที่มองเมื่อเปิด หรือติดตามมือที่เลือก ค่าเริ่มต้นคือคงที่"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset",
+          "text": "ระยะชดเชยจุดยึด"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset_desc",
+          "text": "ปรับความสูงตั้งแต่ -20 ซม. ถึง +20 ซม. ครั้งละ 1 ซม. ค่าเริ่มต้นคือ0 cm"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction",
+          "text": "การควบคุม"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction_desc",
+          "text": "ควบคุมด้วยลำแสงหรือนิ้ว แตะหรือกดเบาเพื่อยืนยัน เลื่อนนิ้วเพื่อเลื่อนรายการ ค่าเริ่มต้นคือสัมผัส"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands",
+          "text": "สัมผัสด้วยสองมือ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands_desc",
+          "text": "อนุญาตให้ใช้ทั้งสองมือ มิฉะนั้นจะตอบสนองเฉพาะมือที่ตั้งเป็นตัวชี้ ค่าเริ่มต้นคือเปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen",
+          "text": "เปิดอย่างรวดเร็ว"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen_desc",
+          "text": "เปิด ปิด และติดตามมือด้วยความเร็ว 10 เท่า ค่าเริ่มต้นคือเปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorHand",
+          "text": "มือ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorFixed",
+          "text": "คงที่"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputRay",
+          "text": "ลำแสง"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputTouch",
+          "text": "สัมผัส"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "UsePatterns",
           "text": "ใช้ท่าทางแยกตามเวทมนตร์"
         },
@@ -115,22 +185,22 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKGrab_desc",
-          "text": "เลือกนิ้วที่งอ 0 คือเหยียดทั้งหมด ค้างสัญญาณมือ 0.5 วินาทีเพื่อจับเป้าหมาย ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 0"
+          "text": "เลือกนิ้วที่งอ 0 คือเหยียดทั้งหมด ค้างสัญญาณมือ สักครู่เพื่อจับเป้าหมาย ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 0"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSpin_desc",
-          "text": "เลือกนิ้วที่งอ ค้างสัญญาณมือ 0.5 วินาทีเพื่อหมุนวัตถุที่จับ ต้องมีทักษะหมุน ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 2 3 5"
+          "text": "เลือกนิ้วที่งอ ค้างสัญญาณมือ สักครู่เพื่อหมุนวัตถุที่จับ ต้องมีทักษะหมุน ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 2 3 5"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPull_desc",
-          "text": "เลือกนิ้วที่งอ ค้างสัญญาณมือ 0.5 วินาทีเพื่อดึงวัตถุที่จับเข้ามา ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 1 2 3 4"
+          "text": "เลือกนิ้วที่งอ ค้างสัญญาณมือ สักครู่เพื่อดึงวัตถุที่จับเข้ามา ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 1 2 3 4"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel_desc",
-          "text": "เลือกนิ้วที่งอ ค้างสัญญาณมือ 0.5 วินาทีเพื่อผลักวัตถุที่จับออกไป ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 1 2 3 5"
+          "text": "เลือกนิ้วที่งอ ค้างสัญญาณมือ สักครู่เพื่อผลักวัตถุที่จับออกไป ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ค่าเริ่มต้นคือ 1 2 3 5"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -487,7 +557,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SignHelp",
-          "text": "1 ก้อย 2 นาง 3 กลาง 4 ชี้ 5 โป้ง เลือกนิ้วที่งอ 0 คือเหยียดทั้งหมด สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้"
+          "text": "กดนิ้วบนภาพมือเพื่อพับหรือเหยียด สีส้มคือพับ สีฟ้าคือเหยียด เส้นทแยงคือยังไม่กำหนด ใช้บันทึกท่าเพื่ออ่านมือจริง สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -583,6 +653,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKConflict",
           "text": "การกระทำพลังจิตอื่นใช้สัญญาณมือนี้แล้ว"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveOnly",
+          "text": "บันทึกเท่านั้น"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyNeeded",
+          "text": "บันทึกแล้ว แต่วิธีนี้ยังไม่ใช้กับมือใด เลือกใช้กับมือซ้ายหรือใช้กับมือขวา"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

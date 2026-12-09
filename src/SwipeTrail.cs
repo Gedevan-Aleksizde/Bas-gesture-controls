@@ -3,59 +3,57 @@ using UnityEngine.Rendering;
 
 namespace ImmersiveGestures
 {
-    // Follow the selected menu hand's index fingertip, matching recognition.
+    // Explicit straight segments, independent of finger-sample history and time.
     internal sealed class SwipeTrail
     {
         private readonly GameObject root;
-        private readonly TrailRenderer renderer;
+        private readonly LineRenderer renderer;
         private readonly Material material;
-        private bool visible;
 
-        internal SwipeTrail(Transform parent, string name = "Menu swipe fingertip trail", float lifetime = .35f)
+        internal SwipeTrail(Transform parent, string name = "Menu gesture line", bool spell = false)
         {
             root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.SetActive(false);
-            renderer = root.AddComponent<TrailRenderer>();
-            renderer.emitting = false;
-            renderer.time = lifetime;
-            renderer.minVertexDistance = .003f;
+            renderer = root.AddComponent<LineRenderer>();
+            renderer.useWorldSpace = true;
+            renderer.positionCount = 0;
             renderer.numCapVertices = 3;
             renderer.numCornerVertices = 3;
-            renderer.autodestruct = false;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
-            renderer.startColor = new Color(.2f, .8f, 1f, .9f);
-            renderer.endColor = new Color(.2f, .8f, 1f, 0f);
+            Color tint = spell ? new Color(.35f, 1f, .45f, .9f) : new Color(.2f, .8f, 1f, .9f);
+            renderer.startColor = tint;
+            renderer.endColor = new Color(tint.r, tint.g, tint.b, 0);
             Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit")
                 ?? Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Unlit")
                 ?? Shader.Find("Unlit/Color");
             if (!shader) throw new System.NotSupportedException("No shader available for swipe feedback.");
             material = new Material(shader);
             // Some URP shaders use a base-color property instead of vertex colors.
-            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", new Color(.2f, .8f, 1f, .9f));
-            else material.color = new Color(.2f, .8f, 1f, .9f);
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint);
+            else material.color = tint;
             renderer.sharedMaterial = material;
         }
 
-        internal void Show(Vector3 fingertip, float scale)
+        internal void Show(System.Collections.Generic.IReadOnlyList<V3> points, Transform frame, float scale, float coordinateScale = 1)
         {
-            root.transform.position = fingertip;
+            if (points == null || points.Count < 2) { Hide(); return; }
             renderer.startWidth = Mathf.Clamp(.008f * scale, .004f, .016f);
             renderer.endWidth = 0f;
-            if (visible) return;
+            renderer.positionCount = points.Count;
+            for (int i = 0; i < points.Count; i++)
+            {
+                var point = new Vector3(points[i].X, points[i].Y, points[i].Z) * coordinateScale;
+                renderer.SetPosition(i, frame ? frame.TransformPoint(point) : point);
+            }
             root.SetActive(true);
-            renderer.Clear();
-            renderer.emitting = true;
-            visible = true;
         }
 
         internal void Hide()
         {
-            renderer.emitting = false;
-            renderer.Clear();
+            renderer.positionCount = 0;
             root.SetActive(false);
-            visible = false;
         }
 
         internal void Dispose()

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><UseAppHost>false</UseAppHost>
+    <TargetFramework>net9.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>MenuInteractionTests</AssemblyName><NoWarn>CS0649;CS0067</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="MenuInteractionTests.cs" />
+    <Compile Include="MenuRuntimeStubs.cs" /><Compile Include="MenuMenuTestSupport.cs" /><Compile Include="MenuTouchFeedbackSupport.cs" />
+    <Compile Include="../src/MenubookModifier.cs" /><Compile Include="../src/TouchTapGate.cs" />
+    <Compile Include="../src/HandPanelConstraintMath.cs" /><Compile Include="../src/TouchRippleTiming.cs" />
+    <Compile Include="../src/TouchActivationFeedback.cs" />
+  </ItemGroup>
+</Project>

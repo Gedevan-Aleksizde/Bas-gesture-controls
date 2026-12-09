@@ -14,19 +14,17 @@ namespace ImmersiveGestures
         internal bool SpellSelectionBlocked(Side side)
         {
             var caster = Player.local ? Player.local.GetHand(side)?.ragdollHand?.caster : null;
-            return (caster && (caster.isFiring || caster.isMerging)) || OwnsSpellCharge(side);
+            return (caster && (caster.isFiring || caster.isMerging)) || InputHooks.NativeCastHeld(side) || OwnsSpellCharge(side);
         }
 
         private void ContinueSpellSignCharge(Side side, HandSample hand, float dt)
         {
             int i = side == Side.Left ? 0 : 1;
             spellTraces[i].Reset(); spellTrails[i]?.Hide();
-            spellSigns[i].Step(hand, PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking, dt);
-            if (spellSigns[i].HeldSign != chargingSigns[i])
+            if (!spellSigns[i].ContinueCharge(hand, PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking, dt))
             {
                 ReleaseSpellCharge(i);
-                // A new sign must start a fresh recognition after the previous
-                // charge ends, rather than accumulating during that charge.
+                // Recognition starts fresh only after the charging pose ends.
                 spellSigns[i].Reset();
                 return;
             }
@@ -39,6 +37,18 @@ namespace ImmersiveGestures
             return chargingCasters[i] && ReferenceEquals(chargingCasters[i].spellInstance, chargingSpells[i])
                 && Player.local && Player.local.GetHand(side)?.ragdollHand?.caster == chargingCasters[i]
                 && ReferenceEquals(PlayerControl.GetHand(side), chargingControls[i]);
+        }
+
+        internal bool ProtectSignChargeFromGrip(SpellCaster caster)
+        {
+            if (!caster || !OwnsSpellCharge(caster.side) || !ReferenceEquals(chargingCasters[caster.side == Side.Left ? 0 : 1], caster)
+                || SpellPanelOpen || book.Preview) return false;
+            var hand = caster.ragdollHand;
+            Pointer pointer = Pointer.GetPointer(caster.side);
+            return hand && !hand.grabbedHandle && hand.nearestInteractable == null && !hand.climb.isGripping
+                && !(caster.telekinesis?.catchedHandle) && !(pointer && pointer.isPointingUI)
+                && !(UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer)
+                && HandSignGesture.CanRecognize(Sample(caster.side), PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking);
         }
 
         private void BeginSpellCharge(Side side, int sign)

@@ -74,6 +74,7 @@ internal static partial class ApiContractTests
         Assembly game = Assembly.LoadFrom(Path.Combine(managed, "ThunderRoad.dll"));
         Assembly plugin = Assembly.LoadFrom(pluginPath);
         FingerRenderingTests(game, plugin);
+        MenuContracts(game, plugin, managed);
         Type control = game.GetType("ThunderRoad.PlayerControl", true);
         foreach (var contract in new[] {
             new { Name = "SpellSelection", Return = typeof(bool), Parameters = new[] { "side", "active" } },
@@ -128,10 +129,13 @@ internal static partial class ApiContractTests
         Check(finger?.GetField("tip")?.FieldType.FullName == "UnityEngine.Transform", "Index fingertip for swipe feedback");
         Type trail = plugin.GetType("ImmersiveGestures.SwipeTrail", true);
         Type renderer = trail.GetField("renderer", BindingFlags.NonPublic | BindingFlags.Instance)?.FieldType;
-        Check(renderer?.FullName == "UnityEngine.TrailRenderer", "Swipe trail renderer");
-        foreach (string property in new[] { "emitting", "time", "minVertexDistance" })
+        Check(renderer?.FullName == "UnityEngine.LineRenderer", "Straight segment feedback renderer");
+        foreach (string property in new[] { "positionCount", "useWorldSpace" })
             Check(renderer?.GetProperty(property)?.CanWrite == true, "Trail feedback " + property);
-        Check(renderer?.GetMethod("Clear", Type.EmptyTypes) != null, "Trail cleanup");
+        Check(renderer?.GetMethods().Any(m => m.Name == "SetPosition") == true, "Explicit feedback vertices");
+        var lineShow = References(trail.GetMethod("Show", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        Check(lineShow.Any(m => m.Name == "SetPosition") && lineShow.Any(m => m.Name == "TransformPoint"), "Line vertices use their source coordinate frame");
+        Check(trailReferences.Any(m => m.Name == "get_StrokeVersion") && trailReferences.Any(m => m.Name == "Step"), "Menu line captures its anchor independently of visibility and restarts on reversal");
         Type script = plugin.GetType("ImmersiveGestures.GestureScript", true);
         Array normalInput = (Array)script.GetMethod("NormalInputValues").Invoke(null, null);
         Check(normalInput.Length == 2, "Normal input has enabled/disabled choices");
@@ -156,6 +160,24 @@ internal static partial class ApiContractTests
         Check(selector.Any(m => m.DeclaringType.FullName == "ThunderRoad.SpellCaster" && m.Name == "LoadSpell"), "Direct selection uses native spell loading");
         Check(selector.Any(m => m.DeclaringType == control && m.Name == "UsePower"), "Slow motion uses the native power action");
         Type panel = plugin.GetType("ImmersiveGestures.SpellGesturePanel", true);
+        Type iconGraphic = plugin.GetType("ImmersiveGestures.GestureIconGraphic", true);
+        Check(iconGraphic.BaseType.FullName == "UnityEngine.UI.MaskableGraphic", "Registered states use vector graphics that inherit UI clipping");
+        var rowReferences = References(panel.GetMethod("RefreshRows", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        Check(rowReferences.Any(m => m.DeclaringType == iconGraphic && m.Name == "Pattern")
+            && rowReferences.Any(m => m.DeclaringType == iconGraphic && m.Name == "Hand")
+            && !rowReferences.Any(m => m.Name == "SignText" || m.Name == "SignDisplay" || m.Name == "Display"),
+            "List rows show saved paths and hand shapes instead of numeric assignment strings");
+        var draftReferences = References(panel.GetMethod("RefreshDraft", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        Check(draftReferences.Any(m => m.Name == "handDiagram") && draftReferences.Any(m => m.Name == "fingerButtons")
+            && draftReferences.Any(m => m.DeclaringType == iconGraphic && m.Name == "Hand"), "Hand signs are edited on the physical hand diagram");
+        Type ui = plugin.GetType("ImmersiveGestures.SpellUI", true);
+        var labelReferences = References(ui.GetMethod("Text", BindingFlags.NonPublic | BindingFlags.Static)).ToArray();
+        foreach (string property in new[] { "set_enableAutoSizing", "set_fontSizeMin", "set_fontSizeMax", "set_overflowMode" })
+            Check(labelReferences.Any(m => m.Name == property), "Localized UI labels are constrained by " + property);
+        Check(References(ui.GetMethod("Icon", BindingFlags.NonPublic | BindingFlags.Static)).Any(m => m.Name == "set_raycastTarget"),
+            "Read-only icons cannot steal row or button pointer input");
+        var meshReferences = References(iconGraphic.GetMethod("OnPopulateMesh", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)).ToArray();
+        Check(meshReferences.Any(m => m.Name == "AddVert") && meshReferences.Any(m => m.Name == "AddTriangle"), "Icon shapes generate actual UI mesh geometry");
         var panelOpen = References(panel.GetMethod("Open", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
         Check(panelOpen.Any(m => m.DeclaringType == module && m.Name == "SetupCanvasWithUICamera"), "Configuration canvas uses the native pointer camera");
         Type[] castArguments = { game.GetType("ThunderRoad.SpellCastData", true) };
@@ -181,7 +203,8 @@ internal static partial class ApiContractTests
                 Check((bool)inputAllowed.Invoke(null, new object[] { 4, supported, disabled }) == (supported && !disabled), "Hand signs still require active supported tracking");
             }
         var pointingReferences = References(runtime.GetMethod("PatternPointing", BindingFlags.NonPublic | BindingFlags.Static)).ToArray();
-        Check(pointingReferences.Any(m => m.Name == "notIndexMinCurl") && pointingReferences.Any(m => m.Name == "IsPointing"), "Fallback pointing normalizes the game's actual device baseline");
+        Check(pointingReferences.Any(m => m.Name == "gripPressed") && pointingReferences.Any(m => m.Name == "usePressed")
+            && pointingReferences.Any(m => m.Name == "ControllerPointing") && pointingReferences.Any(m => m.Name == "IsPointing"), "Untracked pointing uses actual grip/trigger button state and tracked pointing uses finger input");
         Check(directReferences.Any(m => m.Name == "PatternPointing"), "Gameplay uses controller-compatible pattern pointing");
         var panelTick = References(panel.GetMethod("Tick", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
         Check(panelTick.Any(m => m.Name == "get_RecordingInputAllowed") && panelTick.Any(m => m.Name == "PatternPointing"), "Pattern recording and practice share the live controller policy");
@@ -231,8 +254,10 @@ internal static partial class ApiContractTests
             "Entering a sign never stops or changes an existing charge");
         Check(castPrefix.Any(m => m.Name == "SpellSelectionBlocked"), "Hardware trigger routing preserves an already charging spell");
         var selectionGate = References(runtime.GetMethod("SpellSelectionBlocked", BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
-        foreach (string state in new[] { "isFiring", "isMerging", "OwnsSpellCharge" })
+        foreach (string state in new[] { "isFiring", "isMerging", "NativeCastHeld", "OwnsSpellCharge" })
             Check(selectionGate.Any(m => m.Name == state), "Spell selection lock covers " + state);
+        Check(References(inputHooks.GetMethod("NativeCastHeld", BindingFlags.Static | BindingFlags.NonPublic))
+            .Any(m => m.Name == "get_NativePressActive"), "Selection uses the physical press lifetime, independent of caster firing state");
         Check(Array.FindIndex(selector, m => m.Name == "SpellSelectionBlocked") >= 0 && Array.FindIndex(selector, m => m.Name == "SpellSelectionBlocked") < Array.FindIndex(selector, m => m.Name == "LoadSpell")
             && Array.FindIndex(selector, m => m.Name == "SpellSelectionBlocked") < Array.FindIndex(selector, m => m.Name == "UsePower"),
             "Final selection guard precedes both spell loading and power actions");
@@ -241,14 +266,27 @@ internal static partial class ApiContractTests
         var continuation = References(runtime.GetMethod("ContinueSpellSignCharge", BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
         Check(directReferences.Any(m => m.Name == "ContinueSpellSignCharge")
             && continuation.Any(m => m.Name == "UpdateSpellCharge") && continuation.Any(m => m.Name == "ReleaseSpellCharge")
-            && !continuation.Any(m => m.Name == "SelectDirectSpell" || m.Name == "LoadSpell" || m.Name == "Match"),
+            && continuation.Any(m => m.Name == "ContinueCharge")
+            && !continuation.Any(m => m.Name == "SelectDirectSpell" || m.Name == "LoadSpell" || m.Name == "Match" || m.Name == "Step"),
             "An owned charge can continue or end without selecting a different spell");
+        var gripCallback = game.GetType("ThunderRoad.SpellCaster").GetMethod("OnControllerButtonPress", BindingFlags.Instance | BindingFlags.NonPublic);
+        Check(gripCallback != null && gripCallback.GetParameters()[0].ParameterType == game.GetType("ThunderRoad.PlayerControl+Hand+Button")
+            && gripCallback.GetParameters()[1].ParameterType == typeof(bool), "Grip cancellation hook matches the actual game callback");
+        Check(References(gripCallback).Any(m => m.Name == "endOnGrip") && References(gripCallback).Any(m => m.Name == "Fire"),
+            "Native grip callback can end a charging spell");
+        var gripPrefix = References(inputHooks.GetMethod("CastingGripPrefix", BindingFlags.Static | BindingFlags.NonPublic)).ToArray();
+        Check(gripPrefix.Any(m => m.Name == "ProtectSignChargeFromGrip") && gripPrefix.Any(m => m.Name == "endOnGrip"),
+            "Grip protection only handles native charge cancellation");
+        var gripProtection = References(runtime.GetMethod("ProtectSignChargeFromGrip", BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
+        foreach (string state in new[] { "OwnsSpellCharge", "chargingCasters", "grabbedHandle", "nearestInteractable", "isGripping", "CanRecognize" })
+            Check(gripProtection.Any(m => m.Name == state), "Sign charge grip protection checks " + state);
         Check(References(runtime.GetMethod("UpdateWheel", BindingFlags.Instance | BindingFlags.NonPublic)).Any(m => m.Name == "SpellSelectionBlocked"),
             "Wheel-opening gestures also respect the charging lock");
         var resetDirect = References(runtime.GetMethod("ResetDirectSpell", BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
         Check(resetDirect.Any(m => m.Name == "ReleaseSpellCharge"), "Gesture resets release their charging input");
         Check(directReferences.Any(m => m.Name == "get_Accepting")
             && directReferences.Any(m => m.DeclaringType.FullName == "ImmersiveGestures.SwipeTrail" && m.Name == "Show"), "Magic trace feedback follows actual input acceptance");
+        Check(directReferences.Any(m => m.Name == "get_Feedback") && directReferences.Any(m => m.Name == "get_Points"), "In-play feedback uses explicit corner geometry");
         Check(plugin.GetType("ImmersiveGestures.PatternBoard") == null, "No in-play keypad rendering remains");
         Check(runtime.GetField("spellTraces", BindingFlags.NonPublic | BindingFlags.Instance).FieldType.GetElementType().Name == "FreeformTrace",
             "Gameplay captures a freeform path instead of fixed keypad hits");
@@ -295,7 +333,7 @@ internal static partial class ApiContractTests
             .Where(m => m.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();
         var saveKeys = optionMembers.Select(m => (string)m.GetCustomAttributesData().Single(a => a.AttributeType.Name == "ModOption")
             .NamedArguments.Single(a => a.MemberName == "name").TypedValue.Value).ToArray();
-        Check(saveKeys.Length == 17 && saveKeys.Distinct().Count() == saveKeys.Length, "ModOption save keys are unique across categories");
+        Check(saveKeys.Length == 22 && saveKeys.Distinct().Count() == saveKeys.Length, "ModOption save keys are unique across categories");
         // Exercise the actual game's managed option store without constructing
         // a scene or calling its disk-save methods.
         Type optionsType = game.GetType("ThunderRoad.Options", true);
@@ -325,7 +363,7 @@ internal static partial class ApiContractTests
         Check(script.BaseType.FullName == "ThunderRoad.ThunderScript", "Mod entry point");
         var fields = script.GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(f => f.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();
-        Check(fields.Length == 13, "All TK action settings use the dedicated editor");
+        Check(fields.Length == 18, "Gesture and ported menu option fields");
         foreach (string field in new[] { "TKGrab", "TKSpin", "TKPull", "TKRepel", "BlockTKGrab", "BlockTKSpin", "BlockTKPull", "BlockTKRepel" })
             Check(!script.GetField(field).GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption"), "No numeric sign selector for " + field);
         var tkOptions = optionMembers.Where(m => m.Name == "ConfigureTelekinesis" || m.Name == "PracticeTelekinesis").ToArray();
@@ -333,8 +371,15 @@ internal static partial class ApiContractTests
             .ConstructorArguments.Any(a => Equals(a.Value, "ImmersiveGesturesOptCat.Telekinesis"))), "TK exposes only two launchers in a single category");
         var tkInitializer = References(runtime.GetMethod("InitializeTelekinesisBindings", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
         Check(tkInitializer.Any(m => m.Name == "ImportTelekinesis"), "Dedicated editor imports old sign assignments");
-        var panelSave = References(panel.GetMethod("Save", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        var panelSave = References(panel.GetMethod("SaveBinding", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
         Check(panelSave.Any(m => m.Name == "ApplyTelekinesisBindings"), "Saved sign assignments reach live TK runtime");
+        Check(panelSave.Any(m => m.Name == "get_CurrentMethodApplied"), "Save-only feedback distinguishes stored bindings from active hand methods");
+        var activateReferences = References(panel.GetMethod("Activate", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        Check(Array.FindIndex(activateReferences, m => m.Name == "SaveBinding") >= 0
+            && Array.FindIndex(activateReferences, m => m.Name == "SaveBinding") < Array.FindIndex(activateReferences, m => m.Name == "SetModOption"),
+            "Use-on-hand saves the edited binding before applying the method");
+        Check(directReferences.Any(m => m.Name == "ResolveDeferredBook"), "Shape completion resolves overlapping book opening only after spell matching");
+        Check(tickReferences.Any(m => m.Name == "Filter") && tickReferences.Any(m => m.Name == "SpellPatternContext"), "Freeform spell strokes are not interrupted by their horizontal book-swipe segment");
         var activate = References(panel.GetMethod("Activate", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
         foreach (string member in new[] { "LeftWheel", "RightWheel", "UseSigns", "UsePatterns", "SetModOption" })
             Check(activate.Any(m => m.Name == member), "Editor activation updates runtime and saved settings " + member);
@@ -354,7 +399,10 @@ internal static partial class ApiContractTests
                 int index = (int)option.NamedArguments.Single(a => a.MemberName == "defaultValueIndex").TypedValue.Value;
                 Check(index >= 0 && index < values.Length, field.Name + " default index");
                 foreach (object value in values)
-                    Check(value.GetType().BaseType.GetField("titleLocalizationId")?.GetValue(value) is string,
+                    if (field.Name == "MenuAnchorOffset")
+                        Check(value.GetType().BaseType.GetField("title")?.GetValue(value) is string title && title.EndsWith(" cm", StringComparison.Ordinal),
+                            "Numeric centimetre offset title");
+                    else Check(value.GetType().BaseType.GetField("titleLocalizationId")?.GetValue(value) is string,
                         field.Name + " localized choice");
             }
         }

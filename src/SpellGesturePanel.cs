@@ -73,6 +73,7 @@ namespace ImmersiveGestures
 
     internal sealed class SpellGesturePanel : IDisposable
     {
+        internal Transform TouchRoot => root ? root.transform : null;
         private readonly GestureRuntime runtime;
         private readonly FreeformTrace[] traces = { new FreeformTrace(), new FreeformTrace() };
         private readonly SwipeTrail[] recordingTrails = new SwipeTrail[2];
@@ -80,7 +81,7 @@ namespace ImmersiveGestures
         private GameObject root, grid;
         private TextMeshProUGUI status, selectedName, modeStatus;
         private GestureIconGraphic handDiagram, leftModeIcon, rightModeIcon, leftCurrentIcon, rightCurrentIcon;
-        private Button leftMode, rightMode, patternTab, signTab, normalInput;
+        private Button leftMode, rightMode, patternTab, signTab, normalInput, openHandButton;
         private readonly List<Button> rows = new List<Button>();
         private readonly List<GestureIconGraphic> rowPatterns = new List<GestureIconGraphic>();
         private readonly List<GestureIconGraphic> rowSigns = new List<GestureIconGraphic>();
@@ -134,11 +135,13 @@ namespace ImmersiveGestures
                 rowPatterns.Add(SpellUI.Icon(row.transform, new Vector2(125, 0), new Vector2(64, 64)));
                 rowSigns.Add(SpellUI.Icon(row.transform, new Vector2(200, 0), new Vector2(64, 64)));
             }
-            SpellUI.Button(rect, "<", new Vector2(-400, -300), new Vector2(80, 50), () => { page = Math.Max(0, page - 1); RefreshRows(); });
-            SpellUI.Button(rect, ">", new Vector2(-180, -300), new Vector2(80, 50), () => { page = Math.Min(Math.Max(0, (available.Count - 1) / 5), page + 1); RefreshRows(); });
+            SpellUI.Button(rect, "<", new Vector2(-400, -282), new Vector2(80, 40), () => { page = Math.Max(0, page - 1); RefreshRows(); });
+            SpellUI.Button(rect, ">", new Vector2(-180, -282), new Vector2(80, 40), () => { page = Math.Min(Math.Max(0, (available.Count - 1) / 5), page + 1); RefreshRows(); });
             selectedName = SpellUI.Text(rect, "", new Vector2(285, 265), new Vector2(460, 48), 27);
             patternTab = !tk ? SpellUI.Button(rect, SpellText.Get("Pattern"), new Vector2(165, 210), new Vector2(210, 48), () => SetMode(false)) : null;
             signTab = SpellUI.Button(rect, SpellText.Get("HandSign"), new Vector2(395, 210), new Vector2(210, 48), () => SetMode(true));
+            if (patternTab) DecorateModeButton(patternTab).Pattern("81238");
+            DecorateModeButton(signTab).Hand(8);
             grid = SpellUI.Rect("Input grid", rect, new Vector2(285, -20), new Vector2(330, 330)).gameObject;
             handDiagram = SpellUI.Icon(grid.transform, Vector2.zero, new Vector2(330, 330));
             for (int i = 0; i < 8; i++)
@@ -171,8 +174,8 @@ namespace ImmersiveGestures
                 colors.highlightedColor = new Color(.3f, .9f, 1, .18f); colors.pressedColor = new Color(.3f, .9f, 1, .35f); button.colors = colors;
                 fingerButtons.Add(button);
             }
-            var allOpen = SpellUI.Button(rect, "", new Vector2(85, -205), new Vector2(65, 48), () => { if (!practice && draft != null && signMode) { draft.Sign = 0; RefreshDraft(); } });
-            SpellUI.Icon(allOpen.transform, Vector2.zero, new Vector2(44, 44)).Hand(0);
+            openHandButton = SpellUI.Button(rect, "", new Vector2(85, -205), new Vector2(65, 48), () => { if (!practice && draft != null && signMode) { draft.Sign = 0; RefreshDraft(); } });
+            SpellUI.Icon(openHandButton.transform, Vector2.zero, new Vector2(44, 44)).Hand(0);
             SpellUI.Button(rect, SpellText.Get("Unassigned"), new Vector2(255, -205), new Vector2(230, 48), Clear);
             SpellUI.Button(rect, SpellText.Get("Record"), new Vector2(445, -205), new Vector2(140, 48), () =>
             {
@@ -180,7 +183,7 @@ namespace ImmersiveGestures
                 { ShowStatus(SpellText.Get("TrackingRequired")); return; }
                 recording = !recording; ResetRecognition(); ShowStatus(SpellText.Get(signMode ? "SignHelp" : "PatternHelp"));
             });
-            var save = SpellUI.Button(rect, SpellText.Get("Save"), new Vector2(155, -265), new Vector2(170, 48), Save); save.interactable = !practice;
+            var save = SpellUI.Button(rect, SpellText.Get(telekinesis ? "Save" : "SaveOnly"), new Vector2(155, -265), new Vector2(170, 48), Save); save.interactable = !practice;
             var reset = SpellUI.Button(rect, SpellText.Get("Defaults"), new Vector2(365, -265), new Vector2(240, 48), () =>
             { if (draft != null && !practice) { draft = SpellBindings.Default(draft.SpellId); RefreshDraft(); } }); reset.interactable = !practice;
             if (!tk)
@@ -218,12 +221,13 @@ namespace ImmersiveGestures
         {
             if (index < 0 || index >= available.Count) { draft = null; return; }
             selected = index; draft = runtime.Bindings.Get(available[index].Id).Copy();
-            recording = false; ResetRecognition(); RefreshDraft();
+            recording = false; ResetRecognition(); RefreshDraft(); RefreshRows();
         }
         private void Activate(Side side)
         {
             if (!ModManager.TryGetModData(typeof(GestureScript).Assembly, out ModManager.ModData mod) || GameManager.options == null)
             { ShowStatus(SpellText.Get("SaveFailed")); return; }
+            if (!practice && !SaveBinding(false)) return;
             int mode = signMode ? 4 : 3;
             if (side == Side.Left) GestureScript.LeftWheel = mode; else GestureScript.RightWheel = mode;
             if (signMode) GestureScript.UseSigns = true; else GestureScript.UsePatterns = true;
@@ -276,13 +280,17 @@ namespace ImmersiveGestures
                 rowPatterns[i].gameObject.SetActive(!telekinesis); rowPatterns[i].Pattern(binding.Pattern); rowSigns[i].Hand(binding.Sign);
             }
         }
-        private string Display(string pattern) => string.IsNullOrEmpty(pattern) ? SpellText.Get("Unassigned") : string.Join(" ", pattern.Select(c => c.ToString()).ToArray());
-        private string SignDisplay(int sign) => sign < 0 ? SpellText.Get("Unassigned") : SpellBindings.SignText(sign);
         private void RefreshDraft()
         {
-            if (draft == null) return;
+            if (draft == null)
+            {
+                handDiagram.gameObject.SetActive(false); openHandButton.gameObject.SetActive(false);
+                foreach (var button in fingerButtons.Concat(nodes)) button.gameObject.SetActive(false);
+                PaintPattern(""); return;
+            }
             selectedName.text = available[selected].Name;
             handDiagram.gameObject.SetActive(signMode); handDiagram.Hand(draft.Sign);
+            openHandButton.gameObject.SetActive(signMode); openHandButton.interactable = !practice;
             foreach (var button in fingerButtons) { button.gameObject.SetActive(signMode); button.interactable = !practice; }
             if (normalInput) normalInput.GetComponentInChildren<TextMeshProUGUI>().text = SpellText.Option("Block") + "  "
                 + SpellText.Option(draft.BlockNormalInput ? "Disabled" : "Enabled");
@@ -328,25 +336,30 @@ namespace ImmersiveGestures
                         (wing == 0 ? 1 : -1) * Mathf.Sin(35 * Mathf.Deg2Rad) * 6);
             }
         }
-        private void Save()
+        private void Save() { SaveBinding(true); }
+        private bool CurrentMethodApplied => signMode ? GestureScript.UseSigns && (GestureScript.LeftWheel == 4 || GestureScript.RightWheel == 4)
+            : GestureScript.UsePatterns && (GestureScript.LeftWheel == 3 || GestureScript.RightWheel == 3);
+        private bool SaveBinding(bool notify)
         {
-            if (practice || draft == null) return;
+            if (practice || draft == null) return false;
             if (draft.Pattern.Length > 0 && GestureShape.Template(draft.Pattern).Length == 0)
-            { ShowStatus(SpellText.Get("NoMatch")); return; }
+            { ShowStatus(SpellText.Get("NoMatch")); return false; }
             var old = runtime.Bindings.Get(draft.SpellId).Copy();
             if (telekinesis) draft.NormalInputConfigured = true;
-            if (!runtime.Bindings.Assign(draft, available.Select(s => s.Id))) { ShowStatus(SpellText.Get(telekinesis ? "TKConflict" : "Conflict")); return; }
+            if (!runtime.Bindings.Assign(draft, available.Select(s => s.Id))) { ShowStatus(SpellText.Get(telekinesis ? "TKConflict" : "Conflict")); return false; }
             try
             {
                 runtime.Bindings.Save(runtime.BindingsPath);
                 if (telekinesis) runtime.ApplyTelekinesisBindings();
-                ShowStatus(SpellText.Get("Saved")); RefreshRows();
+                if (notify) ShowStatus(SpellText.Get(!telekinesis && !CurrentMethodApplied ? "ApplyNeeded" : "Saved"));
+                RefreshRows(); return true;
             }
             catch (Exception error)
             {
                 var binding = runtime.Bindings.Get(old.SpellId); binding.Pattern = old.Pattern; binding.Sign = old.Sign;
                 binding.BlockNormalInput = old.BlockNormalInput; binding.NormalInputConfigured = old.NormalInputConfigured;
                 ShowStatus(SpellText.Get("SaveFailed")); Debug.LogError("[ImmersiveGestures] Could not save spell bindings: " + error);
+                return false;
             }
         }
         private void ShowStatus(string message) { if (status) status.text = message; }
@@ -384,18 +397,20 @@ namespace ImmersiveGestures
                     var hand = Player.local.GetHand(side)?.ragdollHand;
                     HandSample sample = GestureRuntime.Sample(side, true);
                     Vector3 p = hand && hand.fingerIndex.tip ? grid.transform.InverseTransformPoint(hand.fingerIndex.tip.position) * .001f : Vector3.one * 10;
-                    V3[] stroke = traces[i].Step(new V3(p.x, p.y, p.z), GestureRuntime.PatternPointing(sample), Time.unscaledDeltaTime);
+                    V3[] stroke = traces[i].Step(new V3(p.x, p.y, p.z), GestureRuntime.PatternPointing(sample, side), Time.unscaledDeltaTime);
                     if (traces[i].Accepting)
                     {
-                        if (recordingTrails[i] == null) recordingTrails[i] = new SwipeTrail(runtime.transform, "Recorded gesture fingertip trail", 6.2f);
-                        recordingTrails[i].Show(hand.fingerIndex.tip.position, Mathf.Max(.1f, Player.local.transform.lossyScale.x));
+                        if (recordingTrails[i] == null) recordingTrails[i] = new SwipeTrail(runtime.transform, "Recorded gesture line", true);
+                        // Trace coordinates are panel-local metres; its transform
+                        // uses millimetres, so convert through the grid explicitly.
+                        recordingTrails[i].Show(traces[i].Feedback.Points, grid.transform, Mathf.Max(.1f, Player.local.transform.lossyScale.x), 1000);
                     }
                     else recordingTrails[i]?.Hide();
                     if (stroke == null) continue;
                     if (practice)
                     {
                         string id = runtime.Bindings.MatchShape(stroke, available.Select(s => s.Id));
-                        ShowStatus(id == null ? SpellText.Get("NoMatch") : SpellText.Get("Matched") + "  " + available.Find(s => s.Id == id).Name);
+                        ShowRecognition(id);
                     }
                     else if (draft != null)
                     {
@@ -406,11 +421,6 @@ namespace ImmersiveGestures
                 }
             }
         }
-        private string ModeName(int mode)
-        {
-            string name = mode == 3 ? "Pattern" : mode == 4 ? "HandSign" : mode == 0 ? "Unassigned" : "Wheel";
-            return SpellText.Get(name) + ((mode == 3 || mode == 4) && !GestureScript.DirectEnabled(mode) ? "  " + SpellText.Get("Disabled") : "");
-        }
         private static GestureIconGraphic DecorateModeButton(Button button)
         {
             var label = button.GetComponentInChildren<TextMeshProUGUI>();
@@ -420,14 +430,22 @@ namespace ImmersiveGestures
         private static void CurrentMode(GestureIconGraphic icon, int mode, bool left)
         {
             if (!icon) return;
-            if (mode == 3) icon.Pattern("81238"); else if (mode == 0) icon.Pattern("");
+            if (mode == 3) icon.Pattern("81238");
+            else if (mode == 0) icon.Pattern("");
             else icon.Hand(mode == 4 ? 8 : mode == 2 ? 23 : 0, left);
             icon.color = (mode == 3 || mode == 4) && !GestureScript.DirectEnabled(mode) ? new Color(.4f, .4f, .4f) : Color.white;
         }
         private void ShowMatch(string pattern, int sign)
         {
             string id = runtime.Bindings.Match(pattern, sign, available.Select(s => s.Id));
+            ShowRecognition(id);
+        }
+        private void ShowRecognition(string id)
+        {
             ShowStatus(id == null ? SpellText.Get("NoMatch") : SpellText.Get("Matched") + "  " + available.Find(s => s.Id == id).Name);
+            if (id == null) return;
+            selected = available.FindIndex(spell => spell.Id == id); page = selected / 5;
+            draft = runtime.Bindings.Get(id).Copy(); RefreshDraft(); RefreshRows();
         }
         internal void Close() { if (root) root.SetActive(false); recording = false; ResetRecognition(); }
         public void Dispose() { ResetRecognition(); foreach (var trail in recordingTrails) trail?.Dispose(); if (root) UnityEngine.Object.Destroy(root); }

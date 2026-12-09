@@ -55,12 +55,12 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 无手指追踪时，按住握持键并松开扳机绘制，松开握持键完成。 手掌朝前或食指朝上保持0.5秒以打开轮盘。轨迹和手指姿势可直接选择魔法。默认为手掌朝前。"
+          "text": "手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 无手指追踪时，按住握持键并松开扳机绘制，松开握持键完成。 手掌朝前或食指朝上保持片刻以打开轮盘。轨迹和手指姿势可直接选择魔法。默认为手掌朝前。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
-          "text": "操作手跟随游戏设置，食指尖会显示运动轨迹。 在胸前将张开的双手合拢并保持0.25秒，再将手掌朝上向两侧展开以打开菜单。合拢双手以关闭。另一方式是在视线高度用菜单操作手的食指向外画直线打开，向内画直线关闭。默认为翻开书本。"
+          "text": "操作手跟随游戏设置，食指尖会显示运动轨迹。 在胸前将张开的双手合拢并保持片刻，再将手掌朝上向两侧展开以打开菜单。合拢双手以关闭。另一方式是在视线高度用菜单操作手的食指向外画直线打开，向内画直线关闭。默认为翻开书本。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -94,6 +94,76 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor",
+          "text": "锚点"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchor_desc",
+          "text": "菜单在打开时固定于胸部高度并朝向视线，或跟随指定手部。 默认为固定。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset",
+          "text": "锚点偏移"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuAnchorOffset_desc",
+          "text": "以1厘米为单位调整上下位置，范围为-20厘米至+20厘米。 默认为0 cm。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction",
+          "text": "操作方式"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuInteraction_desc",
+          "text": "使用射线或食指操作。直接接触时轻点或轻压确认，滑动手指滚动。 默认为直接接触。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands",
+          "text": "双手接触"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TouchBothHands_desc",
+          "text": "允许双手直接接触。禁用时仅指针指定的手响应。 默认为启用。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen",
+          "text": "快速展开"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MenuFastOpen_desc",
+          "text": "菜单展开、收起和手部跟随速度提高至标准的10倍。 默认为启用。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorHand",
+          "text": "手部"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "AnchorFixed",
+          "text": "固定"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputRay",
+          "text": "射线"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "InputTouch",
+          "text": "直接接触"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "UsePatterns",
           "text": "使用独立手势"
         },
@@ -115,22 +185,22 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKGrab_desc",
-          "text": "选择弯曲的手指，0代表全部伸直。保持姿势0.5秒以抓取目标。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为0。"
+          "text": "选择弯曲的手指，0代表全部伸直。保持姿势片刻以抓取目标。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为0。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSpin_desc",
-          "text": "选择弯曲的手指。保持姿势0.5秒以旋转抓住的物体，需要旋转技能。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为2 3 5。"
+          "text": "选择弯曲的手指。保持姿势片刻以旋转抓住的物体，需要旋转技能。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为2 3 5。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPull_desc",
-          "text": "选择弯曲的手指。保持姿势0.5秒以拉近抓住的物体。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为1 2 3 4。"
+          "text": "选择弯曲的手指。保持姿势片刻以拉近抓住的物体。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为1 2 3 4。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel_desc",
-          "text": "选择弯曲的手指。保持姿势0.5秒以推远抓住的物体。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为1 2 3 5。"
+          "text": "选择弯曲的手指。保持姿势片刻以推远抓住的物体。 仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 默认为1 2 3 5。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -487,7 +557,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SignHelp",
-          "text": "1 小指 2 无名指 3 中指 4 食指 5 拇指。选择弯曲的手指，0代表全部伸直。 手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
+          "text": "点击手形图中的手指以切换弯曲和伸直。橙色表示弯曲，青色表示伸直，斜线表示未分配。记录可采集实际手形。 手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -583,6 +653,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKConflict",
           "text": "另一个念动力操作已使用此手势。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SaveOnly",
+          "text": "仅保存"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "ApplyNeeded",
+          "text": "已保存，但双手均未启用此方式。请选择用于左手或用于右手。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

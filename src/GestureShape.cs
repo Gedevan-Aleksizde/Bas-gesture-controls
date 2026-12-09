@@ -74,6 +74,7 @@ namespace ImmersiveGestures
         public int PointCount => points.Count;
         public bool Active { get; private set; }
         public bool Accepting { get; private set; }
+        public GestureLinePath Feedback { get; } = new GestureLinePath();
         private readonly List<V3> points = new List<V3>();
         private float age, gap;
         private bool rejected;
@@ -99,6 +100,7 @@ namespace ImmersiveGestures
                 if (points.Count >= 2048) { rejected = true; return null; }
                 points.Add(point);
             }
+            Feedback.Step(point, true);
             Accepting = true;
             return null;
         }
@@ -120,6 +122,6 @@ namespace ImmersiveGestures
             return GestureShape.Normalize(points);
         }
 
-        public void Reset() { Active = Accepting = rejected = false; points.Clear(); age = gap = 0; }
+        public void Reset() { Active = Accepting = rejected = false; points.Clear(); Feedback.Reset(); age = gap = 0; }
     }
 }

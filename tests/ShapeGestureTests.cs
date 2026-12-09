@@ -29,6 +29,42 @@ internal static partial class GestureTests
 
     private static void ShapeTests()
     {
+        Test("Untracked controller buttons work even when estimated curls do not form a point", () =>
+        {
+            var hand = Hand(); hand.Index = hand.Middle = hand.Ring = hand.Little = .3f;
+            Check(!hand.Point && PatternTrace.ControllerPointing(hand.Available, true, false), "A logical grip still depends on animated/estimated finger curls");
+            Check(!PatternTrace.ControllerPointing(true, false, false) && !PatternTrace.ControllerPointing(true, true, true)
+                && !PatternTrace.ControllerPointing(false, true, false), "Released grip, pressed trigger or occupied hand can draw");
+        });
+        Test("A large Gravity gesture near eye height cannot be interrupted by book opening", () =>
+        {
+            var swipe = new SwipeGesture(); var trace = new FreeformTrace(); var arbitration = new SpellBookArbitration();
+            bool nativeBookConflict = false;
+            foreach (char node in SpellBindings.Default("Gravity").Pattern)
+            {
+                V3 p = PatternTrace.Node(node - '0') * 2 + new V3(0, -.1f, .35f);
+                var hand = Hand(p.X, p.Y, p.Z); hand.Middle = hand.Ring = hand.Little = .8f;
+                BookAction bookAction = swipe.Step(hand, false, .1f);
+                nativeBookConflict |= bookAction == BookAction.Open;
+                Check(arbitration.Filter(bookAction, true, false) == BookAction.None, "Book opens in the middle of the spell stroke");
+                trace.Step(p, true, .1f);
+            }
+            Check(nativeBookConflict, "Test must reproduce the actual overlap with the book gesture");
+            string selected = new SpellBindings().MatchShape(trace.Step(default, false, .13f), new[] { "Gravity" });
+            Check(selected == "Gravity" && arbitration.Complete(false, selected != null) == BookAction.None, "Spell completion opens a book instead");
+        });
+        Test("Unmatched book strokes still open on release and cancelled strokes never open later", () =>
+        {
+            var arbitration = new SpellBookArbitration();
+            Check(arbitration.Filter(BookAction.Open, true, false) == BookAction.None, "Competing book swipe opened early");
+            Check(arbitration.Complete(true, false) == BookAction.None, "Other hand completed a pending book swipe");
+            Check(arbitration.Complete(false, false) == BookAction.Open, "Unmatched horizontal book swipe stopped working");
+            Check(arbitration.Complete(false, false) == BookAction.None, "Book opening repeated");
+            arbitration.Filter(BookAction.Open, true, false); arbitration.Cancel(false);
+            Check(arbitration.Complete(false, false) == BookAction.None, "Cancelled stroke opened later");
+            Check(arbitration.Filter(BookAction.Close, true, false) == BookAction.Close, "Book closing was delayed");
+            Check(arbitration.Filter(BookAction.Open, false, false) == BookAction.Open, "Ordinary book-only opening was delayed");
+        });
         Test("Freeform defaults match at multiple positions, sizes and drawing speeds", () =>
         {
             string[] ids = { "Fire", "Lightning", "Gravity", SpellBindings.SlowTime };

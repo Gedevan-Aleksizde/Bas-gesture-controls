@@ -28,6 +28,7 @@ namespace ImmersiveGestures
         internal static bool CanUseUI => GestureScript.Running && GestureScript.Runtime && !GestureScript.Runtime.failed
             && PlayerControl.local && PlayerControl.userPresence && !PlayerControl.systemMenuActive;
         internal bool SpellPanelOpen => spellPanel != null && spellPanel.IsOpen;
+        internal Transform SpellTouchRoot => SpellPanelOpen ? spellPanel.TouchRoot : null;
         internal SpellBindings Bindings
         {
             get
@@ -91,7 +92,7 @@ namespace ImmersiveGestures
             if (mode == 3)
             {
                 HandSample finger = Sample(side, true);
-                bool pointing = PatternPointing(finger);
+                bool pointing = PatternPointing(finger, side);
                 if (!spellTraces[index].Active && pointing)
                 {
                     Transform head = Player.local.head.transform;
@@ -115,12 +116,13 @@ namespace ImmersiveGestures
                     if (stroke != null)
                     {
                         selected = Bindings.MatchShape(stroke, available.Select(s => s.Id));
+                        ResolveDeferredBook(side, selected != null);
                         if (GestureScript.DebugLog) Debug.Log("[ImmersiveGestures] Spell shape " + side + " samples=" + stroke.Length + " match=" + (selected ?? "none"));
                     }
                     if (spellTraces[index].Accepting)
                     {
-                        if (spellTrails[index] == null) spellTrails[index] = new SwipeTrail(transform, "Spell gesture fingertip trail", 6.2f);
-                        spellTrails[index].Show(playerHand.ragdollHand.fingerIndex.tip.position, Mathf.Max(.1f, Player.local.transform.lossyScale.x));
+                        if (spellTrails[index] == null) spellTrails[index] = new SwipeTrail(transform, "Spell gesture line", true);
+                        spellTrails[index].Show(spellTraces[index].Feedback.Points, spellPlanes[index], Mathf.Max(.1f, Player.local.transform.lossyScale.x));
                     }
                     else spellTrails[index]?.Hide();
                 }
@@ -145,7 +147,7 @@ namespace ImmersiveGestures
         internal bool SpellSignContext(Side side)
         {
             int mode = side == Side.Left ? GestureScript.LeftWheel : GestureScript.RightWheel;
-            if (!CanRun || mode != 4 || !GestureScript.UseSigns || SpellPanelOpen || book.Preview || TelekinesisClaims(side)
+            if (!CanRun || mode != 4 || !GestureScript.UseSigns || SpellPanelOpen || book.Preview || MenubookTouch.Active || TelekinesisClaims(side)
                 || (UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer)) return false;
             if (SpellSelectionBlocked(side) && !OwnsSpellCharge(side)) return false;
             if (!HandSignGesture.CanRecognize(Sample(side), PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking)) return false;
@@ -158,9 +160,12 @@ namespace ImmersiveGestures
                 && Player.local.creature.mana.spellPowerInstances.Any(p => p is SpellPowerSlowTime);
         }
 
-        internal static bool PatternPointing(HandSample hand) => PatternTrace.IsPointing(hand,
-            PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking,
-            PlayerControl.local ? PlayerControl.local.notIndexMinCurl : 0);
+        internal static bool PatternPointing(HandSample hand, Side side)
+        {
+            if (PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking) return PatternTrace.IsPointing(hand, true, 0);
+            var control = PlayerControl.GetHand(side);
+            return control != null && PatternTrace.ControllerPointing(hand.Available, control.gripPressed, control.usePressed);
+        }
 
         private bool SelectDirectSpell(Side side, AvailableSpell spell)
         {
@@ -190,6 +195,7 @@ namespace ImmersiveGestures
 
         private void ResetDirectSpell(int index)
         {
+            spellBookArbitration.Cancel(index == 1);
             ReleaseSpellCharge(index);
             spellTraces[index].Reset(); spellSigns[index].Reset(); spellTrails[index]?.Hide();
         }

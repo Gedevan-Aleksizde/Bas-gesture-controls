@@ -7,5 +7,5 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
   </PropertyGroup>
-  <ItemGroup><Compile Include="ApiContractTests.cs" /><Compile Include="FingerRenderingTests.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="ApiContractTests.cs" /><Compile Include="FingerRenderingTests.cs" /><Compile Include="MenuApiContractTests.cs" /></ItemGroup>
 </Project>
