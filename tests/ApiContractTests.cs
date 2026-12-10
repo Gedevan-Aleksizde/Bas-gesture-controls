@@ -144,18 +144,13 @@ internal static partial class ApiContractTests
         Check((bool)normalInput.GetValue(1).GetType().GetField("boolValue").GetValue(normalInput.GetValue(1)) == true,
             "Disabled preserves saved true values");
         Type preview = plugin.GetType("ImmersiveGestures.BookPreview", true);
-        Check(References(preview.GetMethod("MakeTexture", BindingFlags.NonPublic | BindingFlags.Static))
-            .Any(m => m.DeclaringType.FullName == "UnityEngine.Texture2D" && m.Name == "SetPixels"), "Book creates actual texture pixels");
-        Type materials = plugin.GetType("ImmersiveGestures.PreviewMaterials", true);
-        Check(References(materials.GetMethod("Apply", BindingFlags.NonPublic | BindingFlags.Instance))
-            .Any(m => m.DeclaringType.FullName == "UnityEngine.Material" && m.Name == "SetTexture"), "Book binds textures to material properties");
+        Check(References(preview.GetMethod("Loaded", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m=>m.Name=="get_sharedMesh"), "Book preview reuses native meshes");
+        Check(References(preview.GetMethod("Loaded", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m=>m.Name=="get_sharedMaterials"), "Book preview reuses native textured materials");
         Check(runtime.GetField("bookGuide", BindingFlags.NonPublic | BindingFlags.Instance)?.FieldType.Name == "BookGuide",
             "Runtime owns book guidance renderer");
         var uiGate = runtime.GetProperty("CanUseUI", BindingFlags.NonPublic | BindingFlags.Static);
         Check(uiGate != null && !References(uiGate.GetGetMethod(true)).Any(m => m.DeclaringType.FullName == "ThunderRoad.Player"),
             "UI gestures do not require a spawned Player or creature");
-        Check(References(runtime.GetMethod("PrepareUI", BindingFlags.NonPublic | BindingFlags.Instance))
-            .Any(m => m.DeclaringType == runtime && m.Name == "get_CanUseUI"), "UI click interception uses the UI-specific gate");
         var selector = References(runtime.GetMethod("SelectDirectSpell", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
         Check(selector.Any(m => m.DeclaringType.FullName == "ThunderRoad.SpellCaster" && m.Name == "LoadSpell"), "Direct selection uses native spell loading");
         Check(selector.Any(m => m.DeclaringType == control && m.Name == "UsePower"), "Slow motion uses the native power action");
@@ -333,7 +328,7 @@ internal static partial class ApiContractTests
             .Where(m => m.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();
         var saveKeys = optionMembers.Select(m => (string)m.GetCustomAttributesData().Single(a => a.AttributeType.Name == "ModOption")
             .NamedArguments.Single(a => a.MemberName == "name").TypedValue.Value).ToArray();
-        Check(saveKeys.Length == 22 && saveKeys.Distinct().Count() == saveKeys.Length, "ModOption save keys are unique across categories");
+        Check(saveKeys.Length == 19 && saveKeys.Distinct().Count() == saveKeys.Length, "ModOption save keys are unique across categories");
         // Exercise the actual game's managed option store without constructing
         // a scene or calling its disk-save methods.
         Type optionsType = game.GetType("ThunderRoad.Options", true);
@@ -363,12 +358,12 @@ internal static partial class ApiContractTests
         Check(script.BaseType.FullName == "ThunderRoad.ThunderScript", "Mod entry point");
         var fields = script.GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(f => f.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();
-        Check(fields.Length == 18, "Gesture and ported menu option fields");
+        Check(fields.Length == 15, "Gesture and ported menu option fields");
         foreach (string field in new[] { "TKGrab", "TKSpin", "TKPull", "TKRepel", "BlockTKGrab", "BlockTKSpin", "BlockTKPull", "BlockTKRepel" })
             Check(!script.GetField(field).GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption"), "No numeric sign selector for " + field);
         var tkOptions = optionMembers.Where(m => m.Name == "ConfigureTelekinesis" || m.Name == "PracticeTelekinesis").ToArray();
         Check(tkOptions.Length == 2 && tkOptions.All(m => m.GetCustomAttributesData().Single(a => a.AttributeType.Name == "ModOptionCategory")
-            .ConstructorArguments.Any(a => Equals(a.Value, "ImmersiveGesturesOptCat.Telekinesis"))), "TK exposes only two launchers in a single category");
+            .ConstructorArguments.Any(a => Equals(a.Value, "ImmersiveGesturesOptCat.SpellGestures"))), "TK exposes only two launchers in a single category");
         var tkInitializer = References(runtime.GetMethod("InitializeTelekinesisBindings", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
         Check(tkInitializer.Any(m => m.Name == "ImportTelekinesis"), "Dedicated editor imports old sign assignments");
         var panelSave = References(panel.GetMethod("SaveBinding", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();

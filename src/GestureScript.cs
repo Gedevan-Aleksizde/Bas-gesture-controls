@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using ThunderRoad;
 using UnityEngine;
 
@@ -39,7 +39,7 @@ namespace ImmersiveGestures
                 MenuTouchContext.Disable();
                 if (Runtime)
                 {
-                    Runtime.ReleaseUI();
+
                     Runtime.ResetState();
                 }
             }
@@ -59,16 +59,13 @@ namespace ImmersiveGestures
         public override void ScriptUnload() => ScriptDisable();
     }
 
-    public sealed partial class GestureRuntime : MonoBehaviour
+    public sealed partial class GestureRuntime : ThunderBehaviour
     {
         private readonly WheelGesture[] wheels = { new WheelGesture(), new WheelGesture() };
         private readonly bool[] ownedWheel = new bool[2];
         private readonly int[] previousMode = { -1, -1 };
         private readonly BookGesture book = new BookGesture();
         private readonly SwipeGesture swipe = new SwipeGesture();
-        private readonly ThumbClick thumb = new ThumbClick();
-        private readonly ThumbScroll scroll = new ThumbScroll();
-        private readonly CombinedClick combined = new CombinedClick();
         private Player previousPlayer;
         private int bookMode = -1;
         private BookPreview preview;
@@ -76,16 +73,14 @@ namespace ImmersiveGestures
         private SwipeTrail swipeTrail;
         private Side swipeSide = Side.Left;
         private bool failed;
-        private int uiFrame = -1;
-        private bool uiDown, uiUp;
-        private bool pendingRelease;
 
         internal static bool CanRun => GestureScript.Running && GestureScript.Runtime && !GestureScript.Runtime.failed
             && Player.local && Player.local.creature
             && Player.local.head && PlayerControl.local && !PlayerControl.systemMenuActive && PlayerControl.userPresence
             && !Player.local.creature.isKilled;
 
-        private void LateUpdate()
+        public override ManagedLoops EnabledManagedLoops => ManagedLoops.LateUpdate;
+        protected override void ManagedLateUpdate()
         {
             if (failed) return;
             try { Tick(); }
@@ -113,33 +108,35 @@ namespace ImmersiveGestures
             HandSample left = Sample(Side.Left), right = Sample(Side.Right);
             TraceStatus(left, right, true);
             bool menuShown = UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer;
-            if (bookMode != GestureScript.Book)
+            if (bookMode != (GestureScript.BookOpen ? 1 : 0) + (GestureScript.BookSwipe ? 2 : 0))
             {
                 book.Reset(); swipe.Reset(); spellBookArbitration.Reset(); SetPreview(false); SetSwipeTrail(false);
-                bookMode = GestureScript.Book;
+                bookMode = (GestureScript.BookOpen ? 1 : 0) + (GestureScript.BookSwipe ? 2 : 0);
             }
             BookAction action = BookAction.None;
             if (UIPlayerMenu.instance && !UIPlayerMenu.instance.IsPinned && !SpellPanelOpen)
             {
-                if (bookMode == 1) action = book.Step(left, right, menuShown, dt);
-                if (bookMode == 2)
+                if ((bookMode & 1) != 0) action = book.Step(left, right, menuShown, dt);
+                if ((bookMode & 2) != 0)
                 {
                     Side side = UIPlayerMenu.instance.handSide;
                     if (swipeSide != side)
                     {
                         swipe.Reset(); spellBookArbitration.Reset(); SetSwipeTrail(false); swipeSide = side;
                     }
-                    action = swipe.Step(Sample(side, true), menuShown, dt, side == Side.Right);
-                    action = spellBookArbitration.Filter(action, SpellPatternContext(side), side == Side.Right);
+                    var swipeAction = swipe.Step(Sample(side, true), menuShown, dt, side == Side.Right);
+                    swipeAction = spellBookArbitration.Filter(swipeAction, SpellPatternContext(side), side == Side.Right);
+                    if (action == BookAction.None) action = swipeAction;
                 }
             }
             else { book.Reset(); swipe.Reset(); }
-            SetSwipeTrail(bookMode == 2 && swipe.TrailReady && !SpellPatternContext(swipeSide)
+            SetSwipeTrail((bookMode & 2) != 0 && swipe.TrailReady && !SpellPatternContext(swipeSide)
                 && !spellTraces[swipeSide == Side.Left ? 0 : 1].Active);
-            SetPreview(bookMode == 1 && book.Preview && !menuShown);
-            SetBookGuide(bookMode == 1 && !SpellPanelOpen, left, right);
+            SetPreview((bookMode & 1) != 0 && book.Preview && !menuShown);
+            SetBookGuide((bookMode & 1) != 0 && !SpellPanelOpen, left, right);
             if (action != BookAction.None)
             {
+                spellBookArbitration.Reset();
                 PlayerControl.local.ToggleMenu(action == BookAction.Open, false);
                 SetPreview(false);
                 menuShown = UIPlayerMenu.instance.IsShownToPlayer;
@@ -232,39 +229,6 @@ namespace ImmersiveGestures
 
         private static V3 Convert(Vector3 v) => new V3(v.x, v.y, v.z);
 
-        // Called immediately before the game's UI module consumes click edges, after input polling.
-        internal void PrepareUI(out bool down, out bool up)
-        {
-            if (uiFrame != Time.frameCount)
-            {
-                uiFrame = Time.frameCount;
-                Pointer pointer = Pointer.GetActive();
-                bool pointing = CanUseUI && pointer && pointer.isPointingUI;
-                bool enabled = GestureScript.Confirm == 1 && pointing;
-                thumb.Step(PlayerControl.handRight?.thumbCurl ?? float.NaN, enabled, out _, out _);
-                if (pointing && GestureScript.Confirm == 1)
-                {
-                    bool nativeAllowed = !(GestureScript.Confirm == 1 && GestureScript.BlockConfirm);
-                    combined.Step(PlayerControl.uiClickDown, PlayerControl.uiClickUp, nativeAllowed,
-                        thumb.Pressed, out uiDown, out uiUp);
-                }
-                else
-                {
-                    bool released = combined.Reset();
-                    uiDown = PlayerControl.uiClickDown;
-                    uiUp = PlayerControl.uiClickUp || released;
-                }
-                uiUp |= pendingRelease;
-                pendingRelease = false;
-                float amount = scroll.Step(PlayerControl.handLeft?.thumbCurl ?? float.NaN,
-                    pointing && GestureScript.Scroll == 1, Time.unscaledDeltaTime);
-                // Scroll the hovered control regardless of which hand owns the pointer.
-                if (Math.Abs(amount) > 0)
-                    PlayerControl.local.ScrollUI(Pointer.activeSide, new Vector2(0, amount));
-            }
-            down = uiDown; up = uiUp;
-        }
-
         private void SetPreview(bool show)
         {
             if (show)
@@ -292,7 +256,7 @@ namespace ImmersiveGestures
         private int menuLineStroke = -1;
         private void SetSwipeTrail(bool show)
         {
-            PlayerHand hand = bookMode == 2 && swipe.PoseActive && Player.local ? Player.local.GetHand(swipeSide) : null;
+            PlayerHand hand = (bookMode & 2) != 0 && swipe.PoseActive && Player.local ? Player.local.GetHand(swipeSide) : null;
             Transform tip = hand && hand.ragdollHand ? hand.ragdollHand.fingerIndex.tip : null;
             if (tip)
             {
@@ -319,39 +283,13 @@ namespace ImmersiveGestures
             book.Reset(); swipe.Reset(); ResetDirectSpells(); ResetTelekinesis();
             spellBookArbitration.Reset();
             foreach (TrackedTelekinesisFingers fingers in tkFingerRendering) fingers.Reset();
-            if (resetUI)
-            {
-                thumb.Reset();
-                // Keep a pending up edge for the UI module if focus was lost while clicking.
-                pendingRelease |= combined.Reset();
-                scroll.Reset(); uiDown = false;
-                uiFrame = -1;
-            }
+
             SetPreview(false);
             bookGuide?.Hide();
             SetSwipeTrail(false);
         }
 
-        internal void ReleaseUI()
-        {
-            if (!thumb.Pressed) return;
-            PointerInputModule module = PointerInputModule.local;
-            if (!module) return;
-            bool savedDown = PlayerControl.uiClickDown, savedUp = PlayerControl.uiClickUp;
-            try
-            {
-                // ScriptDisable has stopped interception, so the game receives the final up edge.
-                PlayerControl.uiClickDown = false;
-                PlayerControl.uiClickUp = true;
-                if (module.Active && module.Pointer) module.Process();
-                else module.ClearSelection();
-            }
-            finally
-            {
-                PlayerControl.uiClickDown = savedDown;
-                PlayerControl.uiClickUp = savedUp;
-            }
-        }
+
 
         private void OnDestroy()
         {
@@ -363,3 +301,4 @@ namespace ImmersiveGestures
         }
     }
 }
+

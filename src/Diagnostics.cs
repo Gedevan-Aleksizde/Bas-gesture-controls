@@ -25,7 +25,7 @@ namespace ImmersiveGestures
                 + "; fingerTracking=" + PlayerControl.SupportsFingerTracking()
                 + "; trackingDisabled=" + PlayerControl.DisableFingerTracking
                 + "; usePatterns=" + GestureScript.UsePatterns + "; useSigns=" + GestureScript.UseSigns
-                + "; bookMode=" + GestureScript.Book + "; preview=" + book.Preview
+                + "; bookMode=" + ((GestureScript.BookOpen ? 1 : 0) + (GestureScript.BookSwipe ? 2 : 0)) + "; preview=" + book.Preview
                 + "; menuHand=" + (UIPlayerMenu.instance ? UIPlayerMenu.instance.handSide.ToString() : "none")
                 + "; menu=" + (UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer)
                 + "; pinned=" + (UIPlayerMenu.instance && UIPlayerMenu.instance.IsPinned)

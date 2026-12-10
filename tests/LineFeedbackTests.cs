@@ -77,7 +77,7 @@ internal static partial class GestureTests
             hand.Index = 0; hand.Middle = hand.Ring = hand.Little = 1;
             swipe.Step(hand, false, .05f); int first = swipe.StrokeVersion;
             Check(swipe.PoseActive && !swipe.TrailReady, "Menu stroke start waits for visible feedback");
-            hand.Position.X = -.3f;
+            hand.Position.X = -.35f;
             Check(swipe.Step(hand, false, .2f) == BookAction.Open && swipe.StrokeVersion != first, "Opening did not renew the reverse gesture anchor");
         });
     }

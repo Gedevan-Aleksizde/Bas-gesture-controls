@@ -7,7 +7,22 @@ internal static class MenuInteractionTests
     private static int checks;
     private static void Check(bool ok, string text) { checks++; if (!ok) throw new Exception(text); }
     private static void Near(float actual, float expected, string text) => Check(Math.Abs(actual - expected) < .002f, text);
-    private static int Main() { try { MenuRegression.Run(Check); TestHandPanelConstraint(); TestTouchFeedback(); TestRippleTiming(); TestRuntimeAvailability(); Console.WriteLine($"PASS {checks} menu interaction runtime assertions."); return 0; } catch (Exception error) { Console.Error.WriteLine(error); return 1; } }
+    private static int Main() { try { MenuRegression.Run(Check); TestExceptionalRelease(); TestHandPanelConstraint(); TestTouchFeedback(); TestRippleTiming(); TestRuntimeAvailability(); Console.WriteLine($"PASS {checks} menu interaction runtime assertions."); return 0; } catch (Exception error) { Console.Error.WriteLine(error); return 1; } }
+    private static void TestExceptionalRelease()
+    {
+        var type = typeof(MenubookTouch);
+        var flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+        var target = new GameObject();
+        foreach (string field in new[] { "pressed", "dragging", "hovered" }) type.GetField(field, flags).SetValue(null, target);
+        type.GetField("data", flags).SetValue(null, new ThunderRoad.PointerEventData(UnityEngine.EventSystems.EventSystem.current));
+        UnityEngine.EventSystems.ExecuteEvents.observe = (go, handler) => { if (handler == "end") throw new Exception("handler failure"); };
+        try { MenubookTouch.Release(); }
+        catch (Exception) { }
+        finally { UnityEngine.EventSystems.ExecuteEvents.observe = null; }
+        Check(target.events.Contains("up") && target.events.Contains("exit"), "Release completes remaining events after a drag handler throws");
+        foreach (string field in new[] { "pressed", "dragging", "hovered", "data" })
+            Check(type.GetField(field, flags).GetValue(null) == null, "Exceptional release clears " + field);
+    }
     private static void TestRuntimeAvailability()
     {
         Level.current = new Level(); Level.current.data.id = "Home";

@@ -87,7 +87,7 @@ namespace ImmersiveGestures
                 || (pointer && pointer.isPointingUI) || (wheel && wheel.selectorActive))
             { ResetDirectSpell(index); spellFeedback[index]?.Hide(); return; }
             if (chargeOwned) { ContinueSpellSignCharge(side, hand, dt); return; }
-            var available = AvailableSpells();
+            List<AvailableSpell> available = null;
             string selected = null;
             if (mode == 3)
             {
@@ -115,6 +115,7 @@ namespace ImmersiveGestures
                     V3[] stroke = spellTraces[index].Step(Convert(point), pointing, dt);
                     if (stroke != null)
                     {
+                        available = AvailableSpells();
                         selected = Bindings.MatchShape(stroke, available.Select(s => s.Id));
                         ResolveDeferredBook(side, selected != null);
                         if (GestureScript.DebugLog) Debug.Log("[ImmersiveGestures] Spell shape " + side + " samples=" + stroke.Length + " match=" + (selected ?? "none"));
@@ -131,7 +132,7 @@ namespace ImmersiveGestures
             {
                 int sign = spellSigns[index].Step(hand, PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking, dt);
                 if (chargingControls[index] != null && spellSigns[index].HeldSign != chargingSigns[index]) ReleaseSpellCharge(index);
-                if (sign >= 0) selected = Bindings.Match(null, sign, available.Select(s => s.Id));
+                if (sign >= 0) { available = AvailableSpells(); selected = Bindings.Match(null, sign, available.Select(s => s.Id)); }
             }
             // A temporary native restriction must not consume the held sign
             // forever. Retry only after a new full recognition hold.

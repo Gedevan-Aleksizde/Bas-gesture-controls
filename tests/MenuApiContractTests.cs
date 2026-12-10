@@ -14,6 +14,17 @@ internal static partial class ApiContractTests
             Check(Convert.ToInt32(script.GetField(expected.Item1).GetValue(null)) == expected.Item2, "Ported menu default " + expected.Item1);
         foreach (string field in new[] { "MenuFastOpen", "TouchBothHands" })
             Check((bool)script.GetField(field).GetValue(null), "Ported menu default " + field);
+        foreach (string name in new[] { "BookNormal", "BookSwipe", "BookOpen" })
+        {
+            var field = script.GetField(name);
+            Check(field != null && (bool)field.GetValue(null), "Independent book method defaults enabled: " + name);
+            var option = field.GetCustomAttributesData().Single(a => a.AttributeType.Name == "ModOption");
+            Check((int)option.NamedArguments.Single(a => a.MemberName == "defaultValueIndex").TypedValue.Value == 1, "Book method enabled default index");
+        }
+        Check(script.GetField("Book") == null && script.GetField("BlockBook") == null, "No mutually exclusive menu method remains");
+        var categories = new[] { "UsePatterns", "UseSigns", "ConfigureSpells", "PracticeSpells", "ConfigureTelekinesis", "PracticeTelekinesis" }
+            .Select(n => script.GetMember(n).Single().GetCustomAttributesData().Single(a => a.AttributeType.Name == "ModOptionCategory").ConstructorArguments.Last().Value).ToArray();
+        Check(categories.Distinct().Count() == 1, "Spell and telekinesis settings share one category");
         Array offsets = (Array)script.GetMethod("MenuAnchorOffsets").Invoke(null, null);
         Check(offsets.Length == 41, "Height slider has 41 centimetre steps");
         for (int i = 0; i < offsets.Length; i++)
@@ -36,7 +47,7 @@ internal static partial class ApiContractTests
         var refresh = References(surfaces.GetMethod("Refresh", hidden)).OfType<MethodInfo>().ToArray();
         foreach (string supported in new[] { "UIPlayerMenu", "UIWaveSpawner", "UIItemSpawner", "UIWorldMapBoard", "UIWorldMap" })
             Check(refresh.Any(m => m.IsGenericMethod && m.GetGenericArguments().Any(t => t.Name == supported)), "Direct touch supports " + supported);
-        var surfaceUpdate = References(surfaces.GetMethod("Update", hidden)).ToArray();
+        var surfaceUpdate = References(surfaces.GetMethod("ManagedUpdate", hidden)).ToArray();
         Check(surfaceUpdate.Any(m => m.Name == "RegisterPending") && surfaceUpdate.Any(m => m.Name == "get_InputRoot"), "New game canvases and the Gesture settings panel register incrementally");
         var constraint = References(plugin.GetType("ImmersiveGestures.HandPanelConstraint", true).GetMethod("Apply", staticHidden)).ToArray();
         foreach (string reference in new[] { "NearRectangle", "Teleport", "StopInwardVelocity", "RecordContact", "Allows" })
@@ -47,7 +58,6 @@ internal static partial class ApiContractTests
         var process = References(touch.GetMethod("Process", staticHidden)).ToArray();
         Check(process.Any(m => m.Name == "get_activeSide") || process.Any(m => m.Name == "activeSide"), "Touch processing saves/restores the native pointer hand");
         var hooks = plugin.GetType("ImmersiveGestures.InputHooks", true);
-        Check(References(hooks.GetMethod("UIPrefix", staticHidden)).Any(m => m.DeclaringType == touch && m.Name == "get_Active"), "Thumb and touch input do not dispatch together");
         var runtime = plugin.GetType("ImmersiveGestures.GestureRuntime", true);
         Check(References(runtime.GetMethod("SpellSignContext", hidden)).Any(m => m.DeclaringType == touch && m.Name == "get_Active"), "Touch UI does not reserve the trigger for a hand sign");
         var context = plugin.GetType("ImmersiveGestures.MenuTouchContext", true);

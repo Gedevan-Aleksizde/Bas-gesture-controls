@@ -1,7 +1,7 @@
 {
   "Name": "Gestures Controllers",
-  "Description": "Gesture controls for the menu book, spell wheels and raycast UI, with configurable nine-point patterns and hand signs for direct spell selection.",
+  "Description": "This provides customizable gesture controls for direct spell selection and tap gesture controls for the menu book.",
   "Author": "S-Katagiri",
-  "ModVersion": "0.6.0",
+  "ModVersion": "0.6.1",
   "GameVersion": "1.0.0.0"
 }

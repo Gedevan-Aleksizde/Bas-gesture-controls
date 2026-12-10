@@ -279,20 +279,18 @@ internal static partial class GestureTests
             l.Palm = new V3(1, 0, 0); r.Palm = new V3(-1, 0, 0);
             Check(b.Step(l, r, true, .01f) == BookAction.Close && b.Guidance.Cue == BookCue.None, "Closing target failed to close and hide cue");
         });
-        Test("Book textures contain leather tooling and paper edges within color range", () =>
+        Test("Swipe requires at least 35 centimetres in either hand and direction", () =>
         {
-            foreach (bool paper in new[] { false, true })
-            {
-                V3 first = BookTexture.Pixel(paper, 0, 0); bool varied = false;
-                for (int y = 0; y < BookTexture.Size; y++)
-                    for (int x = 0; x < BookTexture.Size; x++)
-                    {
-                        V3 p = BookTexture.Pixel(paper, x, y);
-                        Check(p.X >= 0 && p.X <= 1 && p.Y >= 0 && p.Y <= 1 && p.Z >= 0 && p.Z <= 1, "Invalid texture color");
-                        varied |= (p - first).Length > .1f;
-                    }
-                Check(varied, "Texture is a flat color");
-            }
+            foreach (bool right in new[] { false, true }) foreach (bool shown in new[] { false, true })
+                {
+                    var swipe = new SwipeGesture(); var hand = Hand(0, 0); hand.Middle = hand.Ring = hand.Little = .8f;
+                    swipe.Step(hand, shown, .01f, right);
+                    float direction = (right ? 1 : -1) * (shown ? -1 : 1);
+                    hand.Position.X = direction * .349f;
+                    Check(swipe.Step(hand, shown, .1f, right) == BookAction.None, "34.9cm incorrectly triggered swipe");
+                    hand.Position.X = direction * .35f;
+                    Check(swipe.Step(hand, shown, .1f, right) == (shown ? BookAction.Close : BookAction.Open), "35cm boundary was rejected");
+                }
         });
         Test("Left swipe opens and reverse closes without releasing the pose", () =>
         {
@@ -328,7 +326,7 @@ internal static partial class GestureTests
             Check(s.Step(h, false, .1f, true) == BookAction.None, "Hand change fabricated a swipe");
             h.Position.X = .65f;
             Check(s.Step(h, false, .1f, true) == BookAction.None, "Old origin survived hand change");
-            h.Position.X = .9f;
+            h.Position.X = 1f;
             Check(s.Step(h, false, .1f, true) == BookAction.Open, "New hand could not complete its own swipe");
         });
         Test("Swipe feedback follows valid pose and clears on release or reset", () =>
@@ -360,7 +358,7 @@ internal static partial class GestureTests
         {
             var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
             s.Step(h, false, .01f); h.Position.X = -.1f;
-            Check(s.Step(h, false, .1f) == BookAction.Open && !s.TrailReady, "Display delay changed swipe recognition");
+            Check(s.Step(h, false, .1f) == BookAction.Open && s.TrailReady, "Display delay changed swipe recognition");
             s.Step(h, true, .1f); Check(s.TrailReady, "Successful opening restarted display wait");
         });
         Test("Trail delay restarts on hand change, external menu changes and invalid movement", () =>
@@ -369,9 +367,20 @@ internal static partial class GestureTests
             s.Step(h, false, .2f); Check(s.TrailReady, "Missing initial trail");
             s.Step(h, false, .01f, true); Check(!s.TrailReady, "New hand inherited display readiness");
             s.Step(h, false, .2f, true); Check(s.TrailReady, "New hand failed to arm trail");
-            s.Step(h, true, .01f, true); Check(!s.TrailReady, "External menu transition inherited wait");
+            s.Step(h, true, .01f, true); Check(s.TrailReady, "Closing feedback waits after the menu appears");
             s.Step(h, true, .2f, true); h.Position.Y = .15f;
             s.Step(h, true, .01f, true); Check(!s.TrailReady, "Invalid vertical movement retained trail");
+        });
+        Test("Closing feedback is immediate after pose entry and after changing hands", () =>
+        {
+            foreach (int rate in new[] { 72, 90, 120, 144 })
+            {
+                var swipe = new SwipeGesture(); var hand = Hand(.1f, 0); hand.Middle = hand.Ring = hand.Little = .8f;
+                swipe.Step(hand, true, 1f / rate); Check(swipe.TrailReady, "Closing feedback was delayed");
+                swipe.Step(hand, true, 1f / rate, true); Check(swipe.TrailReady, "Changing closing hand restarted the wait");
+                hand.Available = false; swipe.Step(hand, true, 1f / rate); Check(!swipe.TrailReady, "Unavailable hand displayed closing feedback");
+                hand.Available = true; swipe.Step(hand, false, 1f / rate); Check(!swipe.TrailReady, "Opening wait was removed");
+            }
         });
         Test("Swipe trail delay agrees across common VR frame rates", () =>
         {

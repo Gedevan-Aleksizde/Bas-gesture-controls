@@ -44,16 +44,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "RightThumb",
-          "text": "오른쪽 엄지"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "LeftThumb",
-          "text": "왼쪽 엄지"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
           "text": "손 모양은 손가락 추적이 활성화된 Valve Index 또는 Steam Frame 호환 컨트롤러에서만 작동합니다. 손가락 추적이 없으면 그립을 누르고 트리거를 놓은 채 그립니다. 그립을 놓으면 완료됩니다. 손바닥을 앞으로 또는 검지를 위로 향하고 잠시 유지하면 휠이 열립니다. 패턴과 손 모양은 마법을 직접 선택합니다. 기본값은 손바닥을 앞으로입니다."
         },
@@ -61,16 +51,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
           "text": "메뉴 손은 게임 설정을 따르며 검지 끝에 궤적이 표시됩니다. 가슴 높이에서 편 두 손을 잠시 모은 뒤 손바닥을 위로 향하며 벌리면 열립니다. 두 손을 모으면 닫힙니다. 다른 방법은 눈높이에서 메뉴 손의 검지로 바깥쪽으로 직선을 그려 열고 안쪽으로 그려 닫는 것입니다. 기본값은 책 펼치기입니다."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm_desc",
-          "text": "손가락 추적이 활성화된 Valve Index 또는 Steam Frame 호환 컨트롤러에서만 작동합니다. UI를 가리킬 때 오른쪽 엄지를 편 뒤 굽히면 누르고 다시 펴면 해제합니다. 기본값은 오른쪽 엄지입니다."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll_desc",
-          "text": "손가락 추적이 활성화된 Valve Index 또는 Steam Frame 호환 컨트롤러에서만 작동합니다. UI를 가리킬 때 왼쪽 엄지를 굽히는 동작으로 아래로, 펴는 동작으로 위로 스크롤합니다. 정지 중에는 스크롤하지 않습니다. 기본값은 왼쪽 엄지입니다."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -120,7 +100,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "MenuInteraction_desc",
-          "text": "광선이나 검지로 조작합니다. 가벼운 탭이나 부드러운 누르기로 확정하고 손가락을 밀어 스크롤합니다. 기본값은 직접 접촉입니다."
+          "text": "광선이나 검지로 조작합니다. 가벼운 탭이나 부드러운 누르기로 확정하고 손가락을 밀어 스크롤합니다. 기본값은 탭 조작입니다."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -130,7 +110,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TouchBothHands_desc",
-          "text": "양손으로 직접 접촉합니다. 비활성 시 포인터로 지정한 손만 반응합니다. 기본값은 활성입니다."
+          "text": "양손으로 탭 조작합니다. 비활성 시 포인터로 지정한 손만 반응합니다. 기본값은 활성입니다."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -160,7 +140,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "InputTouch",
-          "text": "직접 접촉"
+          "text": "탭 조작"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -406,6 +386,56 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice_desc",
           "text": "물체를 움직이지 않고 손 신호를 테스트합니다."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal",
+          "text": "일반"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal_desc",
+          "text": "일반 버튼으로 메뉴를 열고 닫습니다. 기본값은 활성입니다."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe",
+          "text": "가로 스와이프"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe_desc",
+          "text": "가로 스와이프로 메뉴를 열고 닫습니다. 기본값은 활성입니다."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen",
+          "text": "책 펼치기"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen_desc",
+          "text": "양손으로 책을 펼치거나 닫듯 메뉴를 조작합니다. 기본값은 활성입니다."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellSetup",
+          "text": "마법 제스처 설정"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellPractice",
+          "text": "마법 제스처 인식 확인"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup",
+          "text": "염동력 손 신호 설정"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice",
+          "text": "염동력 손 신호 인식 확인"
         }
       ]
     },
@@ -427,16 +457,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book",
           "text": "메뉴 책"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm",
-          "text": "UI 확인"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll",
-          "text": "UI 스크롤"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -466,12 +486,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SpellGestures",
-          "text": "마법 제스처"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Telekinesis",
-          "text": "염동력 손 신호"
+          "text": "제스처와 손 모양"
         }
       ]
     },

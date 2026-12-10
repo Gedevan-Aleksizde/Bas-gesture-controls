@@ -37,12 +37,9 @@ namespace ImmersiveGestures
                 harmony.Patch(AccessTools.Method(typeof(PlayerControl), nameof(PlayerControl.Cast)), prefix: Hook(nameof(CastPrefix)));
                 harmony.Patch(AccessTools.Method(typeof(SpellCaster), "OnControllerButtonPress"), prefix: Hook(nameof(CastingGripPrefix)));
                 harmony.Patch(AccessTools.Method(typeof(PlayerControl), nameof(PlayerControl.ToggleMenu)), prefix: Hook(nameof(MenuPrefix)));
-                harmony.Patch(AccessTools.Method(typeof(PlayerControl), nameof(PlayerControl.ScrollUI)), prefix: Hook(nameof(ScrollPrefix)));
                 foreach (string name in new[] { "TelekinesisGrab", "TelekinesisRelease", "TelekinesisToogleSpin", "TelekinesisPull", "TelekinesisRepel", "TelekinesisAxis" })
                     harmony.Patch(AccessTools.Method(typeof(PlayerControl), name), prefix: Hook(nameof(TelekinesisPrefix)));
-                harmony.Patch(AccessTools.Method(typeof(PointerInputModule), nameof(PointerInputModule.Process)),
-                    prefix: Hook(nameof(UIPrefix)), finalizer: Hook(nameof(UIFinally)));
-                foreach (Type patch in new[] { typeof(ModifyMenubook), typeof(MenubookAnchorOffset), typeof(TrackedHandPanelConstraint),
+                foreach (Type patch in new[] { typeof(ModifyMenubook), typeof(MenubookAnchorOffset),
                     typeof(TouchCanvasRegistration), typeof(MenubookTouchInput), typeof(MenubookTouchPointer) })
                     harmony.CreateClassProcessor(patch).Patch();
             }
@@ -126,7 +123,7 @@ namespace ImmersiveGestures
             return true;
         }
         private static bool MenuPrefix(Transform parentObject)
-            => inputDepth == 0 || !GestureRuntime.CanRun || GestureScript.Book == 0 || !GestureScript.BlockBook || parentObject;
+            => inputDepth == 0 || !GestureRuntime.CanRun || GestureScript.BookNormal || parentObject;
         private static bool TelekinesisPrefix(Side side, MethodBase __originalMethod, object[] __args, ref bool __result)
         {
             if (inputDepth == 0 || !GestureRuntime.CanRun) return true;
@@ -152,35 +149,8 @@ namespace ImmersiveGestures
             if (!block) return true;
             __result = false; return false;
         }
-        private static bool ScrollPrefix(ref bool __result)
-        {
-            if (inputDepth > 0 && GestureRuntime.CanUseUI && GestureScript.Scroll == 1 && GestureScript.BlockScroll)
-            {
-                __result = false; return false;
-            }
-            return true;
-        }
-        private static void UIPrefix(out bool[] __state)
-        {
-            __state = null;
-            if (MenubookTouch.Active) return;
-            if (!GestureScript.Running || !GestureScript.Runtime) return;
-            __state = new[] { PlayerControl.uiClickDown, PlayerControl.uiClickUp };
-            bool down, up;
-            try { GestureScript.Runtime.PrepareUI(out down, out up); }
-            catch (Exception error)
-            {
-                // Leave native UI input intact if a scene transition invalidated a reference.
-                Debug.LogError("[ImmersiveGestures] UI gesture failed: " + error);
-                return;
-            }
-            PlayerControl.uiClickDown = down;
-            PlayerControl.uiClickUp = up;
-        }
-        private static void UIFinally(bool[] __state)
-        {
-            if (__state == null) return;
-            PlayerControl.uiClickDown = __state[0]; PlayerControl.uiClickUp = __state[1];
-        }
+
+
+
     }
 }

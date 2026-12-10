@@ -44,16 +44,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "RightThumb",
-          "text": "Right thumb"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "LeftThumb",
-          "text": "Left thumb"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
           "text": "Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Without finger tracking, hold grip and release trigger to draw; release grip to finish. Palm and upward-pointing poses open the wheel when held briefly. Patterns and hand signs select spells directly. Default is Palm forward."
         },
@@ -61,16 +51,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
           "text": "The menu hand follows game settings. A trail follows its index fingertip. Join open hands at chest height briefly, then separate them with palms upward. Bring the hands together to close. Alternatively, draw a line outward with the menu hand at eye height to open, and inward to close. Default is Open a book."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm_desc",
-          "text": "Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. While pointing at UI, extend the right thumb, then bend it to press and extend it to release. Default is Right thumb."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll_desc",
-          "text": "Only works with Valve Index or Steam Frame compatible controllers with finger tracking enabled. While pointing at UI, bend the left thumb to scroll down and extend it to scroll up. A resting thumb does not scroll. Default is Left thumb."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -120,7 +100,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "MenuInteraction_desc",
-          "text": "Use ray casting or finger touch. A light tap or gentle push confirms; slide your finger to scroll. Default is Touch."
+          "text": "Use ray casting or tap controls. A light tap or gentle push confirms; slide your finger to scroll. Default is Tap controls."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -130,7 +110,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TouchBothHands_desc",
-          "text": "Allow both hands for direct touch. Otherwise only the configured pointer hand responds. Default is Enabled."
+          "text": "Allow both hands for tap controls. Otherwise only the configured pointer hand responds. Default is Enabled."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -160,7 +140,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "InputTouch",
-          "text": "Touch"
+          "text": "Tap controls"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -406,6 +386,56 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice_desc",
           "text": "Test hand signs without moving objects."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal",
+          "text": "Normal"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal_desc",
+          "text": "Use normal menu buttons. Default is Enabled."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe",
+          "text": "Horizontal swipe"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe_desc",
+          "text": "Swipe horizontally to open or close the menu. Default is Enabled."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen",
+          "text": "Open a book"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen_desc",
+          "text": "Open or close the menu with both hands like a book. Default is Enabled."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellSetup",
+          "text": "Spell gestures Configure"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellPractice",
+          "text": "Spell gestures Practice"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup",
+          "text": "Telekinesis hand signs Configure"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice",
+          "text": "Telekinesis hand signs Practice"
         }
       ]
     },
@@ -427,16 +457,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book",
           "text": "Menu book"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm",
-          "text": "UI confirmation"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll",
-          "text": "UI scrolling"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -466,12 +486,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SpellGestures",
-          "text": "Spell gestures"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Telekinesis",
-          "text": "Telekinesis hand signs"
+          "text": "Gestures and hand signs"
         }
       ]
     },

@@ -44,16 +44,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "RightThumb",
-          "text": "Pouce droit"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "LeftThumb",
-          "text": "Pouce gauche"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
           "text": "Les signes fonctionnent uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé. Sans suivi des doigts, maintenez la prise et relâchez la gâchette pour tracer. Relâchez la prise pour terminer. Paume en avant ou index vers le haut, maintenez brièvement pour ouvrir la roue. Les motifs et signes choisissent directement un sort. Par défaut : Paume vers l’avant."
         },
@@ -61,16 +51,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
           "text": "La main du menu suit les réglages du jeu. Une traînée suit son index. Joignez les mains ouvertes à hauteur de poitrine brièvement, puis écartez-les, paumes vers le haut. Rapprochez-les pour fermer. Autre méthode : avec l’index de la main du menu à hauteur des yeux, tracez une ligne vers l’extérieur pour ouvrir et vers l’intérieur pour fermer. Par défaut : Ouvrir un livre."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm_desc",
-          "text": "Fonctionne uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé. En pointant une interface, tendez le pouce droit, pliez-le pour appuyer et tendez-le pour relâcher. Par défaut : Pouce droit."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll_desc",
-          "text": "Fonctionne uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé. En pointant une interface, pliez le pouce gauche pour descendre et tendez-le pour monter. Aucun défilement au repos. Par défaut : Pouce gauche."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -120,7 +100,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "MenuInteraction_desc",
-          "text": "Utilise un rayon ou le doigt. Un toucher léger ou une pression douce valide. Glissez pour défiler. Par défaut : Contact."
+          "text": "Utilise un rayon ou le doigt. Un toucher léger ou une pression douce valide. Glissez pour défiler. Par défaut : Commande par tapotement."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -160,7 +140,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "InputTouch",
-          "text": "Contact"
+          "text": "Commande par tapotement"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -406,6 +386,56 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice_desc",
           "text": "Teste les signes sans déplacer les objets."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal",
+          "text": "Normal"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal_desc",
+          "text": "Utilise les boutons habituels du menu. Par défaut : Activé."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe",
+          "text": "Balayage horizontal"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe_desc",
+          "text": "Ouvre ou ferme le menu par balayage horizontal. Par défaut : Activé."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen",
+          "text": "Ouvrir un livre"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen_desc",
+          "text": "Ouvre ou ferme le menu comme un livre à deux mains. Par défaut : Activé."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellSetup",
+          "text": "Gestes de sorts Configurer"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellPractice",
+          "text": "Gestes de sorts Tester"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup",
+          "text": "Signes de télékinésie Configurer"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice",
+          "text": "Signes de télékinésie Tester"
         }
       ]
     },
@@ -427,16 +457,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book",
           "text": "Livre de menu"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm",
-          "text": "Confirmation de l’interface"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll",
-          "text": "Défilement de l’interface"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -466,12 +486,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SpellGestures",
-          "text": "Gestes de sorts"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Telekinesis",
-          "text": "Signes de télékinésie"
+          "text": "Gestes et signes de la main"
         }
       ]
     },

@@ -1,70 +1,82 @@
+using System;
+using System.Collections.Generic;
+using ThunderRoad;
 using UnityEngine;
 
 namespace ImmersiveGestures
 {
-    // A lightweight book prop with no collider, catalog entry or asset-bundle dependency.
+    // Native geometry and materials only: no item behaviours or colliders.
     internal sealed class BookPreview
     {
+        internal const string Address = "Bas.Item.Prop.Book_01";
         private readonly GameObject root;
-        private readonly PreviewMaterials materials;
-        private readonly Texture2D cover, pages;
+        private GameObject asset;
+        private bool disposed;
         internal BookPreview(Transform parent)
         {
-            root = new GameObject("Gesture book preview");
-            root.transform.SetParent(parent, false);
-            root.SetActive(false);
-            materials = new PreviewMaterials();
-            cover = MakeTexture(false);
-            pages = MakeTexture(true);
-            AddPart("Pages", Vector3.zero, new Vector3(.15f, .023f, .21f), pages);
-            AddPart("Front cover", new Vector3(0, .016f, 0), new Vector3(.17f, .008f, .23f), cover);
-            AddPart("Back cover", new Vector3(0, -.016f, 0), new Vector3(.17f, .008f, .23f), cover);
-            AddPart("Spine", new Vector3(-.082f, 0, 0), new Vector3(.012f, .04f, .23f), cover);
+            root = new GameObject("Gesture native book preview");
+            root.transform.SetParent(parent, false); root.SetActive(false);
+            try { Catalog.LoadAssetAsync<GameObject>(Address, Loaded, "GestureControllers book preview"); }
+            catch (Exception error) { Debug.LogError("[ImmersiveGestures] Could not load native book: " + error); }
         }
-        private static Texture2D MakeTexture(bool paper)
+        private void Loaded(GameObject prefab)
         {
-            var texture = new Texture2D(BookTexture.Size, BookTexture.Size, TextureFormat.RGBA32, true)
+            if (disposed || !root) { if (prefab) Catalog.ReleaseAsset(prefab); return; }
+            if (!prefab) { Debug.LogError("[ImmersiveGestures] Native book asset is unavailable: " + Address); return; }
+            asset = prefab;
+            var copies = new Dictionary<Transform, Transform>();
+            var model = new GameObject("Native book visuals").transform;
+            model.SetParent(root.transform, false);
+            model.localScale = prefab.transform.localScale;
+            copies[prefab.transform] = model;
+            var excluded = new HashSet<Renderer>();
+            foreach (var group in prefab.GetComponentsInChildren<LODGroup>(true))
             {
-                name = paper ? "Gesture paper edges" : "Gesture leather cover",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
-            var pixels = new Color[BookTexture.Size * BookTexture.Size];
-            for (int y = 0; y < BookTexture.Size; y++)
-                for (int x = 0; x < BookTexture.Size; x++)
-                {
-                    V3 p = BookTexture.Pixel(paper, x, y);
-                    pixels[y * BookTexture.Size + x] = new Color(p.X, p.Y, p.Z, 1);
-                }
-            texture.SetPixels(pixels);
-            texture.Apply(true, true);
-            return texture;
+                var levels = group.GetLODs();
+                for (int level = 1; level < levels.Length; level++)
+                    foreach (var renderer in levels[level].renderers) if (renderer) excluded.Add(renderer);
+                if (levels.Length > 0) foreach (var renderer in levels[0].renderers) excluded.Remove(renderer);
+            }
+            int count = 0;
+            foreach (var source in prefab.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var renderer = source.GetComponent<MeshRenderer>();
+                if (!source.sharedMesh || !renderer || !renderer.enabled || excluded.Contains(renderer)) continue;
+                var target = CopyTransform(source.transform, prefab.transform, copies);
+                target.gameObject.AddComponent<MeshFilter>().sharedMesh = source.sharedMesh;
+                var visual = target.gameObject.AddComponent<MeshRenderer>();
+                visual.sharedMaterials = renderer.sharedMaterials;
+                visual.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                visual.receiveShadows = false; count++;
+            }
+            if (count == 0) { root.SetActive(false); Debug.LogError("[ImmersiveGestures] Native book has no usable static mesh: " + Address); }
         }
-        private void AddPart(string name, Vector3 position, Vector3 scale, Texture2D texture)
+        private Transform CopyTransform(Transform source, Transform sourceRoot, Dictionary<Transform, Transform> copies)
         {
-            GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            part.name = name;
-            Collider collider = part.GetComponent<Collider>();
-            collider.enabled = false;
-            Object.Destroy(collider);
-            part.transform.SetParent(root.transform, false);
-            part.transform.localPosition = position;
-            part.transform.localScale = scale;
-            materials.Bind(part.GetComponent<Renderer>(), texture, Color.white);
+            if (copies.TryGetValue(source, out var existing)) return existing;
+            var parent = CopyTransform(source.parent, sourceRoot, copies);
+            var target = new GameObject(source.name).transform;
+            target.SetParent(parent, false);
+            target.localPosition = source.localPosition; target.localRotation = source.localRotation; target.localScale = source.localScale;
+            target.gameObject.SetActive(source.gameObject.activeSelf);
+            copies.Add(source, target); return target;
         }
         internal void Show(Vector3 position, Vector3 forward, float scale)
         {
-            root.SetActive(true);
+            if (disposed) return;
             forward = Vector3.ProjectOnPlane(forward, Vector3.up);
             if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
             root.transform.SetPositionAndRotation(position, Quaternion.LookRotation(forward));
             root.transform.localScale = Vector3.one * scale;
+            root.SetActive(true);
         }
-        internal void Hide() => root.SetActive(false);
+        internal void Hide() { if (!disposed) root.SetActive(false); }
         internal void Dispose()
         {
-            Object.Destroy(root); Object.Destroy(cover); Object.Destroy(pages);
-            materials.Dispose();
+            if (disposed) return;
+            disposed = true; root.SetActive(false); UnityEngine.Object.Destroy(root);
+            if (asset) Catalog.ReleaseAsset(asset);
+            asset = null;
         }
     }
 }

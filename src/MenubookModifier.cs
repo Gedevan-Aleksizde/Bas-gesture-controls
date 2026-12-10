@@ -132,27 +132,27 @@ namespace ImmersiveGestures
 
         internal static void Release()
         {
+            var oldData = data; var oldDrag = dragging; var oldPress = pressed; var oldHover = hovered;
+            pressed = dragging = hovered = null; touching = false; tapGate = null; contactSurface = null; data = null;
             TouchContactPoint.Hide();
-            if (data != null)
+            if (oldData == null) return;
+            try { if (oldDrag != null) ExecuteEvents.Execute(oldDrag, oldData, ExecuteEvents.endDragHandler); }
+            finally
             {
-                if (dragging != null) ExecuteEvents.Execute(dragging, data, ExecuteEvents.endDragHandler);
-                if (pressed != null) ExecuteEvents.Execute(pressed, data, ExecuteEvents.pointerUpHandler);
-                if (hovered != null) ExecuteEvents.ExecuteHierarchy(hovered, data, ExecuteEvents.pointerExitHandler);
+                try { if (oldPress != null) ExecuteEvents.Execute(oldPress, oldData, ExecuteEvents.pointerUpHandler); }
+                finally { if (oldHover != null) ExecuteEvents.ExecuteHierarchy(oldHover, oldData, ExecuteEvents.pointerExitHandler); }
             }
-            pressed = dragging = hovered = null;
-            touching = false; tapGate = null; contactSurface = null;
-            data = null;
         }
 
         internal static void Shutdown()
         {
-            Release();
-            if (ownsInput && PointerInputModule.local != null)
+            try { Release(); }
+            finally
             {
-                PointerInputModule.local.Active = false;
-                PointerInputModule.local.enabled = false;
+                if (ownsInput && PointerInputModule.local != null)
+                { PointerInputModule.local.Active = false; PointerInputModule.local.enabled = false; }
+                ownsInput = false;
             }
-            ownsInput = false;
         }
 
         private static bool ownsInput;
@@ -174,10 +174,7 @@ namespace ImmersiveGestures
             }
             else if (ownsInput)
             {
-                Release();
-                module.Active = false;
-                module.enabled = false;
-                ownsInput = false;
+                Shutdown();
             }
         }
 

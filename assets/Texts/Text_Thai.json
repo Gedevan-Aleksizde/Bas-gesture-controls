@@ -44,16 +44,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "RightThumb",
-          "text": "นิ้วโป้งขวา"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "LeftThumb",
-          "text": "นิ้วโป้งซ้าย"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
           "text": "สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ หากไม่มีการติดตามนิ้ว ให้กดปุ่มจับค้างและปล่อยไกเพื่อวาด ปล่อยปุ่มจับเพื่อจบ หันฝ่ามือไปข้างหน้าหรือชี้นิ้วขึ้นค้างสักครู่เพื่อเปิดวงล้อ รูปแบบและสัญญาณมือเลือกเวทมนตร์โดยตรง ค่าเริ่มต้นคือหันฝ่ามือไปข้างหน้า"
         },
@@ -61,16 +51,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
           "text": "มือเมนูเปลี่ยนตามการตั้งค่าเกม โดยมีเส้นวิถีตามปลายนิ้วชี้ ประกบมือที่กางไว้ระดับอกค้างสักครู่ แล้วแยกมือโดยหงายฝ่ามือเพื่อเปิด ประกบมือเพื่อปิด อีกวิธีคือใช้นิ้วชี้ของมือเมนูที่ระดับสายตาวาดเส้นตรงออกด้านนอกเพื่อเปิดและเข้าด้านในเพื่อปิด ค่าเริ่มต้นคือเปิดหนังสือ"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm_desc",
-          "text": "ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ขณะชี้ที่ส่วนติดต่อ ให้เหยียดนิ้วโป้งขวาแล้วงอเพื่อกด และเหยียดเพื่อปล่อย ค่าเริ่มต้นคือนิ้วโป้งขวา"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll_desc",
-          "text": "ทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้ ขณะชี้ที่ส่วนติดต่อ ให้งอนิ้วโป้งซ้ายเพื่อเลื่อนลง และเหยียดเพื่อเลื่อนขึ้น เมื่อหยุดนิ่งจะไม่เลื่อน ค่าเริ่มต้นคือนิ้วโป้งซ้าย"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -120,7 +100,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "MenuInteraction_desc",
-          "text": "ควบคุมด้วยลำแสงหรือนิ้ว แตะหรือกดเบาเพื่อยืนยัน เลื่อนนิ้วเพื่อเลื่อนรายการ ค่าเริ่มต้นคือสัมผัส"
+          "text": "ควบคุมด้วยลำแสงหรือนิ้ว แตะหรือกดเบาเพื่อยืนยัน เลื่อนนิ้วเพื่อเลื่อนรายการ ค่าเริ่มต้นคือการควบคุมด้วยการแตะ"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -160,7 +140,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "InputTouch",
-          "text": "สัมผัส"
+          "text": "การควบคุมด้วยการแตะ"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -406,6 +386,56 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice_desc",
           "text": "ทดสอบสัญญาณมือโดยไม่เคลื่อนย้ายวัตถุ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal",
+          "text": "ปกติ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal_desc",
+          "text": "ใช้ปุ่มปกติเพื่อเปิดหรือปิดเมนู ค่าเริ่มต้นคือเปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe",
+          "text": "ปัดแนวนอน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe_desc",
+          "text": "ปัดแนวนอนเพื่อเปิดหรือปิดเมนู ค่าเริ่มต้นคือเปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen",
+          "text": "เปิดหนังสือ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen_desc",
+          "text": "ใช้สองมือเปิดหรือปิดเมนูเหมือนหนังสือ ค่าเริ่มต้นคือเปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellSetup",
+          "text": "ท่าทางเวทมนตร์ ตั้งค่า"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellPractice",
+          "text": "ท่าทางเวทมนตร์ ทดสอบ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup",
+          "text": "สัญญาณมือพลังจิต ตั้งค่า"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice",
+          "text": "สัญญาณมือพลังจิต ทดสอบ"
         }
       ]
     },
@@ -427,16 +457,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book",
           "text": "หนังสือเมนู"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm",
-          "text": "ยืนยันส่วนติดต่อ"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll",
-          "text": "เลื่อนส่วนติดต่อ"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -466,12 +486,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SpellGestures",
-          "text": "ท่าทางเวทมนตร์"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Telekinesis",
-          "text": "สัญญาณมือพลังจิต"
+          "text": "ท่าทางและสัญญาณมือ"
         }
       ]
     },

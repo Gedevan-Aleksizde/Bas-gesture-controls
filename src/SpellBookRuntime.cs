@@ -17,7 +17,7 @@ namespace ImmersiveGestures
         private void ResolveDeferredBook(Side side, bool spellMatched)
         {
             if (spellBookArbitration.Complete(side == Side.Right, spellMatched) != BookAction.Open) return;
-            if (CanRun && GestureScript.Book == 2 && UIPlayerMenu.instance && !UIPlayerMenu.instance.IsPinned
+            if (CanRun && GestureScript.BookSwipe && UIPlayerMenu.instance && !UIPlayerMenu.instance.IsPinned
                 && !UIPlayerMenu.instance.IsShownToPlayer && !SpellPanelOpen && !SpellSelectionBlocked(side))
                 PlayerControl.local.ToggleMenu(true, false);
         }

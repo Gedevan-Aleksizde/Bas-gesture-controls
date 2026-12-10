@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace ImmersiveGestures
 {
-    internal sealed class DirectTouchSurfaces : MonoBehaviour
+    internal sealed class DirectTouchSurfaces : ThunderBehaviour
     {
         private static DirectTouchSurfaces driver;
         private static readonly Canvas[] contactCanvas = new Canvas[2];
@@ -112,7 +112,24 @@ namespace ImmersiveGestures
         private static readonly Side[] sides = { Side.Left, Side.Right };
         internal static Side PointerHand => GameManager.options != null ? GameManager.options.uiPointerHand : Pointer.activeSide;
         internal static bool Allows(Side side) => TouchHandPolicy.Allows(side, PointerHand, GestureScript.TouchBothHands);
+        private static int visibilityFrame = -1;
+        private static bool visibleSurface, visibleBoth;
+        private static Side visibleHand;
+        private static Creature visiblePlayer;
         internal static bool HasVisibleSurface
+        {
+            get
+            {
+                if (visibilityFrame != Time.frameCount || visiblePlayer != Player.currentCreature || visibleBoth != GestureScript.TouchBothHands || visibleHand != PointerHand)
+                {
+                    visibilityFrame = Time.frameCount; visiblePlayer = Player.currentCreature;
+                    visibleBoth = GestureScript.TouchBothHands; visibleHand = PointerHand;
+                    visibleSurface = ComputeHasVisibleSurface;
+                }
+                return visibleSurface;
+            }
+        }
+        private static bool ComputeHasVisibleSurface
         {
             get
             {
@@ -130,14 +147,7 @@ namespace ImmersiveGestures
                             if (rect != null && Mathf.Abs(Vector3.Dot(tip.position - root.position, root.forward)) < .08f &&
                                 rect.rect.Contains(rect.InverseTransformPoint(tip.position))) return true;
                         }
-                    // Keep other nearby UI on its native input path. Own the ray only
-                    // when it actually points at one of the supported book surfaces.
-                    var pointer = Pointer.GetPointer(side);
-                    if (pointer != null && Physics.Raycast(pointer.transform.position, pointer.transform.forward,
-                        out RaycastHit hit, Pointer.raycastDistance, pointer.layerMask))
-                        foreach (var root in driver.roots)
-                            if (root != null && (hit.collider.GetComponent<DirectTouchSurface>()?.Canvas?.transform == root || hit.collider.transform.IsChildOf(root) ||
-                                (hit.collider.CompareTag("PointerActive") && root.IsChildOf(hit.collider.transform)))) return true;
+
                 }
                 return false;
             }
@@ -153,27 +163,27 @@ namespace ImmersiveGestures
         }
         internal static void StopTracking()
         {
+            visibilityFrame = -1;
             if (driver == null) return;
             foreach (var surface in driver.surfaces.Values)
                 if (surface != null) { surface.gameObject.SetActive(false); Destroy(surface.gameObject); }
             driver.surfaces.Clear(); driver.roots.Clear();
             Destroy(driver.gameObject); driver = null;
         }
-        private void OnEnable() { Application.onBeforeRender += BeforeRender; }
-        private void OnDisable() { Application.onBeforeRender -= BeforeRender; }
-        [BeforeRenderOrder(10000)]
-        private void BeforeRender() { ConstrainHands(); }
-        private void LateUpdate() { ConstrainHands(); }
+        public override ManagedLoops EnabledManagedLoops => ManagedLoops.Update | ManagedLoops.LateUpdate;
+
+        protected override void ManagedLateUpdate() { ConstrainHands(); }
         private static void ConstrainHands()
         {
             if (Player.local == null) return;
             HandPanelConstraint.Apply(Player.local.GetHand(Side.Left));
             HandPanelConstraint.Apply(Player.local.GetHand(Side.Right));
         }
-        private void Update()
+        protected override void ManagedUpdate()
         {
             var panel = MenuTouchContext.InputRoot;
             if (panel != null && panel != registeredPanel) { Register(panel); registeredPanel = panel; }
+            visibilityFrame = -1;
             RegisterPending();
             stale.Clear();
             roots.Clear();
@@ -250,7 +260,7 @@ namespace ImmersiveGestures
         [HarmonyLib.HarmonyPostfix]
         private static void Postfix(Canvas __0) { DirectTouchSurfaces.QueueCanvas(__0); }
     }
-    internal sealed class DirectTouchSurface : MonoBehaviour
+    internal sealed class DirectTouchSurface : ThunderBehaviour
     {
         internal Canvas Canvas { get; private set; }
         private Rigidbody body;
@@ -379,8 +389,9 @@ namespace ImmersiveGestures
             }
             ConfigureHands();
         }
-        private void OnEnable() { initialized = false; policySet = false; }
-        private void FixedUpdate()
+        public override ManagedLoops EnabledManagedLoops => ManagedLoops.FixedUpdate;
+        protected override void ManagedOnEnable() { base.ManagedOnEnable(); initialized = false; policySet = false; }
+        protected override void ManagedFixedUpdate()
         {
             if (Canvas == null) { gameObject.SetActive(false); return; }
             if (body.position != targetPosition) body.MovePosition(targetPosition);
@@ -430,9 +441,10 @@ namespace ImmersiveGestures
             lastPulse[side] = Time.unscaledTime;
             DirectTouchSurfaces.Pulse(hand.side);
         }
-        private void OnDisable()
+        protected override void ManagedOnDisable()
         {
             DirectTouchSurfaces.EndContact(Side.Left, Canvas); DirectTouchSurfaces.EndContact(Side.Right, Canvas);
+            base.ManagedOnDisable();
             contacts[0].Clear(); contacts[1].Clear();
             visualCache.Clear();
         }

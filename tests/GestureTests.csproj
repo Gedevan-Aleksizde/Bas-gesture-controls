@@ -8,7 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../src/GestureRecognition.cs" Link="GestureRecognition.cs" />
-    <Compile Include="../src/BookTexture.cs" Link="BookTexture.cs" />
     <Compile Include="../src/SpellGestures.cs" Link="SpellGestures.cs" />
     <Compile Include="../src/GestureShape.cs" Link="GestureShape.cs" />
     <Compile Include="../src/GestureLinePath.cs" Link="GestureLinePath.cs" />

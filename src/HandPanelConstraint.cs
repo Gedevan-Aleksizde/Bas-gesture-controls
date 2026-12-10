@@ -47,7 +47,7 @@ namespace ImmersiveGestures
                 Vector3 planePoint = rect.TransformPoint(rect.rect.center);
                 Vector3 normal = root.forward;
                 if (Vector3.Dot(Player.local.head.transform.position - planePoint, normal) < 0) normal = -normal;
-                if (Vector3.Dot(tracked.grip.transform.position - planePoint, normal) > .35f) continue;
+                if (Mathf.Abs(Vector3.Dot(tracked.grip.transform.position - planePoint, normal)) > .35f) continue;
                 // Reject hands beside the panel before graphic scans or ClosestPoint queries.
                 Vector3 localGrip = rect.InverseTransformPoint(tracked.grip.transform.position);
                 Vector3 scale = rect.lossyScale;
@@ -121,17 +121,4 @@ namespace ImmersiveGestures
         }
     }
 
-    [HarmonyPatch]
-    internal static class TrackedHandPanelConstraint
-    {
-        [HarmonyTargetMethod]
-        private static MethodBase TargetMethod()
-            => AccessTools.Method(AccessTools.TypeByName("UnityEngine.SpatialTracking.TrackedPoseDriver"), "SetLocalTransform");
-        [HarmonyPostfix]
-        private static void Postfix(Component __instance)
-        {
-            if (DirectTouchSurfaces.Roots.Count != 0 && __instance is Behaviour tracker && tracker.isActiveAndEnabled)
-                HandPanelConstraint.Apply(__instance.GetComponent<PlayerHand>());
-        }
-    }
 }

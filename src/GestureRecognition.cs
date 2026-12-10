@@ -162,7 +162,7 @@ namespace ImmersiveGestures
         private V3 start;
         private float elapsed, cooldown, poseElapsed;
         public bool PoseActive { get; private set; }
-        public bool TrailReady => PoseActive && poseElapsed >= TrailDelay;
+        public bool TrailReady => PoseActive && (menuShown || poseElapsed >= TrailDelay);
         public int StrokeVersion { get; private set; }
         public BookAction Step(HandSample hand, bool shown, float dt, bool rightHand = false)
         {
@@ -189,7 +189,7 @@ namespace ImmersiveGestures
                 Reset(); return BookAction.None;
             }
             float horizontal = rightHand ? -delta.X : delta.X;
-            if (cooldown == 0 && ((!shown && horizontal < -.25f) || (shown && horizontal > .25f)))
+            if (cooldown == 0 && ((!shown && horizontal <= -.35f) || (shown && horizontal >= .35f)))
             {
                 // Begin the reverse gesture from this endpoint without requiring a pose reset.
                 start = hand.Position; elapsed = 0; cooldown = .25f; menuShown = !shown;

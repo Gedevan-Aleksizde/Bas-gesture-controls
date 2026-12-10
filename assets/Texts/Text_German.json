@@ -44,16 +44,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "RightThumb",
-          "text": "Rechter Daumen"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "LeftThumb",
-          "text": "Linker Daumen"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
           "text": "Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen. Handfläche nach vorn oder Zeigefinger nach oben kurz halten, um das Rad zu öffnen. Muster und Handzeichen wählen Zauber direkt. Standard: Handfläche nach vorn."
         },
@@ -61,16 +51,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book_desc",
           "text": "Die Menühand folgt den Spieleinstellungen. Eine Spur folgt ihrer Zeigefingerspitze. Offene Hände auf Brusthöhe kurz zusammenhalten, dann mit Handflächen nach oben auseinanderführen. Zum Schließen zusammenführen. Alternative: Mit dem Zeigefinger der Menühand auf Augenhöhe nach außen zum Öffnen und nach innen zum Schließen eine Linie zeichnen. Standard: Buch öffnen."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm_desc",
-          "text": "Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Beim Zeigen auf die Oberfläche den rechten Daumen strecken, zum Drücken beugen und zum Loslassen strecken. Standard: Rechter Daumen."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll_desc",
-          "text": "Funktioniert nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Beim Zeigen auf die Oberfläche den linken Daumen zum Abwärtsscrollen beugen und zum Aufwärtsscrollen strecken. Im Stillstand wird nicht gescrollt. Standard: Linker Daumen."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -120,7 +100,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "MenuInteraction_desc",
-          "text": "Bedienung per Strahl oder Finger. Leichtes Tippen oder sanftes Drücken bestätigt. Zum Scrollen den Finger bewegen. Standard: Berührung."
+          "text": "Bedienung per Strahl oder Finger. Leichtes Tippen oder sanftes Drücken bestätigt. Zum Scrollen den Finger bewegen. Standard: Tippbedienung."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -160,7 +140,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "InputTouch",
-          "text": "Berührung"
+          "text": "Tippbedienung"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -406,6 +386,56 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice_desc",
           "text": "Handzeichen ohne Bewegung von Objekten testen."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal",
+          "text": "Normal"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookNormal_desc",
+          "text": "Menü mit normalen Tasten öffnen und schließen. Standard: Aktiviert."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe",
+          "text": "Horizontal wischen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookSwipe_desc",
+          "text": "Menü durch horizontales Wischen öffnen und schließen. Standard: Aktiviert."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen",
+          "text": "Buch öffnen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "BookOpen_desc",
+          "text": "Menü mit beiden Händen wie ein Buch öffnen und schließen. Standard: Aktiviert."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellSetup",
+          "text": "Zaubergesten Konfigurieren"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellPractice",
+          "text": "Zaubergesten Testen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSetup",
+          "text": "Telekinese-Handzeichen Konfigurieren"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKPractice",
+          "text": "Telekinese-Handzeichen Testen"
         }
       ]
     },
@@ -427,16 +457,6 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book",
           "text": "Menübuch"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Confirm",
-          "text": "Oberfläche bestätigen"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Scroll",
-          "text": "Oberfläche scrollen"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -466,12 +486,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SpellGestures",
-          "text": "Zaubergesten"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Telekinesis",
-          "text": "Telekinese-Handzeichen"
+          "text": "Gesten und Handzeichen"
         }
       ]
     },
