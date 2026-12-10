@@ -24,7 +24,7 @@ namespace ImmersiveGestures
             if (!spellSigns[i].ContinueCharge(hand, PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking, dt))
             {
                 ReleaseSpellCharge(i);
-                // Recognition starts fresh only after the charging pose ends.
+                // Recognition starts fresh after the old charge has been released.
                 spellSigns[i].Reset();
                 return;
             }

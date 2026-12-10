@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "염동력 손 신호 인식 확인"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "보조 UI 표시"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "입력 중 9개의 점을 표시합니다. 기본값은 활성입니다."
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "점을 누르거나 기록을 선택하고 검지만 펴서 그립니다. 자세를 풀면 완료됩니다. 최대 9점입니다. 손가락 추적이 없으면 그립을 누르고 트리거를 놓은 채 그립니다. 그립을 놓으면 완료됩니다. 크기와 위치는 자동 보정됩니다. 모양과 방향과 순서를 유지하세요. 2~9점을 사용합니다. 그리는 동안 손끝 궤적이 표시됩니다."
+          "text": "가슴 앞에 고정된 25cm 정사각형의 9개 점을 순서대로 지나며 그립니다. 가리키는 자세를 풀면 확정합니다. 손가락 추적이 없으면 그립을 누르고 트리거를 놓은 채 그립니다. 그립을 놓으면 완료됩니다."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

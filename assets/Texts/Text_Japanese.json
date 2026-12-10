@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "念動力のハンドサイン 認識確認"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "補助UIを表示する"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "ジェスチャー入力受付中に9個の点を表示します。デフォルトは「有効」です。"
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "点を押すか、記録を選び人差し指で線を描きます。指の姿勢を解除して確定します。最大9点です。 指追跡非対応ではグリップを握り、トリガーを離して描きます。グリップを離すと確定します。 描く大きさと位置は自動補正します。形と方向と順序を合わせてください。登録は2-9点です。描画中は指先の軌跡を表示します。"
+          "text": "胸の前の平面上にジェスチャー描き、指差し姿勢を解除すると確定します。指追跡非対応ではグリップを握り、トリガーを離して描きます。グリップを離すと確定します。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

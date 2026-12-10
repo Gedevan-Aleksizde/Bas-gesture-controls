@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "Signes de télékinésie Tester"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "Afficher le guide"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "Affiche neuf points pendant la saisie. Par défaut : Activé."
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "Cliquez sur les points ou tracez avec le seul index tendu après Enregistrer. Relâchez la posture pour terminer. Neuf points maximum. Sans suivi des doigts, maintenez la prise et relâchez la gâchette pour tracer. Relâchez la prise pour terminer. La taille et la position sont normalisées. Respectez la forme, le sens et l’ordre. Utilisez 2 à 9 points. Le tracé du doigt reste visible pendant le dessin."
+          "text": "Tracez les neuf points sur un carré fixe de 25 cm devant la poitrine. Relâchez la posture pour terminer. Sans suivi des doigts, maintenez la prise et relâchez la gâchette pour tracer. Relâchez la prise pour terminer."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

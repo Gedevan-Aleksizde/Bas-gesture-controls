@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "Señas de telequinesis Probar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "Mostrar guía"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "Muestra nueve puntos durante la entrada. Predeterminado: Activado."
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "Pulsa puntos o elige Grabar y dibuja solo con el índice extendido. Suelta la postura para terminar. Máximo nueve puntos. Sin seguimiento de dedos, mantén el agarre y suelta el gatillo para dibujar. Suelta el agarre para terminar. Se normalizan tamaño y posición. Conserva forma, dirección y orden. Usa de 2 a 9 puntos. La estela del dedo permanece visible al dibujar."
+          "text": "Traza los nueve puntos de un cuadrado fijo de 25 cm frente al pecho. Suelta la postura para terminar. Sin seguimiento de dedos, mantén el agarre y suelta el gatillo para dibujar. Suelta el agarre para terminar."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

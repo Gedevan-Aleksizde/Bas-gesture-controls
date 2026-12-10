@@ -323,6 +323,8 @@ namespace ImmersiveGestures
         private static bool FindOnSurface(PointerInputModule module, Vector3 tip, Transform surface, out RaycastResult hit)
         {
             hit = default;
+            var rectangle = surface as RectTransform;
+            if (rectangle != null && !rectangle.rect.Contains(rectangle.InverseTransformPoint(tip))) return false;
             Vector3 direction = surface.forward;
             if (Vector3.Dot(direction, surface.position - Player.local.head.transform.position) < 0) direction = -direction;
             var camera = module.uiCamera;

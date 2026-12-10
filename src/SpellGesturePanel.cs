@@ -75,7 +75,7 @@ namespace ImmersiveGestures
     {
         internal Transform TouchRoot => root ? root.transform : null;
         private readonly GestureRuntime runtime;
-        private readonly FreeformTrace[] traces = { new FreeformTrace(), new FreeformTrace() };
+        private readonly FixedGridTrace[] traces = { new FixedGridTrace(), new FixedGridTrace() };
         private readonly SwipeTrail[] recordingTrails = new SwipeTrail[2];
         private readonly HandSignGesture[] signs = { new HandSignGesture(), new HandSignGesture() };
         private GameObject root, grid;
@@ -159,7 +159,7 @@ namespace ImmersiveGestures
             }
             for (int n = 1; n <= 9; n++)
             {
-                int number = n; V3 p = PatternTrace.Node(n);
+                int number = n; V3 p = FixedGridTrace.Node(n);
                 Button button = SpellUI.Button(grid.transform, n.ToString(), new Vector2(p.X, p.Y) * 1000, new Vector2(85, 85), () => Visit(number));
                 button.gameObject.AddComponent<PatternNode>().Visit = () => { if (!signMode) Visit(number); };
                 nodes.Add(button);
@@ -299,7 +299,7 @@ namespace ImmersiveGestures
                 nodes[i].gameObject.SetActive(!signMode);
                 nodes[i].interactable = !practice;
                 var rect = (RectTransform)nodes[i].transform;
-                V3 p = PatternTrace.Node(i + 1);
+                V3 p = FixedGridTrace.Node(i + 1);
                 rect.anchoredPosition = new Vector2(p.X, p.Y) * 1000;
                 rect.sizeDelta = new Vector2(64, 64);
                 bool active = signMode ? draft.Sign >= 0 && (draft.Sign & (1 << i)) != 0 : draft.Pattern.Contains((i + 1).ToString());
@@ -316,7 +316,7 @@ namespace ImmersiveGestures
             {
                 links[i].gameObject.SetActive(!signMode && i + 1 < pattern.Length);
                 if (signMode || i + 1 >= pattern.Length) continue;
-                V3 a = PatternTrace.Node(pattern[i] - '0'), b = PatternTrace.Node(pattern[i + 1] - '0');
+                V3 a = FixedGridTrace.Node(pattern[i] - '0'), b = FixedGridTrace.Node(pattern[i + 1] - '0');
                 Vector2 from = new Vector2(a.X, a.Y) * 1000, to = new Vector2(b.X, b.Y) * 1000;
                 Vector2 direction = (to - from).normalized;
                 // Keep the tip outside the square buttons so it cannot be
@@ -397,24 +397,24 @@ namespace ImmersiveGestures
                     var hand = Player.local.GetHand(side)?.ragdollHand;
                     HandSample sample = GestureRuntime.Sample(side, true);
                     Vector3 p = hand && hand.fingerIndex.tip ? grid.transform.InverseTransformPoint(hand.fingerIndex.tip.position) * .001f : Vector3.one * 10;
-                    V3[] stroke = traces[i].Step(new V3(p.x, p.y, p.z), GestureRuntime.PatternPointing(sample, side), Time.unscaledDeltaTime);
+                    string stroke = traces[i].Step(new V3(p.x, p.y, p.z), GestureRuntime.PatternPointing(sample, side), Time.unscaledDeltaTime);
                     if (traces[i].Accepting)
                     {
                         if (recordingTrails[i] == null) recordingTrails[i] = new SwipeTrail(runtime.transform, "Recorded gesture line", true);
                         // Trace coordinates are panel-local metres; its transform
                         // uses millimetres, so convert through the grid explicitly.
-                        recordingTrails[i].Show(traces[i].Feedback.Points, grid.transform, Mathf.Max(.1f, Player.local.transform.lossyScale.x), 1000);
+                        recordingTrails[i].Show(traces[i].Points, grid.transform, Mathf.Max(.1f, Player.local.transform.lossyScale.x), 1000);
                     }
                     else recordingTrails[i]?.Hide();
                     if (stroke == null) continue;
                     if (practice)
                     {
-                        string id = runtime.Bindings.MatchShape(stroke, available.Select(s => s.Id));
+                        string id = runtime.Bindings.Match(stroke, -1, available.Select(s => s.Id));
                         ShowRecognition(id);
                     }
                     else if (draft != null)
                     {
-                        string pattern = GestureShape.ToPattern(stroke);
+                        string pattern = stroke;
                         if (pattern.Length < 2) { ShowStatus(SpellText.Get("NoMatch")); continue; }
                         draft.Pattern = pattern; recording = false; ResetRecognition(); RefreshDraft(); ShowStatus(SpellText.Get("Recorded")); return;
                     }

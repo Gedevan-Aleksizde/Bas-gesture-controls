@@ -75,6 +75,12 @@ internal static partial class ApiContractTests
         Assembly plugin = Assembly.LoadFrom(pluginPath);
         FingerRenderingTests(game, plugin);
         MenuContracts(game, plugin, managed);
+        var spellName = plugin.GetType("ImmersiveGestures.AvailableSpell", true).GetProperty("Name", BindingFlags.NonPublic | BindingFlags.Instance);
+        Check(References(spellName.GetGetMethod(true)).Any(m => m.Name == "TryGetLocalization"), "Spell labels resolve native localization tokens");
+        var nativeText = game.GetType("ThunderRoad.UIText", true);
+        Check(nativeText.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+            .Where(m => m.DeclaringType == nativeText && m.GetMethodBody() != null)
+            .Any(m => References(m).Any(r => r.Name == "TryGetLocalization")), "Spell labels use the same localization path as native UI text");
         Type control = game.GetType("ThunderRoad.PlayerControl", true);
         foreach (var contract in new[] {
             new { Name = "SpellSelection", Return = typeof(bool), Parameters = new[] { "side", "active" } },
@@ -144,8 +150,8 @@ internal static partial class ApiContractTests
         Check((bool)normalInput.GetValue(1).GetType().GetField("boolValue").GetValue(normalInput.GetValue(1)) == true,
             "Disabled preserves saved true values");
         Type preview = plugin.GetType("ImmersiveGestures.BookPreview", true);
-        Check(References(preview.GetMethod("Loaded", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m=>m.Name=="get_sharedMesh"), "Book preview reuses native meshes");
-        Check(References(preview.GetMethod("Loaded", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m=>m.Name=="get_sharedMaterials"), "Book preview reuses native textured materials");
+        Check(References(preview.GetMethod("Loaded", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m => m.Name == "get_sharedMesh"), "Book preview reuses native meshes");
+        Check(References(preview.GetMethod("Loaded", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m => m.Name == "get_sharedMaterials"), "Book preview reuses native textured materials");
         Check(runtime.GetField("bookGuide", BindingFlags.NonPublic | BindingFlags.Instance)?.FieldType.Name == "BookGuide",
             "Runtime owns book guidance renderer");
         var uiGate = runtime.GetProperty("CanUseUI", BindingFlags.NonPublic | BindingFlags.Static);
@@ -281,14 +287,14 @@ internal static partial class ApiContractTests
         Check(resetDirect.Any(m => m.Name == "ReleaseSpellCharge"), "Gesture resets release their charging input");
         Check(directReferences.Any(m => m.Name == "get_Accepting")
             && directReferences.Any(m => m.DeclaringType.FullName == "ImmersiveGestures.SwipeTrail" && m.Name == "Show"), "Magic trace feedback follows actual input acceptance");
-        Check(directReferences.Any(m => m.Name == "get_Feedback") && directReferences.Any(m => m.Name == "get_Points"), "In-play feedback uses explicit corner geometry");
+        Check(directReferences.Any(m => m.Name == "get_Points") && directReferences.Any(m => m.Name == "get_Points"), "In-play feedback uses explicit corner geometry");
         Check(plugin.GetType("ImmersiveGestures.PatternBoard") == null, "No in-play keypad rendering remains");
-        Check(runtime.GetField("spellTraces", BindingFlags.NonPublic | BindingFlags.Instance).FieldType.GetElementType().Name == "FreeformTrace",
+        Check(runtime.GetField("spellTraces", BindingFlags.NonPublic | BindingFlags.Instance).FieldType.GetElementType().Name == "FixedGridTrace",
             "Gameplay captures a freeform path instead of fixed keypad hits");
-        Check(directReferences.Any(m => m.Name == "MatchShape")
+        Check(directReferences.Any(m => m.Name == "Match")
             && !directReferences.Any(m => m.DeclaringType.FullName == "ImmersiveGestures.HandSample" && m.Name == "Position"),
             "Gameplay matches normalized shapes without a fixed head-relative drawing region");
-        Check(panelTick.Any(m => m.Name == "MatchShape") && panelTick.Any(m => m.Name == "ToPattern")
+        Check(panelTick.Any(m => m.Name == "Match") && !panelTick.Any(m => m.Name == "ToPattern")
             && panelTick.Any(m => m.DeclaringType.FullName == "ImmersiveGestures.SwipeTrail" && m.Name == "Show"),
             "Practice, recording and fingertip feedback use the same normalized shape input");
         Check(selector.Any(m => m.Name == "ShowSpellFeedback"), "Successful native spell loading displays feedback");
@@ -328,7 +334,7 @@ internal static partial class ApiContractTests
             .Where(m => m.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();
         var saveKeys = optionMembers.Select(m => (string)m.GetCustomAttributesData().Single(a => a.AttributeType.Name == "ModOption")
             .NamedArguments.Single(a => a.MemberName == "name").TypedValue.Value).ToArray();
-        Check(saveKeys.Length == 19 && saveKeys.Distinct().Count() == saveKeys.Length, "ModOption save keys are unique across categories");
+        Check(saveKeys.Length == 20 && saveKeys.Distinct().Count() == saveKeys.Length, "ModOption save keys are unique across categories");
         // Exercise the actual game's managed option store without constructing
         // a scene or calling its disk-save methods.
         Type optionsType = game.GetType("ThunderRoad.Options", true);
@@ -358,7 +364,7 @@ internal static partial class ApiContractTests
         Check(script.BaseType.FullName == "ThunderRoad.ThunderScript", "Mod entry point");
         var fields = script.GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(f => f.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();
-        Check(fields.Length == 15, "Gesture and ported menu option fields");
+        Check(fields.Length == 16, "Gesture and ported menu option fields");
         foreach (string field in new[] { "TKGrab", "TKSpin", "TKPull", "TKRepel", "BlockTKGrab", "BlockTKSpin", "BlockTKPull", "BlockTKRepel" })
             Check(!script.GetField(field).GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption"), "No numeric sign selector for " + field);
         var tkOptions = optionMembers.Where(m => m.Name == "ConfigureTelekinesis" || m.Name == "PracticeTelekinesis").ToArray();

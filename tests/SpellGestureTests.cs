@@ -63,49 +63,19 @@ internal static partial class GestureTests
             Check(right.RouteNative(1, true, false, false) == 0 && right.Reserved, "Other hand inherits the charging hand's lock");
             Check(left.RouteNative(.6f, true, false, true) == .6f, "Other hand's sign interrupts native charging");
         });
-        Test("An owned charge ignores another sign until the forward pose ends", () =>
+        Test("Changed sign ends charge after a short grace and rearms selection", () =>
         {
-            var input = new SpellCastInput(); var sign = new HandSignGesture();
-            var hand = Hand(0, -.2f, .5f); hand.Palm = new V3(0, 0, 1); hand.Index = 1;
-            for (int i = 0; i < 6; i++) sign.Step(hand, true, .1f);
-            Check(sign.HeldSign == 8 && input.RouteNative(0, true, true, true) == 1, "Owned charge was stopped by its own casting lock");
-            hand.Index = 0;
-            for (int frame = 0; frame < 20; frame++)
-                Check(sign.ContinueCharge(hand, true, .1f) && sign.HeldSign == 8, "Another sign cancelled the old charge");
-            hand.Palm = new V3(0, -1, 0);
-            Check(!sign.ContinueCharge(hand, true, .1f) && sign.HeldSign == -1, "Pose release kept charging");
-            hand.Palm = new V3(0, 0, 1);
-            for (int i = 0; i < 4; i++) Check(sign.Step(hand, true, .1f) == -1, "New sign accumulated recognition during old charge");
-            Check(sign.Step(hand, true, .1f) == 0, "Fresh sign never rearms after charging ends");
+            var sign = new HandSignGesture(); var h = Hand(0, -.2f, .5f); h.Palm = new V3(0, 0, 1); h.Index = 1;
+            sign.Step(h, true, .2f); Check(sign.Step(h, true, .15f) == 8, "Sign not acquired at 350ms");
+            h.Index = 0; Check(sign.ContinueCharge(h, true, .07f), "Grace too short"); Check(!sign.ContinueCharge(h, true, .02f), "Changed sign charge persists");
+            Check(sign.Step(h, true, .2f) == -1, "New sign selected immediately"); Check(sign.Step(h, true, .15f) == 0, "New sign fails fresh hold");
+        });
+        Test("Original sign restoration resets the short release grace", () =>
+        {
+            var sign = new HandSignGesture(); var h = Hand(0, -.2f, .5f); h.Palm = new V3(0, 0, 1); sign.Step(h, true, .2f); sign.Step(h, true, .15f);
+            h.Index = 1; Check(sign.ContinueCharge(h, true, .05f), "Short transition stopped charge"); h.Index = 0; Check(sign.ContinueCharge(h, true, .05f), "Original sign did not restore"); h.Index = 1; Check(sign.ContinueCharge(h, true, .05f), "Grace not reset"); Check(!sign.ContinueCharge(h, true, .04f), "Changed shape did not release");
         });
         ShapeTests();
-        Test("All finger shapes and transition curls preserve the original sign charge", () =>
-        {
-            foreach (int rate in new[] { 72, 90, 120, 144 })
-            {
-                var sign = new HandSignGesture(); var input = new SpellCastInput();
-                var hand = Hand(0, -.2f, .5f); hand.Palm = new V3(0, 0, 1);
-                for (int frame = 0; frame <= rate; frame++) sign.Step(hand, true, 1f / rate);
-                for (int mask = 0; mask < 32; mask++)
-                {
-                    hand.Little = (mask & 1) != 0 ? 1 : 0; hand.Ring = (mask & 2) != 0 ? 1 : 0;
-                    hand.Middle = (mask & 4) != 0 ? 1 : 0; hand.Index = (mask & 8) != 0 ? 1 : 0; hand.Thumb = (mask & 16) != 0 ? 1 : 0;
-                    for (int frame = 0; frame < rate; frame++)
-                    {
-                        Check(sign.ContinueCharge(hand, true, 1f / rate) && sign.HeldSign == 0, "Finger shape changed the original Gravity charge");
-                        Check(input.RouteNative(hand.Index, true, true, true) == 1, "Finger change released charge input");
-                    }
-                    hand.Index = .5f;
-                    for (int frame = 0; frame < rate; frame++)
-                        Check(sign.ContinueCharge(hand, true, 1f / rate), "Transition curls ended charging");
-                }
-                hand.Palm = new V3(0, -1, 0);
-                Check(!sign.ContinueCharge(hand, true, 1f / rate), "Pose release failed after finger transitions");
-                Check(input.Axis(false) == 0 && !input.NativePressActive, "Finger movements leaked into a separate native charge");
-                for (int frame = 0; frame < rate / 3; frame++)
-                    Check(sign.Step(hand, true, 1f / rate) == -1, "Released charge immediately selected another spell");
-            }
-        });
         Test("Untracked grip/trigger pointing works with the game's relaxed curl baseline", () =>
         {
             foreach (float baseline in new[] { 0f, .2f, .4f, .5f, .7f })
@@ -157,7 +127,7 @@ internal static partial class GestureTests
                 "Index trigger starts an old spell before the Fire sign can confirm");
             hand.Index = .9f;
             Check(input.RouteNative(1, true, false) == 0, "Trigger blocks recognition during the half-second hold");
-            sign.Step(hand, true, .2f); sign.Step(hand, true, .2f);
+            sign.Step(hand, true, .125f); sign.Step(hand, true, .125f);
             Check(sign.Step(hand, true, .1f) == 8, "Fire sign does not confirm");
             Check(new SpellBindings().Match(null, sign.HeldSign, new[] { "Fire" }) == "Fire", "Sign 4 does not select Fire");
             Check(input.Axis(true) == 1, "Confirmed Fire sign cannot charge");
@@ -216,30 +186,30 @@ internal static partial class GestureTests
             var sign = new HandSignGesture(); var hand = Hand(0, -.2f, .5f);
             hand.Palm = new V3(0, 0, 1); hand.Index = .9f;
             Check(sign.HeldSign == -1, "Unconfirmed sign starts charging");
-            sign.Step(hand, true, .2f); sign.Step(hand, true, .2f);
+            sign.Step(hand, true, .125f); sign.Step(hand, true, .125f);
             Check(sign.HeldSign == -1 && sign.Step(hand, true, .1f) == 8 && sign.HeldSign == 8, "Confirmation does not start held state");
             for (int i = 0; i < 60; i++) Check(sign.Step(hand, true, .01f) == -1 && sign.HeldSign == 8, "Held charge reselects or loses its spell");
             hand.Index = 0; hand.Middle = .9f;
             sign.Step(hand, true, .1f);
             Check(sign.HeldSign == -1, "Changing shape keeps previous spell charging");
-            sign.Step(hand, true, .2f);
-            Check(sign.Step(hand, true, .2f) == 4 && sign.HeldSign == 4, "New sign does not confirm independently");
+            sign.Step(hand, true, .125f);
+            Check(sign.Step(hand, true, .125f) == 4 && sign.HeldSign == 4, "New sign does not confirm independently");
             hand.Palm = new V3(0, -1, 0); sign.Step(hand, true, .01f);
             Check(sign.HeldSign == -1, "Dropping the pose keeps charging");
         });
         Test("Charge continuation ignores finger noise but stops on pose loss or reset", () =>
         {
             var sign = new HandSignGesture(); var hand = Hand(0, -.2f, .5f); hand.Palm = new V3(0, 0, 1);
-            sign.Step(hand, true, .2f); sign.Step(hand, true, .2f); sign.Step(hand, true, .1f);
+            sign.Step(hand, true, .125f); sign.Step(hand, true, .125f); sign.Step(hand, true, .1f);
             Check(sign.HeldSign == 0, "All-open Gravity cannot charge");
             hand.Index = .5f; sign.ContinueCharge(hand, true, .05f);
             Check(sign.HeldSign == 0, "Brief finger noise interrupts charging");
             sign.ContinueCharge(hand, true, .08f);
-            Check(sign.HeldSign == 0, "Intermediate finger values cancelled charging");
+            Check(sign.HeldSign == -1, "Intermediate finger values did not end charging");
             hand.Palm = new V3(0, -1, 0);
             Check(!sign.ContinueCharge(hand, true, .1f) && sign.HeldSign == -1, "Leaving the pose did not release charging");
             hand.Palm = new V3(0, 0, 1);
-            hand.Index = 0; sign.Step(hand, true, .2f); sign.Step(hand, true, .2f); sign.Step(hand, true, .1f);
+            hand.Index = 0; sign.Step(hand, true, .125f); sign.Step(hand, true, .125f); sign.Step(hand, true, .1f);
             sign.Reset(); Check(sign.HeldSign == -1, "Reset keeps charging");
         });
         Test("Native trigger and sign charging never release each other", () =>
@@ -284,9 +254,9 @@ internal static partial class GestureTests
         {
             var sign = new HandSignGesture(); var hand = Hand(0, -.2f, .5f);
             hand.Palm = new V3(0, 0, 1); hand.Index = .9f;
-            Check(sign.Step(hand, true, .2f) == -1 && sign.Step(hand, true, .2f) == -1 && sign.Step(hand, true, .1f) == 8, "Initial sign failed");
+            Check(sign.Step(hand, true, .125f) == -1 && sign.Step(hand, true, .125f) == -1 && sign.Step(hand, true, .1f) == 8, "Initial sign failed");
             sign.ConfirmSelection(false);
-            Check(sign.Step(hand, true, .2f) == -1 && sign.Step(hand, true, .2f) == -1, "Failed selection retries without a full hold");
+            Check(sign.Step(hand, true, .125f) == -1 && sign.Step(hand, true, .125f) == -1, "Failed selection retries without a full hold");
             Check(sign.Step(hand, true, .1f) == 8, "Held sign stayed latched after native rejection");
             sign.ConfirmSelection(true);
             for (int i = 0; i < 20; i++) Check(sign.Step(hand, true, .1f) == -1, "Successful selection repeats while holding sign");
@@ -320,7 +290,7 @@ internal static partial class GestureTests
         {
             Check(SpellBindings.Default("Fire").Pattern == "81238" && SpellBindings.Default("Fire").Sign == 8, "Fire default");
             Check(SpellBindings.Default("Lightning").Pattern == "65138" && SpellBindings.Default("Lightning").Sign == 4, "Lightning default");
-            Check(SpellBindings.Default("Gravity").Pattern == "98753125" && SpellBindings.Default("Gravity").Sign == 0, "Gravity default");
+            Check(SpellBindings.Default("Gravity").Pattern == "9875315" && SpellBindings.Default("Gravity").Sign == 0, "Gravity default");
             Check(SpellBindings.Default(SpellBindings.SlowTime).Pattern == "98729" && SpellBindings.Default(SpellBindings.SlowTime).Sign == 3, "Slow time default");
         });
         Test("Custom spells start unassigned and cannot match an empty trace", () =>
@@ -418,9 +388,9 @@ internal static partial class GestureTests
         Test("All-open Gravity and a changed sign can be selected", () =>
         {
             var sign = new HandSignGesture(); var h = Hand(0, -.2f, .5f); h.Palm = new V3(0, 0, 1);
-            Check(sign.Step(h, true, .2f) == -1 && sign.Step(h, true, .2f) == -1 && sign.Step(h, true, .1f) == 0, "Gravity zero sign rejected");
+            Check(sign.Step(h, true, .125f) == -1 && sign.Step(h, true, .125f) == -1 && sign.Step(h, true, .1f) == 0, "Gravity zero sign rejected");
             h.Middle = .9f;
-            sign.Step(h, true, .2f); sign.Step(h, true, .2f);
+            sign.Step(h, true, .125f); sign.Step(h, true, .125f);
             Check(sign.Step(h, true, .1f) == 4, "Changed sign failed to select Lightning");
         });
         Test("Saved unassignments survive reload and replacement preserves a backup", () =>

@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "Segni della telecinesi Prova"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "Mostra guida"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "Mostra nove punti durante il gesto. Predefinito: Attivato."
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "Premi i punti o scegli Registra e disegna solo con l’indice teso. Rilascia la posa per finire. Massimo nove punti. Senza tracciamento delle dita, tieni la presa e rilascia il grilletto per disegnare. Rilascia la presa per finire. Dimensione e posizione vengono normalizzate. Mantieni forma, direzione e ordine. Usa da 2 a 9 punti. La scia del dito resta visibile mentre disegni."
+          "text": "Disegna attraverso nove punti su un quadrato fisso di 25 cm davanti al petto. Rilascia la posa per terminare. Senza tracciamento delle dita, tieni la presa e rilascia il grilletto per disegnare. Rilascia la presa per finire."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

@@ -37,7 +37,7 @@ internal static partial class GestureTests
 
     private static void Run()
     {
-        IconTests();
+        IconTests(); FixedGridTests();
         LineFeedbackTests();
         TelekinesisTests();
         Test("Hold requires half a second", () =>

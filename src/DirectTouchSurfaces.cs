@@ -191,7 +191,7 @@ namespace ImmersiveGestures
             {
                 var surface = pair.Value;
                 if (surface == null || pair.Key == null) { stale.Add(pair.Key); continue; }
-                bool enabled = TouchHandPolicy.InGameplay && GestureScript.MenuInput == MenuInteraction.Touch && IsAvailable(pair.Key);
+                bool enabled = TouchHandPolicy.InGameplay && GestureScript.MenuInput == MenuInteraction.Touch && IsAvailable(pair.Key) && NearPlayerHands(pair.Key, surface.gameObject.activeSelf);
                 if (surface.gameObject.activeSelf != enabled) surface.gameObject.SetActive(enabled);
                 if (enabled) surface.Resize(pair.Key);
                 if (enabled) roots.Add(pair.Key.transform);
@@ -201,6 +201,31 @@ namespace ImmersiveGestures
                 if (surfaces.TryGetValue(key, out var old) && old != null) Destroy(old.gameObject);
                 surfaces.Remove(key);
             }
+        }
+        private static bool NearPlayerHands(Canvas canvas, bool wasActive)
+        {
+            if (Player.currentCreature == null || canvas == null) return false;
+            var rect = canvas.transform as RectTransform;
+            if (rect == null) return false;
+            float depth = wasActive ? .45f : .35f, margin = wasActive ? .25f : .2f;
+            foreach (var side in sides)
+            {
+                if (!Allows(side)) continue;
+                var hand = side == Side.Left ? Player.currentCreature.handLeft : Player.currentCreature.handRight;
+                var tip = hand?.fingerIndex?.tip;
+                if (tip == null || hand.grabbedHandle != null) continue;
+                if (NearCanvasPoint(rect, tip.position, depth, margin)) return true;
+                var tracked = Player.local?.GetHand(side);
+                if (tracked?.grip != null && NearCanvasPoint(rect, tracked.grip.transform.position, depth, margin)) return true;
+            }
+            return false;
+        }
+        private static bool NearCanvasPoint(RectTransform rect, Vector3 point, float depth, float margin)
+        {
+            if (Mathf.Abs(Vector3.Dot(point - rect.position, rect.forward)) > depth) return false;
+            var local = rect.InverseTransformPoint(point); var scale = rect.lossyScale;
+            return HandPanelConstraintMath.NearRectangle(local, rect.rect.xMin, rect.rect.xMax, rect.rect.yMin, rect.rect.yMax,
+                margin / Mathf.Abs(scale.x), margin / Mathf.Abs(scale.y));
         }
         private static bool IsAvailable(Canvas canvas)
         {
@@ -364,6 +389,8 @@ namespace ImmersiveGestures
             body = GetComponent<Rigidbody>();
             box = GetComponent<BoxCollider>();
             body.isKinematic = true; body.useGravity = false;
+            body.detectCollisions = false;
+            box.enabled = false;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             box.isTrigger = false;
@@ -387,7 +414,7 @@ namespace ImmersiveGestures
                 body.position = targetPosition; body.rotation = targetRotation;
                 initialized = true;
             }
-            ConfigureHands();
+            // Interaction uses the constrained fingertip and UGUI raycasts, not physics contacts.
         }
         public override ManagedLoops EnabledManagedLoops => ManagedLoops.FixedUpdate;
         protected override void ManagedOnEnable() { base.ManagedOnEnable(); initialized = false; policySet = false; }

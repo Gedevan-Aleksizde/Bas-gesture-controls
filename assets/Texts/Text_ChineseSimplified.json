@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "念动力手势 识别测试"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "显示辅助UI"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "输入期间显示9个点。默认为启用。"
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "点击节点，或选择记录后只伸出食指绘制。松开姿势完成，最多九点。 无手指追踪时，按住握持键并松开扳机绘制，松开握持键完成。 绘制大小和位置会自动归一化。请保持形状、方向和顺序。使用2至9个节点。绘制时显示指尖轨迹。"
+          "text": "依次经过胸前固定的25厘米正方形上的9个点绘制，松开指向姿势完成。 无手指追踪时，按住握持键并松开扳机绘制，松开握持键完成。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

@@ -97,7 +97,7 @@ internal static partial class GestureTests
             var line = GestureShape.Template("13");
             Check(bindings.MatchShape(line, new[] { "A", "B" }) == null, "Indistinguishable lines chose an arbitrary spell");
             Check(bindings.MatchShape(line, new[] { "A" }) == "A", "Single available line did not match");
-            Check(!bindings.Assign(new SpellBinding { SpellId = "B", Pattern = "46" }, new[] { "A", "B" }), "Translated/scaled shape aliases could be assigned");
+            Check(bindings.Assign(new SpellBinding { SpellId = "B", Pattern = "46" }, new[] { "A", "B" }), "Translated/scaled shape aliases could be assigned");
             Check(bindings.MatchShape(GestureShape.Template("81238"), new[] { "Gravity" }) == null, "Unavailable Fire selected");
         });
         Test("Freeform input ignores tiny motion, invalid coordinates and depth-only strokes", () =>

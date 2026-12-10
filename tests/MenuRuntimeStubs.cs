@@ -38,7 +38,7 @@ namespace UnityEngine
         public readonly List<string> events = new List<string>();
         public T AddComponent<T>() where T : Component, new() => new T { gameObject = this, transform = transform };
     }
-    public class RectTransform : Transform { }
+    public class RectTransform : Transform { public Rect rect = new Rect(-1,-1,2,2); }
     public static class RectTransformUtility
     {
         public static bool ScreenPointToWorldPointInRectangle(RectTransform area, Vector3 point, Camera camera, out Vector3 world)
@@ -130,7 +130,7 @@ namespace UnityEngine
         public static Quaternion LookRotation(Vector3 v) => new Quaternion();
     }
     public struct Color { public float r; public static Color red => new Color { r = 1f }; }
-    public struct Rect { public Rect(float x, float y, float w, float h) { } }
+    public struct Rect { private float x,y,w,h; public Rect(float x, float y, float w, float h) { this.x=x;this.y=y;this.w=w;this.h=h; } public bool Contains(Vector3 p) => p.x>=x && p.x<=x+w && p.y>=y && p.y<=y+h; }
     public class Texture2D : Object { public int width = 32, height = 32; }
     public class Sprite : Object
     {

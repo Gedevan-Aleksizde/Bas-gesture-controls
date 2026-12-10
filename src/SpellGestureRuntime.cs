@@ -10,13 +10,24 @@ namespace ImmersiveGestures
 {
     internal sealed class AvailableSpell
     {
-        internal string Id, Name;
+        internal string Id;
+        private string displayName;
+        internal string Name
+        {
+            get
+            {
+                string value = string.IsNullOrEmpty(displayName) ? Id : displayName;
+                return LocalizationManager.Instance && !string.IsNullOrEmpty(value)
+                    ? LocalizationManager.Instance.TryGetLocalization("Default", value) ?? value : value;
+            }
+            set { displayName = value; }
+        }
         internal SpellCastData Data;
     }
 
     public sealed partial class GestureRuntime
     {
-        private readonly FreeformTrace[] spellTraces = { new FreeformTrace(), new FreeformTrace() };
+        private readonly FixedGridTrace[] spellTraces = { new FixedGridTrace(), new FixedGridTrace() };
         private readonly HandSignGesture[] spellSigns = { new HandSignGesture(), new HandSignGesture() };
         private readonly Transform[] spellPlanes = new Transform[2];
         private readonly SwipeTrail[] spellTrails = new SwipeTrail[2];
@@ -104,26 +115,27 @@ namespace ImmersiveGestures
                         spellPlanes[index] = plane.transform;
                     }
                     Quaternion rotation = Quaternion.LookRotation(forward.normalized, Vector3.up);
-                    float scale = Mathf.Max(.1f, Player.local.transform.lossyScale.x);
-                    spellPlanes[index].SetPositionAndRotation(playerHand.ragdollHand.fingerIndex.tip.position, rotation);
-                    spellPlanes[index].localScale = Vector3.one * scale;
+
+                    spellPlanes[index].SetPositionAndRotation(head.position + forward.normalized * .35f + Vector3.down * .25f, rotation);
+                    spellPlanes[index].localScale = Vector3.one;
                 }
                 if (spellPlanes[index])
                 {
                     Vector3 point = playerHand && playerHand.ragdollHand && playerHand.ragdollHand.fingerIndex.tip
                         ? spellPlanes[index].InverseTransformPoint(playerHand.ragdollHand.fingerIndex.tip.position) : Vector3.one * 10;
-                    V3[] stroke = spellTraces[index].Step(Convert(point), pointing, dt);
+                    string stroke = spellTraces[index].Step(Convert(point), pointing, dt);
                     if (stroke != null)
                     {
                         available = AvailableSpells();
-                        selected = Bindings.MatchShape(stroke, available.Select(s => s.Id));
+                        selected = Bindings.Match(stroke, -1, available.Select(s => s.Id));
                         ResolveDeferredBook(side, selected != null);
                         if (GestureScript.DebugLog) Debug.Log("[ImmersiveGestures] Spell shape " + side + " samples=" + stroke.Length + " match=" + (selected ?? "none"));
                     }
+                    ShowPatternGuide(index, spellTraces[index].GuideReady && pointing);
                     if (spellTraces[index].Accepting)
                     {
                         if (spellTrails[index] == null) spellTrails[index] = new SwipeTrail(transform, "Spell gesture line", true);
-                        spellTrails[index].Show(spellTraces[index].Feedback.Points, spellPlanes[index], Mathf.Max(.1f, Player.local.transform.lossyScale.x));
+                        spellTrails[index].Show(spellTraces[index].Points, spellPlanes[index], Mathf.Max(.1f, Player.local.transform.lossyScale.x));
                     }
                     else spellTrails[index]?.Hide();
                 }
@@ -196,6 +208,7 @@ namespace ImmersiveGestures
 
         private void ResetDirectSpell(int index)
         {
+            ShowPatternGuide(index, false);
             spellBookArbitration.Cancel(index == 1);
             ReleaseSpellCharge(index);
             spellTraces[index].Reset(); spellSigns[index].Reset(); spellTrails[index]?.Hide();
@@ -220,6 +233,7 @@ namespace ImmersiveGestures
         private void DisposeSpellUI()
         {
             spellPanel?.Dispose();
+            foreach (var guide in patternGuides) guide?.Dispose();
             foreach (SwipeTrail trail in spellTrails) trail?.Dispose();
             foreach (SpellSelectionFeedback feedback in spellFeedback) feedback?.Dispose();
         }

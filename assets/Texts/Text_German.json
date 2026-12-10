@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "Telekinese-Handzeichen Testen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "Hilfsanzeige"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "Zeigt neun Punkte während der Eingabe. Standard: Aktiviert."
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "Punkte anklicken oder nach Aufnehmen nur mit gestrecktem Zeigefinger zeichnen. Haltung lösen zum Beenden. Bis zu neun Punkte. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen. Größe und Position werden normalisiert. Form, Richtung und Reihenfolge beibehalten. 2–9 Punkte verwenden. Die Fingerspur bleibt beim Zeichnen sichtbar."
+          "text": "Zeichnen Sie durch neun Punkte auf einem festen Quadrat von 25 cm vor der Brust. Zum Abschließen die Zeigehaltung lösen. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

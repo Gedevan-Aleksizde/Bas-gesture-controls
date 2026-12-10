@@ -10,11 +10,12 @@
     <Compile Include="../src/GestureRecognition.cs" Link="GestureRecognition.cs" />
     <Compile Include="../src/SpellGestures.cs" Link="SpellGestures.cs" />
     <Compile Include="../src/GestureShape.cs" Link="GestureShape.cs" />
+    <Compile Include="../src/FixedGridTrace.cs" />
     <Compile Include="../src/GestureLinePath.cs" Link="GestureLinePath.cs" />
     <Compile Include="../src/SpellBookArbitration.cs" Link="SpellBookArbitration.cs" />
     <Compile Include="../src/GestureIconGeometry.cs" Link="GestureIconGeometry.cs" />
     <Compile Include="GestureIconTests.cs" />
-    <Compile Include="ShapeGestureTests.cs" />
+    <Compile Include="ShapeGestureTests.cs" /><Compile Include="FixedGridTests.cs" />
     <Compile Include="LineFeedbackTests.cs" />
     <Compile Include="../src/TelekinesisGestures.cs" Link="TelekinesisGestures.cs" />
     <Compile Include="TelekinesisTests.cs" />

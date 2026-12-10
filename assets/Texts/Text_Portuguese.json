@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "Sinais de telecinese Testar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "Mostrar guia"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "Mostra nove pontos durante a entrada. Padrão: Ativado."
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "Toque nos pontos ou escolha Gravar e desenhe só com o indicador estendido. Solte a postura para concluir. Máximo de nove pontos. Sem rastreamento de dedos, segure o botão de agarre e solte o gatilho para desenhar. Solte o agarre para concluir. Tamanho e posição são normalizados. Mantenha forma, direção e ordem. Use de 2 a 9 pontos. O rastro do dedo permanece visível ao desenhar."
+          "text": "Desenhe pelos nove pontos de um quadrado fixo de 25 cm diante do peito. Solte a pose para terminar. Sem rastreamento de dedos, segure o botão de agarre e solte o gatilho para desenhar. Solte o agarre para concluir."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

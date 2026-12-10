@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "สัญญาณมือพลังจิต ทดสอบ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "แสดง UI ช่วย"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "แสดงเก้าจุดระหว่างรับท่าทาง ค่าเริ่มต้นคือเปิดใช้งาน"
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "กดจุดหรือเลือกบันทึกท่าแล้ววาดโดยเหยียดเฉพาะนิ้วชี้ คลายท่าเพื่อจบ สูงสุดเก้าจุด หากไม่มีการติดตามนิ้ว ให้กดปุ่มจับค้างและปล่อยไกเพื่อวาด ปล่อยปุ่มจับเพื่อจบ ปรับขนาดและตำแหน่งให้เป็นมาตรฐานอัตโนมัติ รักษารูปร่าง ทิศทาง และลำดับ ใช้ 2–9 จุด แสดงรอยปลายนิ้วขณะวาด"
+          "text": "วาดผ่านเก้าจุดบนสี่เหลี่ยมจัตุรัสขนาด 25 ซม. ที่ตรึงไว้หน้าอก ปล่อยท่าชี้เพื่อยืนยัน หากไม่มีการติดตามนิ้ว ให้กดปุ่มจับค้างและปล่อยไกเพื่อวาด ปล่อยปุ่มจับเพื่อจบ"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

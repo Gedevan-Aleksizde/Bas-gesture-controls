@@ -48,6 +48,7 @@ namespace ImmersiveGestures
         }
         internal static void Clear()
         {
+            if (live.Count == 0) return;
             foreach (var ripple in live.ToArray())
                 if (ripple != null) { ripple.gameObject.SetActive(false); Destroy(ripple.gameObject); }
             live.Clear();

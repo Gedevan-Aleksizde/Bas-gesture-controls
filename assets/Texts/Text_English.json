@@ -436,6 +436,16 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKPractice",
           "text": "Telekinesis hand signs Practice"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide",
+          "text": "Show guide UI"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "PatternGuide_desc",
+          "text": "Show nine points while gesture input is active. Default is Enabled."
         }
       ]
     },
@@ -567,7 +577,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternHelp",
-          "text": "Click nodes, or choose Record and draw with only the index extended. Release the pose to finish. Up to nine nodes. Without finger tracking, hold grip and release trigger to draw; release grip to finish. Drawing size and position are normalized. Keep the shape, direction and order. Use 2–9 nodes. Your fingertip trail stays visible while drawing."
+          "text": "Draw through the nine points on a fixed 25 cm square in front of your chest. Release the pointing pose to finish. Without finger tracking, hold grip and release trigger to draw; release grip to finish."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",

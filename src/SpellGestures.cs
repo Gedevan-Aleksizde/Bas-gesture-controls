@@ -36,7 +36,7 @@ namespace ImmersiveGestures
             {
                 case "Fire": result.Pattern = "81238"; result.Sign = 1 << 3; break;
                 case "Lightning": case "Thunderbolt": result.Pattern = "65138"; result.Sign = 1 << 2; break;
-                case "Gravity": result.Pattern = "98753125"; result.Sign = 0; break;
+                case "Gravity": result.Pattern = "9875315"; result.Sign = 0; break;
                 case SlowTime: result.Pattern = "98729"; result.Sign = 3; break;
                 case "$TKGrab": result.Sign = 0; break;
                 case "$TKSpin": result.Sign = 22; break;
@@ -77,7 +77,7 @@ namespace ImmersiveGestures
             if (a.Length == 0 || b.Length == 0) return false;
             string expandedA = StraightStroke(a), expandedB = StraightStroke(b);
             return a == b || a == expandedB || b == expandedA || (expandedA.Length > 0 && expandedA == expandedB)
-                || GestureShape.Error(GestureShape.Template(a), GestureShape.Template(b)) < GestureShape.MinimumMargin;
+                ;
         }
         public void ImportTelekinesisNormalInputs(Func<int, int?> legacyIndex)
         {
@@ -245,19 +245,23 @@ namespace ImmersiveGestures
             bool pose = CanRecognize(hand, fingerTracking);
             int mask = pose ? Read(hand) : -1;
             if (!pose || dt <= 0 || dt > .2f) { Reset(); return -1; }
-            if (mask < 0) { gap += dt; if (gap > .12f) Reset(); return -1; }
+            if (mask < 0) { gap += dt; if (gap > .08f) Reset(); return -1; }
             gap = 0;
             if (candidate != mask) { candidate = mask; elapsed = 0; latched = false; }
             elapsed += dt;
-            if (!latched && elapsed >= .5f) { latched = true; return mask; }
+            if (!latched && elapsed >= .35f) { latched = true; return mask; }
             return -1;
         }
         public void ConfirmSelection(bool succeeded) { if (!succeeded) Reset(); }
         public bool ContinueCharge(HandSample hand, bool fingerTracking, float dt)
         {
-            // Once charging, finger shapes are no longer selection input.
-            // Only leaving the recognition pose (or a runtime reset) releases it.
-            if (latched && CanRecognize(hand, fingerTracking) && dt > 0 && dt <= .2f) return true;
+            // While charging, shape changes end the old charge after a short grace.
+            // A new spell still requires a fresh recognition hold.
+            if (latched && CanRecognize(hand, fingerTracking) && dt > 0 && dt <= .2f)
+            {
+                gap = Read(hand) == candidate ? 0 : gap + dt;
+                if (gap <= .08f) return true;
+            }
             Reset(); return false;
         }
         public void Reset() { candidate = -1; elapsed = gap = 0; latched = false; }
