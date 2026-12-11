@@ -436,6 +436,26 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternGuide_desc",
           "text": "ジェスチャー入力受付中に9個の点を表示します。デフォルトは「有効」です。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftMethod",
+          "text": "左手の選択方法"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightMethod",
+          "text": "右手の選択方法"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftNormal",
+          "text": "左手の通常入力"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightNormal",
+          "text": "右手の通常入力"
         }
       ]
     },
@@ -443,16 +463,6 @@
       "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
       "id": "ImmersiveGesturesOptCat",
       "texts": [
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "LeftWheel",
-          "text": "左魔法ホイール"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "RightWheel",
-          "text": "右魔法ホイール"
-        },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book",
@@ -487,6 +497,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SpellGestures",
           "text": "ジェスチャーとハンドサイン"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellSelection",
+          "text": "魔法の変更方法"
         }
       ]
     },

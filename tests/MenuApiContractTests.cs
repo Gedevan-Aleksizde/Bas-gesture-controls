@@ -50,7 +50,7 @@ internal static partial class ApiContractTests
         var surfaceUpdate = References(surfaces.GetMethod("ManagedUpdate", hidden)).ToArray();
         Check(surfaceUpdate.Any(m => m.Name == "RegisterPending") && surfaceUpdate.Any(m => m.Name == "get_InputRoot"), "New game canvases and the Gesture settings panel register incrementally");
         var constraint = References(plugin.GetType("ImmersiveGestures.HandPanelConstraint", true).GetMethod("Apply", staticHidden)).ToArray();
-        foreach (string reference in new[] { "NearRectangle", "Teleport", "StopInwardVelocity", "RecordContact", "Allows" })
+        foreach (string reference in new[] { "Contains", "Teleport", "StopInwardVelocity", "RecordContact", "Allows" })
             Check(constraint.Any(m => m.Name == reference), "Native hand collision port includes " + reference);
         var touch = plugin.GetType("ImmersiveGestures.MenubookTouch", true);
         var commit = References(touch.GetMethod("CommitTap", staticHidden)).ToArray();

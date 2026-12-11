@@ -4,23 +4,23 @@ namespace ImmersiveGestures
 {
     public partial class GestureScript
     {
-        [ModOptionCategory("Left spell wheel", 0, "ImmersiveGesturesOptCat.LeftWheel")]
-        [ModOption(name = "Left spell selection", nameLocalizationId = "ImmersiveGesturesOpt.Method", valueSourceName = nameof(WheelValues), defaultValueIndex = 0, order = 0)]
+        [ModOptionCategory("Spell selection", 0, "ImmersiveGesturesOptCat.SpellSelection")]
+        [ModOption(name = "Left spell selection", nameLocalizationId = "ImmersiveGesturesOpt.LeftMethod", valueSourceName = nameof(WheelValues), defaultValueIndex = 0, order = 0)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Wheel_desc")]
         public static int LeftWheel = 0;
 
-        [ModOptionCategory("Left spell wheel", 0, "ImmersiveGesturesOptCat.LeftWheel")]
-        [ModOption(name = "Left wheel normal input", nameLocalizationId = "ImmersiveGesturesOpt.Block", valueSourceName = nameof(NormalInputValues), defaultValueIndex = 0, order = 1)]
+        [ModOptionCategory("Spell selection", 0, "ImmersiveGesturesOptCat.SpellSelection")]
+        [ModOption(name = "Left wheel normal input", nameLocalizationId = "ImmersiveGesturesOpt.LeftNormal", valueSourceName = nameof(NormalInputValues), defaultValueIndex = 0, order = 1)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Block_desc")]
         public static bool BlockLeftWheel;
 
-        [ModOptionCategory("Right spell wheel", 1, "ImmersiveGesturesOptCat.RightWheel")]
-        [ModOption(name = "Right spell selection", nameLocalizationId = "ImmersiveGesturesOpt.Method", valueSourceName = nameof(WheelValues), defaultValueIndex = 0, order = 0)]
+        [ModOptionCategory("Spell selection", 0, "ImmersiveGesturesOptCat.SpellSelection")]
+        [ModOption(name = "Right spell selection", nameLocalizationId = "ImmersiveGesturesOpt.RightMethod", valueSourceName = nameof(WheelValues), defaultValueIndex = 0, order = 2)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Wheel_desc")]
         public static int RightWheel = 0;
 
-        [ModOptionCategory("Right spell wheel", 1, "ImmersiveGesturesOptCat.RightWheel")]
-        [ModOption(name = "Right wheel normal input", nameLocalizationId = "ImmersiveGesturesOpt.Block", valueSourceName = nameof(NormalInputValues), defaultValueIndex = 0, order = 1)]
+        [ModOptionCategory("Spell selection", 0, "ImmersiveGesturesOptCat.SpellSelection")]
+        [ModOption(name = "Right wheel normal input", nameLocalizationId = "ImmersiveGesturesOpt.RightNormal", valueSourceName = nameof(NormalInputValues), defaultValueIndex = 0, order = 3)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Block_desc")]
         public static bool BlockRightWheel;
 

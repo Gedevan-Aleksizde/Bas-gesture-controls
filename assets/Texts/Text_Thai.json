@@ -436,6 +436,26 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternGuide_desc",
           "text": "แสดงเก้าจุดระหว่างรับท่าทาง ค่าเริ่มต้นคือเปิดใช้งาน"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftMethod",
+          "text": "วิธีเลือกมือซ้าย"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightMethod",
+          "text": "วิธีเลือกมือขวา"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftNormal",
+          "text": "การควบคุมปกติมือซ้าย"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightNormal",
+          "text": "การควบคุมปกติมือขวา"
         }
       ]
     },
@@ -443,16 +463,6 @@
       "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
       "id": "ImmersiveGesturesOptCat",
       "texts": [
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "LeftWheel",
-          "text": "วงล้อเวทมนตร์ซ้าย"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "RightWheel",
-          "text": "วงล้อเวทมนตร์ขวา"
-        },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book",
@@ -487,6 +497,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SpellGestures",
           "text": "ท่าทางและสัญญาณมือ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellSelection",
+          "text": "การเลือกเวทมนตร์"
         }
       ]
     },

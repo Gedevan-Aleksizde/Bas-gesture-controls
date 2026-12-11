@@ -126,8 +126,17 @@ namespace ImmersiveGestures
         private static Transform hitSurface;
         private static Transform contactSurface;
         private static Vector3 contactOrigin, contactNormal;
+        private static bool CapturedContact
+        {
+            get
+            {
+                if (!touching || contactSurface == null || hovered == null || !hovered.activeInHierarchy || !contactSurface.gameObject.activeInHierarchy) return false;
+                var menu = UIPlayerMenu.instance;
+                return menu == null || !contactSurface.IsChildOf(menu.transform) || menu.IsShownToPlayer;
+            }
+        }
         internal static bool Active => TouchHandPolicy.InGameplay && GestureScript.MenuInput == MenuInteraction.Touch &&
-            ((UIPlayerMenu.instance != null && UIPlayerMenu.instance.IsShownToPlayer) || DirectTouchSurfaces.HasVisibleSurface) &&
+            ((UIPlayerMenu.instance != null && UIPlayerMenu.instance.IsShownToPlayer) || DirectTouchSurfaces.HasVisibleSurface || CapturedContact) &&
             Player.currentCreature != null && Player.local != null && PlayerControl.vrEnabled;
 
         internal static void Release()
@@ -208,17 +217,18 @@ namespace ImmersiveGestures
                 {
                     var previousHand = side == Side.Left ? Player.currentCreature.handLeft : Player.currentCreature.handRight;
                     var tipTransform = previousHand?.fingerIndex?.tip;
-                    if (tipTransform != null)
+                    if (tipTransform != null && previousHand.grabbedHandle == null && hovered.activeInHierarchy && contactSurface.gameObject.activeInHierarchy)
                     {
                         Vector3 delta = contactSurface.TransformVector(contactSurface.InverseTransformPoint(tipTransform.position) - contactOrigin);
                         float tangent = (delta - contactNormal * Vector3.Dot(delta, contactNormal)).magnitude;
-                        if (tapGate.TryRelease(tangent)) CommitTap(module, data.pointerCurrentRaycast, true);
+                        if (Vector3.Dot(delta, contactNormal) < -.003f && tapGate.TryRelease(tangent)) CommitTap(module, data.pointerCurrentRaycast, true);
                     }
                 }
                 Release(); return;
             }
             data.position = new Vector2(module.uiCamera.pixelWidth * .5f, module.uiCamera.pixelHeight * .5f);
             data.pointerCurrentRaycast = hit;
+            data.current = hit.gameObject;
             TouchContactPoint.Show(hit.gameObject.transform, hit.worldPosition, module.uiCamera);
             Pointer.activeSide = candidate;
             var hand = candidate == Side.Left ? Player.currentCreature.handLeft : Player.currentCreature.handRight;
@@ -239,7 +249,14 @@ namespace ImmersiveGestures
             }
             if (contactSurface == null || hovered == null || !(contactSurface == hitSurface || contactSurface.IsChildOf(hitSurface) || hitSurface.IsChildOf(contactSurface))) { Release(); return; }
             var originalClick = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hovered);
-            if (ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject) != originalClick) tapGate.SuppressClick();
+            var currentClick = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject);
+            if (currentClick != originalClick || (currentClick == null && hit.gameObject != hovered))
+            {
+                tapGate.SuppressClick();
+                ExecuteEvents.ExecuteHierarchy(hovered, data, ExecuteEvents.pointerExitHandler);
+                hovered = hit.gameObject;
+                ExecuteEvents.ExecuteHierarchy(hovered, data, ExecuteEvents.pointerEnterHandler);
+            }
             Vector3 movement = contactSurface.TransformVector(contactSurface.InverseTransformPoint(tip) - contactOrigin);
             Vector3 normal = module.uiCamera.transform.forward;
             float tangential = (movement - normal * Vector3.Dot(movement, normal)).magnitude;
@@ -323,8 +340,7 @@ namespace ImmersiveGestures
         private static bool FindOnSurface(PointerInputModule module, Vector3 tip, Transform surface, out RaycastResult hit)
         {
             hit = default;
-            var rectangle = surface as RectTransform;
-            if (rectangle != null && !rectangle.rect.Contains(rectangle.InverseTransformPoint(tip))) return false;
+            if (!DirectTouchSurfaces.Contains(surface, tip)) return false;
             Vector3 direction = surface.forward;
             if (Vector3.Dot(direction, surface.position - Player.local.head.transform.position) < 0) direction = -direction;
             var camera = module.uiCamera;
@@ -341,7 +357,7 @@ namespace ImmersiveGestures
             {
                 if (result.module.eventCamera != camera) continue;
                 if (result.distance < .02f || result.distance > .06f ||
-                    !result.gameObject.transform.IsChildOf(surface)) return false;
+                    !result.gameObject.transform.IsChildOf(surface)) continue;
                 hitSurface = surface; hit = result;
                 return true;
             }

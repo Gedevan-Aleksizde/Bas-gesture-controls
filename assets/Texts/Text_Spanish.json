@@ -436,6 +436,26 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "PatternGuide_desc",
           "text": "Muestra nueve puntos durante la entrada. Predeterminado: Activado."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftMethod",
+          "text": "Selección mano izquierda"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightMethod",
+          "text": "Selección mano derecha"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "LeftNormal",
+          "text": "Entrada normal izquierda"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "RightNormal",
+          "text": "Entrada normal derecha"
         }
       ]
     },
@@ -443,16 +463,6 @@
       "$type": "ThunderRoad.TextData+TextGroup, ThunderRoad",
       "id": "ImmersiveGesturesOptCat",
       "texts": [
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "LeftWheel",
-          "text": "Rueda mágica izquierda"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "RightWheel",
-          "text": "Rueda mágica derecha"
-        },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Book",
@@ -487,6 +497,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "SpellGestures",
           "text": "Gestos y señas"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "SpellSelection",
+          "text": "Selección de hechizos"
         }
       ]
     },

@@ -11,6 +11,16 @@ namespace ImmersiveGestures
         private static readonly Canvas[] contactCanvas = new Canvas[2];
         private static readonly Vector3[] contactPoint = new Vector3[2];
         private static readonly float[] contactTime = { -1, -1 };
+        internal static bool Contains(Transform root, Vector3 point, float margin = 0)
+        {
+            var canvas = root == null ? null : root.GetComponent<Canvas>();
+            if (driver == null || canvas == null || !driver.surfaces.TryGetValue(canvas, out var surface)) return true;
+            var local = root.InverseTransformPoint(point);
+            var scale = root.lossyScale;
+            var bounds = surface.ContentRect;
+            return HandPanelConstraintMath.NearRectangle(local, bounds.xMin, bounds.xMax, bounds.yMin, bounds.yMax,
+                margin / Mathf.Max(.000001f, Mathf.Abs(scale.x)), margin / Mathf.Max(.000001f, Mathf.Abs(scale.y)));
+        }
         internal static bool VisualPlane(Transform root, Vector3 probe, out Vector3 point, out Vector3 normal)
         {
             point = Vector3.zero; normal = Vector3.forward;
@@ -39,6 +49,13 @@ namespace ImmersiveGestures
                 Time.unscaledTime - contactTime[i] > .08f || !IsAvailable(canvas)) return false;
             root = canvas.transform;
             point = root.TransformPoint(contactPoint[i]);
+            var hand = side == Side.Left ? Player.currentCreature?.handLeft : Player.currentCreature?.handRight;
+            var tip = hand?.fingerIndex?.tip;
+            Vector3 outward = root.forward;
+            if (Player.local != null && Vector3.Dot(Player.local.head.transform.position - point, outward) < 0) outward = -outward;
+            // A recently recorded contact is not a current contact after withdrawal.
+            if (tip == null || hand.grabbedHandle != null || !TouchHandPolicy.WithinContactDepth(tip.position, point, outward))
+            { EndContact(side, canvas); root = null; point = Vector3.zero; return false; }
             return true;
         }
         private static readonly List<Collider> suspended = new List<Collider>();
@@ -91,7 +108,7 @@ namespace ImmersiveGestures
         private readonly List<Canvas> stale = new List<Canvas>();
         internal static void QueueCanvas(Canvas canvas)
         {
-            if (driver == null || canvas == null || canvas.renderMode != RenderMode.WorldSpace ||
+            if (driver == null || canvas == null || canvas.rootCanvas.renderMode != RenderMode.WorldSpace ||
                 driver.surfaces.ContainsKey(canvas) || !driver.queued.Add(canvas)) return;
             driver.pending.Enqueue(canvas);
         }
@@ -148,7 +165,7 @@ namespace ImmersiveGestures
                             if (root == null) continue;
                             var rect = root as RectTransform;
                             if (rect != null && Mathf.Abs(Vector3.Dot(tip.position - root.position, root.forward)) < .08f &&
-                                rect.rect.Contains(rect.InverseTransformPoint(tip.position))) return true;
+                                Contains(root, tip.position)) return true;
                         }
 
                 }
@@ -226,9 +243,7 @@ namespace ImmersiveGestures
         private static bool NearCanvasPoint(RectTransform rect, Vector3 point, float depth, float margin)
         {
             if (Mathf.Abs(Vector3.Dot(point - rect.position, rect.forward)) > depth) return false;
-            var local = rect.InverseTransformPoint(point); var scale = rect.lossyScale;
-            return HandPanelConstraintMath.NearRectangle(local, rect.rect.xMin, rect.rect.xMax, rect.rect.yMin, rect.rect.yMax,
-                margin / Mathf.Abs(scale.x), margin / Mathf.Abs(scale.y));
+            return Contains(rect, point, margin);
         }
         private static bool IsAvailable(Canvas canvas)
         {
@@ -260,11 +275,9 @@ namespace ImmersiveGestures
         }
         private void Add(Canvas canvas)
         {
-            if (canvas == null || canvas.renderMode != RenderMode.WorldSpace || surfaces.ContainsKey(canvas)) return;
+            if (canvas == null || canvas.rootCanvas.renderMode != RenderMode.WorldSpace || surfaces.ContainsKey(canvas)) return;
             // Exclude the visual-only ripples and non-interactive helper canvases.
             if (canvas.GetComponentInChildren<Graphic>(true) == null) return;
-            var bounds = ((RectTransform)canvas.transform).rect;
-            if (bounds.width <= 0 || bounds.height <= 0) return;
             var go = new GameObject("GestureControllers touch contact");
             go.transform.SetParent(transform, false);
             go.layer = GameManager.GetLayer(LayerName.MovingItem);
@@ -291,6 +304,34 @@ namespace ImmersiveGestures
     internal sealed class DirectTouchSurface : ThunderBehaviour
     {
         internal Canvas Canvas { get; private set; }
+        private readonly Vector3[] corners = new Vector3[4];
+        private int boundsFrame = -1;
+        private Rect contentRect;
+        internal Rect ContentRect
+        {
+            get
+            {
+                if (boundsFrame == Time.frameCount) return contentRect;
+                boundsFrame = Time.frameCount;
+                bool found = false;
+                Vector2 min = default, max = default;
+                var graphics = GraphicRegistry.GetGraphicsForCanvas(Canvas);
+                for (int i = 0; i < graphics.Count; i++)
+                {
+                    var graphic = graphics[i];
+                    if (graphic == null || !graphic.isActiveAndEnabled || graphic.color.a < .01f) continue;
+                    graphic.rectTransform.GetWorldCorners(corners);
+                    for (int c = 0; c < 4; c++)
+                    {
+                        Vector2 point = Canvas.transform.InverseTransformPoint(corners[c]);
+                        if (!found) { min = max = point; found = true; }
+                        else { min = Vector2.Min(min, point); max = Vector2.Max(max, point); }
+                    }
+                }
+                contentRect = found ? Rect.MinMaxRect(min.x, min.y, max.x, max.y) : ((RectTransform)Canvas.transform).rect;
+                return contentRect;
+            }
+        }
         private Rigidbody body;
         private BoxCollider box;
         private sealed class VisualEntry

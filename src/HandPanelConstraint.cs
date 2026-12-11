@@ -49,10 +49,7 @@ namespace ImmersiveGestures
                 if (Vector3.Dot(Player.local.head.transform.position - planePoint, normal) < 0) normal = -normal;
                 if (Mathf.Abs(Vector3.Dot(tracked.grip.transform.position - planePoint, normal)) > .35f) continue;
                 // Reject hands beside the panel before graphic scans or ClosestPoint queries.
-                Vector3 localGrip = rect.InverseTransformPoint(tracked.grip.transform.position);
-                Vector3 scale = rect.lossyScale;
-                if (!HandPanelConstraintMath.NearRectangle(localGrip, rect.rect.xMin, rect.rect.xMax,
-                    rect.rect.yMin, rect.rect.yMax, .2f / Mathf.Abs(scale.x), .2f / Mathf.Abs(scale.y))) continue;
+                if (!DirectTouchSurfaces.Contains(root, tracked.grip.transform.position, .2f)) continue;
                 Vector3 correction = Vector3.zero;
                 Vector3 actualCorrection = Vector3.zero;
                 var targetGrip = tracked.grip.transform;
@@ -110,7 +107,7 @@ namespace ImmersiveGestures
             }
         }
         private static bool Inside(RectTransform rect, Vector3 local)
-            => HandPanelConstraintMath.Inside(local, rect.rect.xMin, rect.rect.xMax, rect.rect.yMin, rect.rect.yMax);
+            => DirectTouchSurfaces.Contains(rect, rect.TransformPoint(local));
         private static void Consider(Vector3 point, float radius, RectTransform rect, Vector3 planePoint, Vector3 normal, ref Vector3 best)
         {
             if (float.IsNaN(point.x) || float.IsNaN(point.y) || float.IsNaN(point.z) ||
