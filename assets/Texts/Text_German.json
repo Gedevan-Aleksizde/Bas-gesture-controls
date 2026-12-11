@@ -24,16 +24,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PalmForward",
-          "text": "Handfläche nach vorn"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PointUp",
-          "text": "Nach oben zeigen"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "OpenBook",
           "text": "Buch öffnen"
         },
@@ -45,7 +35,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen. Handfläche nach vorn oder Zeigefinger nach oben kurz halten, um das Rad zu öffnen. Muster und Handzeichen wählen Zauber direkt. Standard: Handfläche nach vorn."
+          "text": "Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking. Ohne Fingertracking zum Zeichnen die Grifftaste halten und den Abzug loslassen. Grifftaste zum Beenden loslassen. Zauber mit Neun-Punkte-Gesten oder Handzeichen auswählen. Standard: Deaktiviert."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -627,7 +617,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKHelp",
-          "text": "Aktion und gebeugte Finger wählen, dann speichern. Nicht zugewiesen deaktiviert die Aktion."
+          "text": "Finger anklicken: ignoriert, gebeugt, gestreckt. Grau bedeutet ignoriert, Orange gebeugt, Cyan gestreckt. Aktionen können gleichzeitig gelten. Standard: kleinen Finger, Ring- und Mittelfinger zum Greifen beugen; Daumen zum Drehen strecken, zum Stoppen beugen; Zeigefinger zum Heranziehen beugen, zum Wegdrücken strecken. Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -708,6 +698,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel",
           "text": "Telekinese abstoßen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSignHelp",
+          "text": "Finger anklicken: ignoriert, gebeugt, gestreckt. Grau bedeutet ignoriert, Orange gebeugt, Cyan gestreckt. Aktionen können gleichzeitig gelten. Standard: kleinen Finger, Ring- und Mittelfinger zum Greifen beugen; Daumen zum Drehen strecken, zum Stoppen beugen; Zeigefinger zum Heranziehen beugen, zum Wegdrücken strecken. Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking."
         }
       ]
     }

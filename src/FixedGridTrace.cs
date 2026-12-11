@@ -8,6 +8,9 @@ namespace ImmersiveGestures
         private readonly PatternTrace trace = new PatternTrace();
         private readonly List<V3> vertices = new List<V3>();
         private int nodes; private float age;
+        private readonly bool skipInitialCenter;
+        private bool waitingForStart;
+        public FixedGridTrace(bool skipInitialCenter = false) { this.skipInitialCenter = skipInitialCenter; }
         public bool GuideReady => Active && age <= 6;
         public bool Active => trace.Active; public bool Accepting => trace.Accepting;
         public int PointCount => trace.Digits.Length;
@@ -15,9 +18,15 @@ namespace ImmersiveGestures
         public static V3 Node(int number) => PatternTrace.Node(number) * 1.25f;
         public string Step(V3 point, bool drawing, float dt)
         {
-            if (!Active && drawing) { vertices.Clear(); nodes = 0; age = 0; }
+            if (!Active && drawing) { vertices.Clear(); nodes = 0; age = 0; waitingForStart = skipInitialCenter; }
             age += dt;
             bool inside = Math.Abs(point.X) <= .16f && Math.Abs(point.Y) <= .16f && Math.Abs(point.Z) <= .05f;
+            // The starting finger defines the centre; it is not an intentional node hit.
+            if (waitingForStart && drawing)
+            {
+                if (point.X * point.X + point.Y * point.Y <= .035f * .035f) inside = false;
+                else waitingForStart = false;
+            }
             string result = trace.Step(inside ? point * .8f : new V3(0, 0, 1), drawing, dt);
             if (result != null) { vertices.Clear(); nodes = 0; return result; }
             if (Accepting)

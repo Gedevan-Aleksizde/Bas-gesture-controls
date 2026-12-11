@@ -26,23 +26,26 @@ namespace ImmersiveGestures
 
         internal void ApplyTelekinesisBindings()
         {
-            GestureScript.TKGrab = Bindings.Get(SpellBindings.TelekinesisIds[0]).Sign;
-            GestureScript.TKSpin = Bindings.Get(SpellBindings.TelekinesisIds[1]).Sign;
-            GestureScript.TKPull = Bindings.Get(SpellBindings.TelekinesisIds[2]).Sign;
-            GestureScript.TKRepel = Bindings.Get(SpellBindings.TelekinesisIds[3]).Sign;
+            GestureScript.TKGrab = ActiveTelekinesisSign(Bindings.Get(SpellBindings.TelekinesisIds[0]));
+            GestureScript.TKSpin = ActiveTelekinesisSign(Bindings.Get(SpellBindings.TelekinesisIds[1]));
+            GestureScript.TKPull = ActiveTelekinesisSign(Bindings.Get(SpellBindings.TelekinesisIds[2]));
+            GestureScript.TKRepel = ActiveTelekinesisSign(Bindings.Get(SpellBindings.TelekinesisIds[3]));
             GestureScript.BlockTKGrab = Bindings.Get(SpellBindings.TelekinesisIds[0]).BlockNormalInput;
             GestureScript.BlockTKSpin = Bindings.Get(SpellBindings.TelekinesisIds[1]).BlockNormalInput;
             GestureScript.BlockTKPull = Bindings.Get(SpellBindings.TelekinesisIds[2]).BlockNormalInput;
             GestureScript.BlockTKRepel = Bindings.Get(SpellBindings.TelekinesisIds[3]).BlockNormalInput;
+            for(int i=0;i<4;i++) tkRules[i]=Bindings.Get(SpellBindings.TelekinesisIds[i]).Copy();
             ResetTelekinesis();
         }
 
-        private readonly TelekinesisGesture[] tkGestures = { new TelekinesisGesture(), new TelekinesisGesture() };
+        private readonly TelekinesisFingerGesture[] tkGestures = { new TelekinesisFingerGesture(), new TelekinesisFingerGesture() };
         private readonly SpellTelekinesis[] tkOwned = new SpellTelekinesis[2];
         private readonly Handle[] tkHandles = new Handle[2];
         private readonly SpellTelekinesis[] tkDriven = new SpellTelekinesis[2];
         private readonly Handle[] tkDrivenHandles = new Handle[2];
         private readonly bool[] tkSpinOwned = new bool[2];
+        private readonly SpellBinding[] tkRules = new SpellBinding[4];
+        private static int ActiveTelekinesisSign(SpellBinding rule) => rule.Sign >= 0 && (rule.Sign | rule.ExtendedSign) != 0 ? rule.Sign : -1;
         private bool tkConfigured;
         private int tkGrab, tkSpin, tkPull, tkRepel;
 
@@ -81,27 +84,20 @@ namespace ImmersiveGestures
             // A TK-held object deliberately makes ordinary spell gestures unavailable.
             // TK signs must still be sampled while that same object is held.
             sample.Available = true;
-            TKAction action = tkGestures[i].Step(sample, PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking,
-                tk.catchedHandle, tk.targetHandle, tkGrab, tkSpin, tkPull, tkRepel, dt);
-            if (action == TKAction.Release) { ResetTelekinesis(i); return; }
-            if (!(action == TKAction.Spin && tkDriven[i] == tk && tkSpinOwned[i] && tk.spinMode)) StopTelekinesisMotion(i);
-            if (action == TKAction.Grab && !tk.catchedHandle)
-            {
-                if (PlayerControl.local.TelekinesisGrab(side)) { tkOwned[i] = tk; tkHandles[i] = tk.catchedHandle; }
-            }
-            else if (tk.catchedHandle && (action == TKAction.Spin || action == TKAction.Pull || action == TKAction.Repel))
-            {
-                tkDriven[i] = tk; tkDrivenHandles[i] = tk.catchedHandle;
-                if (action == TKAction.Spin)
-                {
-                    if (!tk.spinMode) { tk.SetSpinMode(true); tkSpinOwned[i] = tk.spinMode; }
-                }
-                else
-                {
-                    PlayerControl.local.TelekinesisPull(side, action == TKAction.Pull ? 1 : 0);
-                    PlayerControl.local.TelekinesisRepel(side, action == TKAction.Repel ? 1 : 0);
-                }
-            }
+            TKCommands commands = tkGestures[i].Step(sample, PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking,
+                tk.catchedHandle, tk.targetHandle, tkRules, dt);
+            if ((commands & TKCommands.Release)!=0) { ResetTelekinesis(i); return; }
+            if ((commands & TKCommands.Grab)!=0 && !tk.catchedHandle)
+                if (PlayerControl.local.TelekinesisGrab(side)) { tkOwned[i]=tk;tkHandles[i]=tk.catchedHandle; }
+            if (!tk.catchedHandle) { StopTelekinesisMotion(i);return; }
+            if((commands&TKCommands.StopSpin)!=0 && tk.spinMode){tk.SetSpinMode(false);tkSpinOwned[i]=false;}
+            bool spin=(commands&TKCommands.Spin)!=0, pull=(commands&TKCommands.Pull)!=0, repel=(commands&TKCommands.Repel)!=0;
+            if(!spin&&!pull&&!repel){StopTelekinesisMotion(i);return;}
+            tkDriven[i]=tk;tkDrivenHandles[i]=tk.catchedHandle;
+            if(spin){if(!tk.spinMode){tk.SetSpinMode(true);tkSpinOwned[i]=tk.spinMode;}}
+            else if(tkSpinOwned[i]){if(tk.spinMode)tk.SetSpinMode(false);tkSpinOwned[i]=false;}
+            PlayerControl.local.TelekinesisPull(side,pull?1:0);
+            PlayerControl.local.TelekinesisRepel(side,repel?1:0);
         }
 
         private void StopTelekinesisMotion(int i)

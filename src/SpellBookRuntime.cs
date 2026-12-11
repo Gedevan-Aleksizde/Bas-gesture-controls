@@ -10,6 +10,7 @@ namespace ImmersiveGestures
             int mode = side == Side.Left ? GestureScript.LeftWheel : GestureScript.RightWheel;
             Pointer pointer = Pointer.GetPointer(side); WheelMenuSpell wheel = WheelMenuSpell.GetSide(side);
             return CanRun && mode == 3 && GestureScript.UsePatterns && !SpellPanelOpen && !book.Preview && !MenubookTouch.Active
+                && !DirectTouchSurfaces.BlocksGestures && !spellRearm[side == Side.Left ? 0 : 1].NeedsRelease
                 && !SpellSelectionBlocked(side) && !TelekinesisClaims(side) && !(pointer && pointer.isPointingUI)
                 && !(wheel && wheel.selectorActive) && !(UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer)
                 && PatternPointing(Sample(side, true), side);

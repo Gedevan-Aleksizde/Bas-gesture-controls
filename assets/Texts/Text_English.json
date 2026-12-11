@@ -24,16 +24,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PalmForward",
-          "text": "Palm forward"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PointUp",
-          "text": "Point upward"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "OpenBook",
           "text": "Open a book"
         },
@@ -45,7 +35,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Without finger tracking, hold grip and release trigger to draw; release grip to finish. Palm and upward-pointing poses open the wheel when held briefly. Patterns and hand signs select spells directly. Default is Palm forward."
+          "text": "Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled. Without finger tracking, hold grip and release trigger to draw; release grip to finish. Select spells with nine-point gestures or hand signs. Default is Disabled."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -627,7 +617,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKHelp",
-          "text": "Select an action, choose bent fingers, then save. Unassigned disables the action."
+          "text": "Click each finger to cycle ignored, bent and extended. Grey is ignored, orange is bent, cyan is extended. Conditions can overlap and actions run together. Default: bend little, ring and middle fingers to grab; extend thumb to spin and bend it to stop; bend index to pull and extend it to repel. Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -708,6 +698,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel",
           "text": "Telekinesis repel"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSignHelp",
+          "text": "Click each finger to cycle ignored, bent and extended. Grey is ignored, orange is bent, cyan is extended. Conditions can overlap and actions run together. Default: bend little, ring and middle fingers to grab; extend thumb to spin and bend it to stop; bend index to pull and extend it to repel. Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled."
         }
       ]
     }

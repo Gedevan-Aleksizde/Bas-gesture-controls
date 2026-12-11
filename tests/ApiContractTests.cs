@@ -129,8 +129,6 @@ internal static partial class ApiContractTests
             "Arm direction starts at the shoulder bone");
         Check(sampleReferences.Any(m => m.Name == "GetShoulderCenter"), "Missing shoulder bone has a game API fallback");
         Check(sampleReferences.Any(m => m.Name == "ArmDirection"), "Runtime provides normalized arm direction to recognition");
-        Check(References(runtime.GetMethod("UpdateWheel", BindingFlags.NonPublic | BindingFlags.Instance))
-            .Any(m => m.DeclaringType.FullName == "ImmersiveGestures.WheelGesture" && m.Name == "Step"), "Runtime uses acquisition hysteresis and release grace");
         Type finger = ragdollHand.GetField("fingerIndex")?.FieldType;
         Check(finger?.GetField("tip")?.FieldType.FullName == "UnityEngine.Transform", "Index fingertip for swipe feedback");
         Type trail = plugin.GetType("ImmersiveGestures.SwipeTrail", true);
@@ -281,8 +279,6 @@ internal static partial class ApiContractTests
         var gripProtection = References(runtime.GetMethod("ProtectSignChargeFromGrip", BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
         foreach (string state in new[] { "OwnsSpellCharge", "chargingCasters", "grabbedHandle", "nearestInteractable", "isGripping", "CanRecognize" })
             Check(gripProtection.Any(m => m.Name == state), "Sign charge grip protection checks " + state);
-        Check(References(runtime.GetMethod("UpdateWheel", BindingFlags.Instance | BindingFlags.NonPublic)).Any(m => m.Name == "SpellSelectionBlocked"),
-            "Wheel-opening gestures also respect the charging lock");
         var resetDirect = References(runtime.GetMethod("ResetDirectSpell", BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
         Check(resetDirect.Any(m => m.Name == "ReleaseSpellCharge"), "Gesture resets release their charging input");
         Check(directReferences.Any(m => m.Name == "get_Accepting")
@@ -321,14 +317,14 @@ internal static partial class ApiContractTests
             {
                 bool expectedDirect = mode == 3 ? (bits & 1) != 0 : mode == 4 && (bits & 2) != 0;
                 Check((bool)directEnabled.Invoke(null, new object[] { mode }) == expectedDirect, "Independent global switches mode " + mode);
-                Check((bool)wheelBlocked.Invoke(null, new object[] { mode, true }) == (mode == 1 || mode == 2 || expectedDirect), "Disabled direct selection restores native wheel input");
+                Check((bool)wheelBlocked.Invoke(null, new object[] { mode, true }) == expectedDirect, "Disabled direct selection restores native wheel input");
                 Check(!(bool)wheelBlocked.Invoke(null, new object[] { mode, false }), "Enabled native input remains available");
             }
         }
         patterns.SetValue(null, true); signs.SetValue(null, true);
         Array signChoices = (Array)script.GetMethod("SignValues").Invoke(null, null);
         Check(signChoices.Length == 33, "All 32 TK finger combinations plus disabled");
-        foreach (var pair in new[] { ("TKGrab", 0), ("TKSpin", 22), ("TKPull", 15), ("TKRepel", 23) })
+        foreach (var pair in new[] { ("TKGrab", 7), ("TKSpin", 0), ("TKPull", 8), ("TKRepel", 0) })
             Check((int)script.GetField(pair.Item1).GetValue(null) == pair.Item2, "TK default " + pair.Item1);
         var optionMembers = script.GetMembers(BindingFlags.Public | BindingFlags.Static)
             .Where(m => m.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();
@@ -360,7 +356,12 @@ internal static partial class ApiContractTests
         Array openValues = (Array)script.GetMethod("OpenValues").Invoke(null, null);
         Check(openValues.Length == 1, "Launch button has a single repeatable action");
         Array modes = (Array)script.GetMethod("WheelValues").Invoke(null, null);
-        Check(modes.Length == 5, "Both direct selection modes are available");
+        Check(modes.Length == 3, "Both direct selection modes are available");
+        int[] expectedModes = { 0, 3, 4 };
+        for (int i = 0; i < modes.Length; i++) Check((int)modes.GetValue(i).GetType().GetField("intValue").GetValue(modes.GetValue(i)) == expectedModes[i], "Removed wheel poses are absent");
+        var selectionIndex = script.GetMethod("SelectionIndex", BindingFlags.NonPublic | BindingFlags.Static);
+        foreach (int oldMode in new[] { 0, 1, 2, 3, 4, 5 }) Check((int)selectionIndex.Invoke(null, new object[] { oldMode }) == (oldMode == 3 ? 1 : oldMode == 4 ? 2 : 0), "Legacy spell mode migration " + oldMode);
+        Check(runtime.GetMethod("UpdateWheel", BindingFlags.NonPublic | BindingFlags.Instance) == null, "No gesture-driven wheel opening remains");
         Check(script.BaseType.FullName == "ThunderRoad.ThunderScript", "Mod entry point");
         var fields = script.GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(f => f.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();

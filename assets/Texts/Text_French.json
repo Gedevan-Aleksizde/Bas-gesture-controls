@@ -24,16 +24,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PalmForward",
-          "text": "Paume vers l’avant"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PointUp",
-          "text": "Pointer vers le haut"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "OpenBook",
           "text": "Ouvrir un livre"
         },
@@ -45,7 +35,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Les signes fonctionnent uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé. Sans suivi des doigts, maintenez la prise et relâchez la gâchette pour tracer. Relâchez la prise pour terminer. Paume en avant ou index vers le haut, maintenez brièvement pour ouvrir la roue. Les motifs et signes choisissent directement un sort. Par défaut : Paume vers l’avant."
+          "text": "Les signes fonctionnent uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé. Sans suivi des doigts, maintenez la prise et relâchez la gâchette pour tracer. Relâchez la prise pour terminer. Sélectionne les sorts par gestes à neuf points ou signes de la main. Par défaut : Désactivé."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -627,7 +617,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKHelp",
-          "text": "Choisissez une action et les doigts pliés, puis enregistrez. Non attribué désactive cette action."
+          "text": "Cliquez sur chaque doigt pour choisir ignoré, plié ou tendu. Gris indique ignoré, orange plié et cyan tendu. Les actions peuvent se cumuler. Par défaut : auriculaire, annulaire et majeur pliés pour saisir ; pouce tendu pour tourner, plié pour arrêter ; index plié pour attirer, tendu pour repousser. Les signes fonctionnent uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -708,6 +698,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel",
           "text": "Répulsion télékinétique"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSignHelp",
+          "text": "Cliquez sur chaque doigt pour choisir ignoré, plié ou tendu. Gris indique ignoré, orange plié et cyan tendu. Les actions peuvent se cumuler. Par défaut : auriculaire, annulaire et majeur pliés pour saisir ; pouce tendu pour tourner, plié pour arrêter ; index plié pour attirer, tendu pour repousser. Les signes fonctionnent uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé."
         }
       ]
     }

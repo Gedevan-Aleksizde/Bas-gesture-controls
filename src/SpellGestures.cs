@@ -11,6 +11,8 @@ namespace ImmersiveGestures
         public string SpellId = "";
         public string Pattern = "";
         public int Sign = -1; // -1 unassigned; 0 all fingers extended.
+        public int ExtendedSign;
+        public bool FingerRulesConfigured;
         public bool BlockNormalInput;
         public bool NormalInputConfigured;
         public SpellBinding Copy() => new SpellBinding
@@ -18,6 +20,7 @@ namespace ImmersiveGestures
             SpellId = SpellId,
             Pattern = Pattern,
             Sign = Sign,
+            ExtendedSign = ExtendedSign, FingerRulesConfigured = FingerRulesConfigured,
             BlockNormalInput = BlockNormalInput,
             NormalInputConfigured = NormalInputConfigured
         };
@@ -38,10 +41,10 @@ namespace ImmersiveGestures
                 case "Lightning": case "Thunderbolt": result.Pattern = "65138"; result.Sign = 1 << 2; break;
                 case "Gravity": result.Pattern = "9875315"; result.Sign = 0; break;
                 case SlowTime: result.Pattern = "98729"; result.Sign = 3; break;
-                case "$TKGrab": result.Sign = 0; break;
-                case "$TKSpin": result.Sign = 22; break;
-                case "$TKPull": result.Sign = 15; break;
-                case "$TKRepel": result.Sign = 23; break;
+                case "$TKGrab": result.Sign = 7; result.FingerRulesConfigured = true; break;
+                case "$TKSpin": result.Sign = 0; result.ExtendedSign = 16; result.FingerRulesConfigured = true; break;
+                case "$TKPull": result.Sign = 8; result.FingerRulesConfigured = true; break;
+                case "$TKRepel": result.Sign = 0; result.ExtendedSign = 8; result.FingerRulesConfigured = true; break;
             }
             return result;
         }
@@ -49,6 +52,12 @@ namespace ImmersiveGestures
         {
             var binding = Items.Find(b => b.SpellId == id);
             if (binding == null) { binding = Default(id); Items.Add(binding); }
+            if (Array.IndexOf(TelekinesisIds,id)>=0 && !binding.FingerRulesConfigured) {
+                int index=Array.IndexOf(TelekinesisIds,id);int[] oldDefaults={0,22,15,23};
+                if(binding.Sign==oldDefaults[index]){var defaults=Default(id);binding.Sign=defaults.Sign;binding.ExtendedSign=defaults.ExtendedSign;}
+                else binding.ExtendedSign=binding.Sign<0?0:(~binding.Sign)&31;
+                binding.FingerRulesConfigured=true;
+            }
             return binding;
         }
         public void ImportTelekinesis(Func<int, int?> legacyIndex)
@@ -59,7 +68,10 @@ namespace ImmersiveGestures
                 if (Items.Exists(b => b.SpellId == id)) continue;
                 var binding = Get(id);
                 int? index = legacyIndex(i);
-                if (index >= 0 && index <= 32) binding.Sign = index.Value - 1;
+                if (index >= 0 && index <= 32) {
+                    binding.Sign = index.Value - 1; binding.ExtendedSign = 0;
+                    binding.FingerRulesConfigured = false; Get(id);
+                }
             }
         }
         public static bool ValidPattern(string value) => value != null && value.Length <= 9
@@ -95,10 +107,12 @@ namespace ImmersiveGestures
             if (value.Pattern.Length > 0 && GestureShape.Template(value.Pattern).Length == 0) return false;
             var ids = new HashSet<string>(available, StringComparer.Ordinal);
             if (!ids.Contains(value.SpellId)) return false;
-            if (ids.Where(id => id != value.SpellId).Select(Get).Any(b =>
+            if (!value.SpellId.StartsWith("$TK", StringComparison.Ordinal) && ids.Where(id => id != value.SpellId).Select(Get).Any(b =>
                 PatternsOverlap(value.Pattern, b.Pattern) || (value.Sign >= 0 && b.Sign == value.Sign))) return false;
             var previous = Get(value.SpellId);
+            if (value.ExtendedSign < 0 || value.ExtendedSign > 31 || (Math.Max(0,value.Sign)&value.ExtendedSign)!=0) return false;
             previous.Pattern = value.Pattern; previous.Sign = value.Sign;
+            previous.ExtendedSign=value.ExtendedSign;previous.FingerRulesConfigured=value.FingerRulesConfigured;
             previous.BlockNormalInput = value.BlockNormalInput; previous.NormalInputConfigured = value.NormalInputConfigured;
             return true;
         }
@@ -141,7 +155,8 @@ namespace ImmersiveGestures
             {
                 var value = (SpellBindings)new XmlSerializer(typeof(SpellBindings)).Deserialize(stream);
                 if (value.Version != 1 || value.Items == null || value.Items.Any(b => b == null || string.IsNullOrEmpty(b.SpellId)
-                    || !ValidPattern(b.Pattern) || b.Sign < -1 || b.Sign > 31)
+                    || !ValidPattern(b.Pattern) || b.Sign < -1 || b.Sign > 31 || b.ExtendedSign<0 || b.ExtendedSign>31
+                    || (Math.Max(0,b.Sign)&b.ExtendedSign)!=0)
                     || value.Items.Select(b => b.SpellId).Distinct().Count() != value.Items.Count) throw new InvalidDataException("Invalid spell bindings");
                 return value;
             }

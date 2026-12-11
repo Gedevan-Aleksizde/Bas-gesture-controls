@@ -9,17 +9,25 @@ namespace ImmersiveGestures
         private List<IconPrimitive> primitives = new List<IconPrimitive>();
         private bool hasContent, isHand, mirrored;
         private int sign;
+        private bool ruleHand;
+        private int extended;
+        internal void HandRules(int bent,int extension,bool mirror=false)
+        {
+            if(hasContent&&isHand&&ruleHand&&sign==bent&&extended==extension&&mirrored==mirror)return;
+            hasContent=isHand=ruleHand=true;sign=bent;extended=extension;mirrored=mirror;
+            primitives=GestureIconGeometry.HandRules(bent,extension,mirror);SetVerticesDirty();
+        }
         private string path;
         internal void Pattern(string pattern)
         {
             if (hasContent && !isHand && path == pattern) return;
-            hasContent = true; isHand = false; path = pattern;
+            hasContent = true; isHand = false; ruleHand=false; path = pattern;
             primitives = GestureIconGeometry.Pattern(pattern); SetVerticesDirty();
         }
         internal void Hand(int mask, bool mirror = false)
         {
-            if (hasContent && isHand && sign == mask && mirrored == mirror) return;
-            hasContent = isHand = true; sign = mask; mirrored = mirror;
+            if (hasContent && isHand && !ruleHand && sign == mask && mirrored == mirror) return;
+            hasContent = isHand = true; ruleHand=false; sign = mask; mirrored = mirror;
             primitives = GestureIconGeometry.Hand(mask, mirror); SetVerticesDirty();
         }
         protected override void OnPopulateMesh(VertexHelper mesh)

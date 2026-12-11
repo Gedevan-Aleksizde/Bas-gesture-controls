@@ -24,16 +24,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PalmForward",
-          "text": "Palma hacia delante"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PointUp",
-          "text": "Señalar hacia arriba"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "OpenBook",
           "text": "Abrir un libro"
         },
@@ -45,7 +35,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Sin seguimiento de dedos, mantén el agarre y suelta el gatillo para dibujar. Suelta el agarre para terminar. Mantén la palma al frente o el índice hacia arriba brevemente para abrir la rueda. Los patrones y señas eligen hechizos directamente. Predeterminado: Palma hacia delante."
+          "text": "Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado. Sin seguimiento de dedos, mantén el agarre y suelta el gatillo para dibujar. Suelta el agarre para terminar. Selecciona hechizos con gestos de nueve puntos o señas. Predeterminado: Desactivado."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -627,7 +617,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKHelp",
-          "text": "Elige una acción y los dedos doblados y guarda. Sin asignar desactiva la acción."
+          "text": "Pulsa cada dedo para alternar ignorado, doblado y extendido. Gris indica ignorado, naranja doblado y cian extendido. Las acciones pueden coincidir. Por defecto: dobla meñique, anular y medio para agarrar; extiende el pulgar para girar y dóblalo para parar; dobla el índice para atraer y extiéndelo para repeler. Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -708,6 +698,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel",
           "text": "Repulsión telequinética"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSignHelp",
+          "text": "Pulsa cada dedo para alternar ignorado, doblado y extendido. Gris indica ignorado, naranja doblado y cian extendido. Las acciones pueden coincidir. Por defecto: dobla meñique, anular y medio para agarrar; extiende el pulgar para girar y dóblalo para parar; dobla el índice para atraer y extiéndelo para repeler. Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado."
         }
       ]
     }

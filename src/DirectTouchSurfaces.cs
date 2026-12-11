@@ -108,6 +108,9 @@ namespace ImmersiveGestures
                 (editor != null && canvas.transform.IsChildOf(editor))) Add(canvas);
         }
         internal static IReadOnlyList<Transform> Roots => driver != null ? driver.roots : empty;
+        // Suppress gesture acquisition on approach without owning native UI input early.
+        internal static bool BlocksGestures => TouchHandPolicy.InGameplay && GestureScript.MenuInput == MenuInteraction.Touch
+            && (Roots.Count > 0 || MenubookTouch.Active);
         private static readonly Transform[] empty = new Transform[0];
         private static readonly Side[] sides = { Side.Left, Side.Right };
         internal static Side PointerHand => GameManager.options != null ? GameManager.options.uiPointerHand : Pointer.activeSide;

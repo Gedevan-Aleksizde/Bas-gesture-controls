@@ -24,16 +24,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PalmForward",
-          "text": "손바닥을 앞으로"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PointUp",
-          "text": "검지를 위로"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "OpenBook",
           "text": "책 펼치기"
         },
@@ -45,7 +35,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "손 모양은 손가락 추적이 활성화된 Valve Index 또는 Steam Frame 호환 컨트롤러에서만 작동합니다. 손가락 추적이 없으면 그립을 누르고 트리거를 놓은 채 그립니다. 그립을 놓으면 완료됩니다. 손바닥을 앞으로 또는 검지를 위로 향하고 잠시 유지하면 휠이 열립니다. 패턴과 손 모양은 마법을 직접 선택합니다. 기본값은 손바닥을 앞으로입니다."
+          "text": "손 모양은 손가락 추적이 활성화된 Valve Index 또는 Steam Frame 호환 컨트롤러에서만 작동합니다. 손가락 추적이 없으면 그립을 누르고 트리거를 놓은 채 그립니다. 그립을 놓으면 완료됩니다. 9점 제스처나 손 모양으로 마법을 선택합니다. 기본값은 비활성입니다."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -627,7 +617,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKHelp",
-          "text": "동작과 구부릴 손가락을 선택하고 저장하세요. 미지정은 동작을 비활성화합니다."
+          "text": "손가락을 눌러 무관·굽힘·펴기를 전환합니다. 회색은 무관, 주황은 굽힘, 하늘색은 펴기입니다. 여러 동작을 동시에 사용할 수 있습니다. 기본은 소지·약지·중지를 굽혀 잡기, 엄지를 펴서 회전하고 굽혀 정지, 검지를 굽혀 당기고 펴서 밀기입니다. 손 모양은 손가락 추적이 활성화된 Valve Index 또는 Steam Frame 호환 컨트롤러에서만 작동합니다."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -708,6 +698,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel",
           "text": "염력 밀기"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSignHelp",
+          "text": "손가락을 눌러 무관·굽힘·펴기를 전환합니다. 회색은 무관, 주황은 굽힘, 하늘색은 펴기입니다. 여러 동작을 동시에 사용할 수 있습니다. 기본은 소지·약지·중지를 굽혀 잡기, 엄지를 펴서 회전하고 굽혀 정지, 검지를 굽혀 당기고 펴서 밀기입니다. 손 모양은 손가락 추적이 활성화된 Valve Index 또는 Steam Frame 호환 컨트롤러에서만 작동합니다."
         }
       ]
     }

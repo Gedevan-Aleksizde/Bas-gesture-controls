@@ -268,22 +268,22 @@ internal static partial class GestureTests
             int[] previous = { 1, 32, 0, 24 };
             store.ImportTelekinesis(i => previous[i]);
             Check(store.Get("$TKGrab").Sign == -1, "Saved unassignment overwritten by legacy option");
-            Check(store.Get("$TKSpin").Sign == 31 && store.Get("$TKPull").Sign == -1 && store.Get("$TKRepel").Sign == 23, "Old choice indices lost");
+            Check(store.Get("$TKSpin").Sign == 31 && store.Get("$TKPull").Sign == -1 && store.Get("$TKRepel").Sign == 0 && store.Get("$TKRepel").ExtendedSign == 8, "Old choice indices not migrated");
             store.ImportTelekinesis(i => 1);
             Check(store.Get("$TKSpin").Sign == 31, "Old options overwrote editor assignment on restart");
             var defaults = new SpellBindings(); defaults.ImportTelekinesis(i => i == 0 ? (int?)99 : null);
-            Check(SpellBindings.TelekinesisIds.Select(id => defaults.Get(id).Sign).SequenceEqual(new[] { 0, 22, 15, 23 }), "Invalid or missing legacy value changed defaults");
+            Check(SpellBindings.TelekinesisIds.Select(id => defaults.Get(id).Sign).SequenceEqual(new[] { 7, 0, 8, 0 }), "Invalid or missing legacy value changed defaults");
         });
         Test("TK editor rejects overlapping operations without conflicting with magic signs", () =>
         {
             var store = new SpellBindings(); store.ImportTelekinesis(i => null);
             var binding = store.Get("$TKSpin").Copy(); binding.Sign = 0;
-            Check(!store.Assign(binding, SpellBindings.TelekinesisIds), "Duplicate TK action accepted");
+            Check(store.Assign(binding, SpellBindings.TelekinesisIds), "Overlapping TK action rejected");
             binding.Sign = 8;
             Check(store.Assign(binding, SpellBindings.TelekinesisIds), "TK cannot share a sign with Fire in a different context");
             binding.Sign = -1;
             Check(store.Assign(binding, SpellBindings.TelekinesisIds) && store.Match(null, 22, SpellBindings.TelekinesisIds) == null, "Unassigned action still matches");
-            binding.Sign = 31;
+            binding.Sign = 31; binding.ExtendedSign=0;
             Check(store.Assign(binding, SpellBindings.TelekinesisIds) && store.Match(null, 31, SpellBindings.TelekinesisIds) == "$TKSpin", "Five-finger editing did not reach matcher");
         });
         Test("Default spell patterns and signs follow AI requirements", () =>
@@ -400,7 +400,7 @@ internal static partial class GestureTests
             try
             {
                 var store = new SpellBindings(); var fire = store.Get("Fire"); fire.Pattern = ""; fire.Sign = -1;
-                store.ImportTelekinesis(i => null); store.Get("$TKSpin").Sign = 31; store.Get("$TKGrab").Sign = -1;
+                store.ImportTelekinesis(i => null); store.Get("$TKSpin").Sign = 31; store.Get("$TKSpin").ExtendedSign=0; store.Get("$TKGrab").Sign = -1;
                 store.ImportTelekinesisNormalInputs(i => i == 0 ? (int?)1 : 0);
                 store.Save(path);
                 var loaded = SpellBindings.Load(path);

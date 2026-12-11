@@ -60,6 +60,9 @@ internal static partial class ApiContractTests
         var hooks = plugin.GetType("ImmersiveGestures.InputHooks", true);
         var runtime = plugin.GetType("ImmersiveGestures.GestureRuntime", true);
         Check(References(runtime.GetMethod("SpellSignContext", hidden)).Any(m => m.DeclaringType == touch && m.Name == "get_Active"), "Touch UI does not reserve the trigger for a hand sign");
+        foreach (string method in new[] { "SpellSignContext", "SpellPatternContext" })
+            Check(References(runtime.GetMethod(method, hidden)).Any(m => m.Name == "get_BlocksGestures"), "UI approach guards " + method);
+        Check(References(runtime.GetMethod("UpdateDirectSpells", hidden)).Any(m => m.DeclaringType.Name == "GestureRearmGate" && m.Name == "Step"), "Gameplay requires pose release after UI interaction");
         var context = plugin.GetType("ImmersiveGestures.MenuTouchContext", true);
         var cleanup = References(context.GetMethod("Disable", staticHidden)).ToArray();
         foreach (string method in new[] { "Shutdown", "Clear", "StopTracking", "Reset", "Disable" })

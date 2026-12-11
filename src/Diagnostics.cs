@@ -48,9 +48,6 @@ namespace ImmersiveGestures
                 + " indexUp=" + F(hand.IndexDirection.Y)
                 + " armDirection=" + F(hand.ArmDirection.X) + "," + F(hand.ArmDirection.Y) + "," + F(hand.ArmDirection.Z)
                 + " curls=" + F(hand.Thumb) + "," + F(hand.Index) + "," + F(hand.Middle) + "," + F(hand.Ring) + "," + F(hand.Little)
-                + " wheelMode=" + mode + " pose=" + Poses.Wheel(hand, mode, wheels[index].Progress > 0)
-                + " wheelProgress=" + F(wheels[index].Progress)
-                + " hold=" + wheels[index].Active + " owned=" + ownedWheel[index]
                 + " selector=" + (wheel && wheel.selectorActive)
                 + " grabbed=" + (ragdoll && ragdoll.grabbedHandle)
                 + " climbing=" + (ragdoll && ragdoll.climb.isGripping)

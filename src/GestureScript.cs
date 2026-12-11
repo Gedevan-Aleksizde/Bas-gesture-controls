@@ -61,9 +61,6 @@ namespace ImmersiveGestures
 
     public sealed partial class GestureRuntime : ThunderBehaviour
     {
-        private readonly WheelGesture[] wheels = { new WheelGesture(), new WheelGesture() };
-        private readonly bool[] ownedWheel = new bool[2];
-        private readonly int[] previousMode = { -1, -1 };
         private readonly BookGesture book = new BookGesture();
         private readonly SwipeGesture swipe = new SwipeGesture();
         private Player previousPlayer;
@@ -141,55 +138,17 @@ namespace ImmersiveGestures
                 SetPreview(false);
                 menuShown = UIPlayerMenu.instance.IsShownToPlayer;
             }
-            bool blocked = menuShown || book.Preview || SpellPanelOpen || MenubookTouch.Active;
+            bool blocked = menuShown || book.Preview || SpellPanelOpen || DirectTouchSurfaces.BlocksGestures;
             UpdateTelekinesis(Side.Left, blocked, dt);
             UpdateTelekinesis(Side.Right, blocked, dt);
             // TK acquisition takes priority over an identical spell sign.
             left = Sample(Side.Left); right = Sample(Side.Right);
-            UpdateWheel(Side.Left, left, GestureScript.LeftWheel, blocked || TelekinesisClaims(Side.Left), dt);
-            UpdateWheel(Side.Right, right, GestureScript.RightWheel, blocked || TelekinesisClaims(Side.Right), dt);
             UpdateDirectSpells(Side.Left, left, GestureScript.LeftWheel, blocked || TelekinesisClaims(Side.Left), dt);
             blocked |= UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer;
             UpdateDirectSpells(Side.Right, right, GestureScript.RightWheel, blocked || TelekinesisClaims(Side.Right), dt);
             UpdateTelekinesisFingers(Side.Left, blocked);
             UpdateTelekinesisFingers(Side.Right, blocked);
         }
-
-        private void UpdateWheel(Side side, HandSample sample, int mode, bool blocked, float dt)
-        {
-            int index = side == Side.Left ? 0 : 1;
-            if (mode != previousMode[index])
-            {
-                ReleaseWheel(side, index);
-                wheels[index].Reset();
-                previousMode[index] = mode;
-            }
-            Pointer pointer = Pointer.GetPointer(side);
-            bool valid = (mode == 1 || mode == 2) && sample.Available && !blocked && !SpellSelectionBlocked(side) && !(pointer && pointer.isPointingUI);
-            if (!valid)
-            {
-                wheels[index].Reset(); ReleaseWheel(side, index); return;
-            }
-            bool active = wheels[index].Step(sample, mode, dt);
-            if (active)
-            {
-                WheelMenuSpell wheel = WheelMenuSpell.GetSide(side);
-                if (wheel && !wheel.selectorActive)
-                    ownedWheel[index] = PlayerControl.local.SpellSelection(side, true) && wheel.selectorActive;
-            }
-            else ReleaseWheel(side, index);
-        }
-
-        private void ReleaseWheel(Side side, int index)
-        {
-            if (!ownedWheel[index]) return;
-            // Only close the exact feature this mod opened. Hide bypasses input suppression.
-            WheelMenuSpell wheel = WheelMenuSpell.GetSide(side);
-            if (wheel && wheel.selectorActive) wheel.Hide();
-            ownedWheel[index] = false;
-        }
-
-        internal bool OwnsWheel(Side side) => ownedWheel[side == Side.Left ? 0 : 1];
 
         internal static HandSample Sample(Side side, bool fingertip = false)
         {
@@ -275,11 +234,6 @@ namespace ImmersiveGestures
         internal void ResetState(bool resetUI = true)
         {
             MenubookTouch.Release(); TouchRipple.Clear();
-            for (int i = 0; i < 2; i++)
-            {
-                ReleaseWheel(i == 0 ? Side.Left : Side.Right, i);
-                wheels[i].Reset(); previousMode[i] = -1;
-            }
             book.Reset(); swipe.Reset(); ResetDirectSpells(); ResetTelekinesis();
             spellBookArbitration.Reset();
             foreach (TrackedTelekinesisFingers fingers in tkFingerRendering) fingers.Reset();

@@ -24,28 +24,18 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PalmForward",
-          "text": "手のひらを前方へ"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PointUp",
-          "text": "人差し指を上方へ"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "OpenBook",
           "text": "本の開閉"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Swipe",
-          "text": "スワイプスワイプ"
+          "text": "スワイプ"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "「ハンドサイン」は指トラッキング可能な、Valve IndexまたはSteam Frame互換コントローラーを使用する環境でのみ動作します。「ジェスチャー」は人差し指で特定の軌跡を描くことで発動します、指トラッキング非対応環境では、グリップを握り、トリガーを離しながら描き、グリップを離すと確定します。手のひらを前方へ向けるか、人差し指を上へ向けた姿勢を少し維持すると展開します。デフォルトは「手のひらを前方へ」です。"
+          "text": "「ハンドサイン」は指トラッキング可能な、Valve IndexまたはSteam Frame互換コントローラーを使用する環境でのみ動作します。「ジェスチャー」は人差し指で特定の軌跡を描くことで発動します、指トラッキング非対応環境では、グリップを握り、トリガーを離しながら描き、グリップを離すと確定します。デフォルトは「無効」です。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -627,7 +617,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKHelp",
-          "text": "操作を選び、曲げる指を指定して保存します。未割り当てで無効にできます。"
+          "text": "指トラッキングが可能なValve IndexまたはSteam Frame互換コントローラーでのみ動作します。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -708,6 +698,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel",
           "text": "念動力の排斥"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSignHelp",
+          "text": "指を押すと無関係・屈曲・伸展を切り替えます。灰色は無関係、オレンジは屈曲、水色は伸展です。条件は重複でき、複数操作が同時に動作します。初期設定は小指・薬指・中指の屈曲で掴み、親指の伸展で回転・屈曲で停止、人差し指の屈曲で引き寄せ・伸展で排斥です。 ハンドサインはValve IndexまたはSteam Frame互換コントローラーで指追跡が有効な場合のみ動作します。"
         }
       ]
     }

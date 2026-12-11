@@ -24,16 +24,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PalmForward",
-          "text": "Palmo in avanti"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PointUp",
-          "text": "Indicare verso l’alto"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "OpenBook",
           "text": "Aprire un libro"
         },
@@ -45,7 +35,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Senza tracciamento delle dita, tieni la presa e rilascia il grilletto per disegnare. Rilascia la presa per finire. Tieni il palmo in avanti o l’indice in alto brevemente per aprire la ruota. Schemi e segni selezionano direttamente gli incantesimi. Predefinito: Palmo in avanti."
+          "text": "I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo. Senza tracciamento delle dita, tieni la presa e rilascia il grilletto per disegnare. Rilascia la presa per finire. Seleziona incantesimi con gesti a nove punti o segni delle mani. Predefinito: Disattivato."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -627,7 +617,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKHelp",
-          "text": "Seleziona azione e dita piegate, poi salva. Non assegnato disattiva l’azione."
+          "text": "Premi un dito per alternare ignorato, piegato ed esteso. Grigio indica ignorato, arancione piegato, ciano esteso. Le azioni possono sovrapporsi. Predefinito: mignolo, anulare e medio piegati per afferrare; pollice esteso per ruotare, piegato per fermare; indice piegato per attirare, esteso per respingere. I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -708,6 +698,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel",
           "text": "Repulsione telecinetica"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSignHelp",
+          "text": "Premi un dito per alternare ignorato, piegato ed esteso. Grigio indica ignorato, arancione piegato, ciano esteso. Le azioni possono sovrapporsi. Predefinito: mignolo, anulare e medio piegati per afferrare; pollice esteso per ruotare, piegato per fermare; indice piegato per attirare, esteso per respingere. I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo."
         }
       ]
     }

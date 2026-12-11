@@ -19,6 +19,14 @@ namespace ImmersiveGestures
                     var option = field.GetCustomAttribute<ModOption>();
                     if (option == null || (option.nameLocalizationId != "ImmersiveGesturesOpt.Method" && option.nameLocalizationId != "ImmersiveGesturesOpt.Block")) continue;
                     if (GameManager.options.TryGetModOptionParameter(mod.folderName, option.name, out _, true)) continue;
+                    if (field.Name == "LeftWheel" || field.Name == "RightWheel")
+                    {
+                        string key = field.Name == "LeftWheel" ? "Left wheel gesture" : "Right wheel gesture";
+                        int selected = GameManager.options.TryGetModOptionParameter(mod.folderName, key, out int oldIndex, true)
+                            ? SelectionIndex(oldIndex) : 0;
+                        var choices = WheelValues(); field.SetValue(null, choices[selected].value);
+                        GameManager.options.SetModOption(mod.folderName, option.name, selected, true); continue;
+                    }
                     string legacy = option.nameLocalizationId == "ImmersiveGesturesOpt.Method" ? "Gesture" : "Normal input";
                     if (!GameManager.options.TryGetModOptionParameter(mod.folderName, legacy, out int index, true)
                         && !(legacy == "Normal input" && GameManager.options.TryGetModOptionParameter(mod.folderName, "Disable normal input", out index, true))) continue;

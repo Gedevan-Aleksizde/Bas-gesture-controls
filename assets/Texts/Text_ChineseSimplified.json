@@ -24,16 +24,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PalmForward",
-          "text": "手掌朝前"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PointUp",
-          "text": "食指朝上"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "OpenBook",
           "text": "翻开书本"
         },
@@ -45,7 +35,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 无手指追踪时，按住握持键并松开扳机绘制，松开握持键完成。 手掌朝前或食指朝上保持片刻以打开轮盘。轨迹和手指姿势可直接选择魔法。默认为手掌朝前。"
+          "text": "手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。 无手指追踪时，按住握持键并松开扳机绘制，松开握持键完成。 通过九点手势或手指姿势选择魔法。默认为禁用。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -627,7 +617,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKHelp",
-          "text": "选择操作和弯曲的手指，然后保存。未分配将禁用该操作。"
+          "text": "点击手指切换忽略、弯曲和伸直。灰色为忽略，橙色为弯曲，青色为伸直。条件可重叠，多个操作可同时生效。默认弯曲小指、无名指和中指抓取；伸直拇指旋转，弯曲停止；弯曲食指拉近，伸直推远。 手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -708,6 +698,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel",
           "text": "念力推远"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSignHelp",
+          "text": "点击手指切换忽略、弯曲和伸直。灰色为忽略，橙色为弯曲，青色为伸直。条件可重叠，多个操作可同时生效。默认弯曲小指、无名指和中指抓取；伸直拇指旋转，弯曲停止；弯曲食指拉近，伸直推远。 手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
         }
       ]
     }

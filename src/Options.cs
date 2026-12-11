@@ -5,9 +5,9 @@ namespace ImmersiveGestures
     public partial class GestureScript
     {
         [ModOptionCategory("Left spell wheel", 0, "ImmersiveGesturesOptCat.LeftWheel")]
-        [ModOption(name = "Left wheel gesture", nameLocalizationId = "ImmersiveGesturesOpt.Method", valueSourceName = nameof(WheelValues), defaultValueIndex = 1, order = 0)]
+        [ModOption(name = "Left spell selection", nameLocalizationId = "ImmersiveGesturesOpt.Method", valueSourceName = nameof(WheelValues), defaultValueIndex = 0, order = 0)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Wheel_desc")]
-        public static int LeftWheel = 1;
+        public static int LeftWheel = 0;
 
         [ModOptionCategory("Left spell wheel", 0, "ImmersiveGesturesOptCat.LeftWheel")]
         [ModOption(name = "Left wheel normal input", nameLocalizationId = "ImmersiveGesturesOpt.Block", valueSourceName = nameof(NormalInputValues), defaultValueIndex = 0, order = 1)]
@@ -15,9 +15,9 @@ namespace ImmersiveGestures
         public static bool BlockLeftWheel;
 
         [ModOptionCategory("Right spell wheel", 1, "ImmersiveGesturesOptCat.RightWheel")]
-        [ModOption(name = "Right wheel gesture", nameLocalizationId = "ImmersiveGesturesOpt.Method", valueSourceName = nameof(WheelValues), defaultValueIndex = 1, order = 0)]
+        [ModOption(name = "Right spell selection", nameLocalizationId = "ImmersiveGesturesOpt.Method", valueSourceName = nameof(WheelValues), defaultValueIndex = 0, order = 0)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Wheel_desc")]
-        public static int RightWheel = 1;
+        public static int RightWheel = 0;
 
         [ModOptionCategory("Right spell wheel", 1, "ImmersiveGesturesOptCat.RightWheel")]
         [ModOption(name = "Right wheel normal input", nameLocalizationId = "ImmersiveGesturesOpt.Block", valueSourceName = nameof(NormalInputValues), defaultValueIndex = 0, order = 1)]
@@ -52,19 +52,19 @@ namespace ImmersiveGestures
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.UseSigns_desc")]
         public static bool UseSigns = true;
 
-        public static int TKGrab = 0;
+        public static int TKGrab = 7;
 
         public static bool BlockTKGrab;
 
-        public static int TKSpin = 22;
+        public static int TKSpin = 0;
 
         public static bool BlockTKSpin;
 
-        public static int TKPull = 15;
+        public static int TKPull = 8;
 
         public static bool BlockTKPull;
 
-        public static int TKRepel = 23;
+        public static int TKRepel = 0;
 
         public static bool BlockTKRepel;
 
@@ -95,7 +95,8 @@ namespace ImmersiveGestures
         public static ModOptionInt[] OpenValues() => new[] { Choice("Open", 0) };
         public static bool DirectEnabled(int mode) => mode == 3 ? UsePatterns : mode == 4 && UseSigns;
         public static bool DirectInputAllowed(int mode, bool supported, bool disabled) => mode == 3 || (mode == 4 && supported && !disabled);
-        public static bool WheelInputBlocked(int mode, bool block) => block && (mode == 1 || mode == 2 || DirectEnabled(mode));
+        public static bool WheelInputBlocked(int mode, bool block) => block && DirectEnabled(mode);
+        internal static int SelectionIndex(int mode) => mode == 3 ? 1 : mode == 4 ? 2 : 0;
         public static ModOptionBool[] EnabledValues() => new[]
         {
             new ModOptionBool("Disabled", "ImmersiveGesturesOpt.Disabled", false),
@@ -108,7 +109,7 @@ namespace ImmersiveGestures
             for (int i = 0; i < 32; i++) values[i + 1] = new ModOptionInt(SpellBindings.SignText(i), "ImmersiveGesturesOpt.Sign" + i, i);
             return values;
         }
-        public static ModOptionInt[] WheelValues() => new[] { Choice("Disabled", 0), Choice("PalmForward", 1), Choice("PointUp", 2), Choice("Pattern", 3), Choice("HandSign", 4) };
+        public static ModOptionInt[] WheelValues() => new[] { Choice("Disabled", 0), Choice("Pattern", 3), Choice("HandSign", 4) };
         public static ModOptionInt[] BookValues() => new[] { Choice("Disabled", 0), Choice("OpenBook", 1), Choice("Swipe", 2) };
         // Keep existing bool fields and false/true mapping so saved settings retain their meaning.
         public static ModOptionBool[] NormalInputValues() => new[]

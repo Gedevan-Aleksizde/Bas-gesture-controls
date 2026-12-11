@@ -27,7 +27,7 @@ namespace ImmersiveGestures
 
     public sealed partial class GestureRuntime
     {
-        private readonly FixedGridTrace[] spellTraces = { new FixedGridTrace(), new FixedGridTrace() };
+        private readonly FixedGridTrace[] spellTraces = { new FixedGridTrace(true), new FixedGridTrace(true) };
         private readonly HandSignGesture[] spellSigns = { new HandSignGesture(), new HandSignGesture() };
         private readonly Transform[] spellPlanes = new Transform[2];
         private readonly SwipeTrail[] spellTrails = new SwipeTrail[2];
@@ -35,6 +35,7 @@ namespace ImmersiveGestures
         private SpellBindings spellBindings;
         private SpellGesturePanel spellPanel;
         private readonly int[] directMode = { -1, -1 };
+        private readonly GestureRearmGate[] spellRearm = { new GestureRearmGate(), new GestureRearmGate() };
         private int lastPowerFrame = -1;
         internal static bool CanUseUI => GestureScript.Running && GestureScript.Runtime && !GestureScript.Runtime.failed
             && PlayerControl.local && PlayerControl.userPresence && !PlayerControl.systemMenuActive;
@@ -82,6 +83,9 @@ namespace ImmersiveGestures
         private void UpdateDirectSpells(Side side, HandSample hand, int mode, bool blocked, float dt)
         {
             int index = side == Side.Left ? 0 : 1;
+            bool inputPose = mode == 3 ? PatternPointing(Sample(side, true), side)
+                : mode == 4 && HandSignGesture.CanRecognize(hand, PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking);
+            blocked |= !spellRearm[index].Step(DirectTouchSurfaces.BlocksGestures || SpellPanelOpen, inputPose);
             spellFeedback[index]?.Tick();
             if (directMode[index] != mode) { ResetDirectSpell(index); directMode[index] = mode; }
             if (chargingControls[index] != null && !OwnsSpellCharge(side)) ReleaseSpellCharge(index);
@@ -116,7 +120,7 @@ namespace ImmersiveGestures
                     }
                     Quaternion rotation = Quaternion.LookRotation(forward.normalized, Vector3.up);
 
-                    spellPlanes[index].SetPositionAndRotation(head.position + forward.normalized * .35f + Vector3.down * .25f, rotation);
+                    spellPlanes[index].SetPositionAndRotation(playerHand.ragdollHand.fingerIndex.tip.position, rotation);
                     spellPlanes[index].localScale = Vector3.one;
                 }
                 if (spellPlanes[index])
@@ -160,7 +164,8 @@ namespace ImmersiveGestures
         internal bool SpellSignContext(Side side)
         {
             int mode = side == Side.Left ? GestureScript.LeftWheel : GestureScript.RightWheel;
-            if (!CanRun || mode != 4 || !GestureScript.UseSigns || SpellPanelOpen || book.Preview || MenubookTouch.Active || TelekinesisClaims(side)
+            if (!CanRun || mode != 4 || !GestureScript.UseSigns || SpellPanelOpen || book.Preview || MenubookTouch.Active
+                || DirectTouchSurfaces.BlocksGestures || spellRearm[side == Side.Left ? 0 : 1].NeedsRelease || TelekinesisClaims(side)
                 || (UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer)) return false;
             if (SpellSelectionBlocked(side) && !OwnsSpellCharge(side)) return false;
             if (!HandSignGesture.CanRecognize(Sample(side), PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking)) return false;

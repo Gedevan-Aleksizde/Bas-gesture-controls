@@ -24,16 +24,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PalmForward",
-          "text": "Palma para a frente"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "PointUp",
-          "text": "Apontar para cima"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "OpenBook",
           "text": "Abrir um livro"
         },
@@ -45,7 +35,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel_desc",
-          "text": "Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Sem rastreamento de dedos, segure o botão de agarre e solte o gatilho para desenhar. Solte o agarre para concluir. Mantenha a palma para a frente ou o indicador para cima brevemente para abrir a roda. Padrões e sinais selecionam magias diretamente. Padrão: Palma para a frente."
+          "text": "Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado. Sem rastreamento de dedos, segure o botão de agarre e solte o gatilho para desenhar. Solte o agarre para concluir. Seleciona magias com gestos de nove pontos ou sinais. Padrão: Desativado."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -627,7 +617,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKHelp",
-          "text": "Escolha uma ação e os dedos dobrados e salve. Não atribuído desativa a ação."
+          "text": "Clique nos dedos para alternar ignorado, dobrado e estendido. Cinza indica ignorado, laranja dobrado e ciano estendido. As ações podem ocorrer juntas. Padrão: dobre mínimo, anelar e médio para agarrar; estenda o polegar para girar e dobre para parar; dobre o indicador para puxar e estenda para repelir. Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -708,6 +698,11 @@
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKRepel",
           "text": "Repelir por telecinese"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TKSignHelp",
+          "text": "Clique nos dedos para alternar ignorado, dobrado e estendido. Cinza indica ignorado, laranja dobrado e ciano estendido. As ações podem ocorrer juntas. Padrão: dobre mínimo, anelar e médio para agarrar; estenda o polegar para girar e dobre para parar; dobre o indicador para puxar e estenda para repelir. Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado."
         }
       ]
     }

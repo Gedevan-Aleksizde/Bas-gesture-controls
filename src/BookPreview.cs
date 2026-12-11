@@ -38,6 +38,7 @@ namespace ImmersiveGestures
                 if (levels.Length > 0) foreach (var renderer in levels[0].renderers) excluded.Remove(renderer);
             }
             int count = 0;
+            Bounds bounds = default;
             foreach (var source in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
                 var renderer = source.GetComponent<MeshRenderer>();
@@ -48,6 +49,29 @@ namespace ImmersiveGestures
                 visual.sharedMaterials = renderer.sharedMaterials;
                 visual.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 visual.receiveShadows = false; count++;
+                Bounds meshBounds = source.sharedMesh.bounds;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    Vector3 point = meshBounds.center + Vector3.Scale(meshBounds.extents,
+                        new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1));
+                    point = root.transform.InverseTransformPoint(target.TransformPoint(point));
+                    if (count == 1 && corner == 0) bounds = new Bounds(point, Vector3.zero);
+                    else bounds.Encapsulate(point);
+                }
+            }
+            if (count > 0)
+            {
+                // Native item axes need not match the horizontal gesture plane.
+                Vector3 size = bounds.size;
+                int thin = size.x <= size.y && size.x <= size.z ? 0 : size.y <= size.z ? 1 : 2;
+                int length = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+                if (length != thin)
+                {
+                    Vector3[] axes = { Vector3.right, Vector3.up, Vector3.forward };
+                    Quaternion alignment = Quaternion.Inverse(Quaternion.LookRotation(axes[length], axes[thin]));
+                    model.localRotation = alignment;
+                    model.localPosition = -(alignment * bounds.center);
+                }
             }
             if (count == 0) { root.SetActive(false); Debug.LogError("[ImmersiveGestures] Native book has no usable static mesh: " + Address); }
         }

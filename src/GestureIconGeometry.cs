@@ -15,6 +15,17 @@ namespace ImmersiveGestures
     // Unit-square geometry shared by list thumbnails and the editable hand.
     public static class GestureIconGeometry
     {
+        public static List<IconPrimitive> HandRules(int bent,int extended,bool mirror=false)
+        {
+            if(bent==0&&extended==0)return Hand(-1,mirror);
+            var result=Hand(bent,mirror);
+            if(bent<0)return result;
+            for(int i=0;i<result.Count;i++) {
+                var p=result[i];
+                if(p.Finger>0 && ((bent|extended)&(1<<(p.Finger-1)))==0){p.Tone=1;result[i]=p;}
+            }
+            return result;
+        }
         private static void Line(List<IconPrimitive> result, V3 a, V3 b, float width, int tone, int finger = -1)
         { result.Add(new IconPrimitive { Kind = IconPrimitiveKind.Line, A = a, B = b, Width = width, Tone = tone, Finger = finger }); }
         private static void Disc(List<IconPrimitive> result, V3 center, float radius, int tone, int finger = -1)

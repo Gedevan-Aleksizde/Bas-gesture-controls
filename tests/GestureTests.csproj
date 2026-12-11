@@ -11,6 +11,7 @@
     <Compile Include="../src/SpellGestures.cs" Link="SpellGestures.cs" />
     <Compile Include="../src/GestureShape.cs" Link="GestureShape.cs" />
     <Compile Include="../src/FixedGridTrace.cs" />
+    <Compile Include="../src/GestureRearmGate.cs" />
     <Compile Include="../src/GestureLinePath.cs" Link="GestureLinePath.cs" />
     <Compile Include="../src/SpellBookArbitration.cs" Link="SpellBookArbitration.cs" />
     <Compile Include="../src/GestureIconGeometry.cs" Link="GestureIconGeometry.cs" />

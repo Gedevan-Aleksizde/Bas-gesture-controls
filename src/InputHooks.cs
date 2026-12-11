@@ -118,8 +118,7 @@ namespace ImmersiveGestures
             if (inputDepth == 0 || !GestureRuntime.CanRun) return true;
             int mode = side == Side.Left ? GestureScript.LeftWheel : GestureScript.RightWheel;
             bool block = side == Side.Left ? GestureScript.BlockLeftWheel : GestureScript.BlockRightWheel;
-            bool owns = GestureScript.Runtime && GestureScript.Runtime.OwnsWheel(side);
-            if (GestureScript.WheelInputBlocked(mode, block) || (!active && owns)) { __result = false; return false; }
+            if (GestureScript.WheelInputBlocked(mode, block)) { __result = false; return false; }
             return true;
         }
         private static bool MenuPrefix(Transform parentObject)

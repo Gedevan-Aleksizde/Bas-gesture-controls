@@ -76,6 +76,9 @@ namespace ImmersiveGestures
         internal Transform TouchRoot => root ? root.transform : null;
         private readonly GestureRuntime runtime;
         private readonly FixedGridTrace[] traces = { new FixedGridTrace(), new FixedGridTrace() };
+        private readonly float[,] tkPracticeTime=new float[2,4];
+        private readonly HashSet<string> tkPracticeMatches=new HashSet<string>();
+        private readonly HashSet<string> tkNextMatches=new HashSet<string>();
         private readonly SwipeTrail[] recordingTrails = new SwipeTrail[2];
         private readonly HandSignGesture[] signs = { new HandSignGesture(), new HandSignGesture() };
         private GameObject root, grid;
@@ -174,14 +177,14 @@ namespace ImmersiveGestures
                 colors.highlightedColor = new Color(.3f, .9f, 1, .18f); colors.pressedColor = new Color(.3f, .9f, 1, .35f); button.colors = colors;
                 fingerButtons.Add(button);
             }
-            openHandButton = SpellUI.Button(rect, "", new Vector2(85, -205), new Vector2(65, 48), () => { if (!practice && draft != null && signMode) { draft.Sign = 0; RefreshDraft(); } });
+            openHandButton = SpellUI.Button(rect, "", new Vector2(85, -205), new Vector2(65, 48), () => { if (!practice && draft != null && signMode) { draft.Sign = 0; if(telekinesis){draft.ExtendedSign=31;draft.FingerRulesConfigured=true;} RefreshDraft(); } });
             SpellUI.Icon(openHandButton.transform, Vector2.zero, new Vector2(44, 44)).Hand(0);
             SpellUI.Button(rect, SpellText.Get("Unassigned"), new Vector2(255, -205), new Vector2(230, 48), Clear);
             SpellUI.Button(rect, SpellText.Get("Record"), new Vector2(445, -205), new Vector2(140, 48), () =>
             {
                 if (!RecordingInputAllowed)
                 { ShowStatus(SpellText.Get("TrackingRequired")); return; }
-                recording = !recording; ResetRecognition(); ShowStatus(SpellText.Get(signMode ? "SignHelp" : "PatternHelp"));
+                recording = !recording; ResetRecognition(); ShowStatus(SpellText.Get(telekinesis ? "TKSignHelp" : signMode ? "SignHelp" : "PatternHelp"));
             });
             var save = SpellUI.Button(rect, SpellText.Get(telekinesis ? "Save" : "SaveOnly"), new Vector2(155, -265), new Vector2(170, 48), Save); save.interactable = !practice;
             var reset = SpellUI.Button(rect, SpellText.Get("Defaults"), new Vector2(365, -265), new Vector2(240, 48), () =>
@@ -231,7 +234,7 @@ namespace ImmersiveGestures
             int mode = signMode ? 4 : 3;
             if (side == Side.Left) GestureScript.LeftWheel = mode; else GestureScript.RightWheel = mode;
             if (signMode) GestureScript.UseSigns = true; else GestureScript.UsePatterns = true;
-            GameManager.options.SetModOption(mod.folderName, side == Side.Left ? "Left wheel gesture" : "Right wheel gesture", mode, true);
+            GameManager.options.SetModOption(mod.folderName, side == Side.Left ? "Left spell selection" : "Right spell selection", GestureScript.SelectionIndex(mode), true);
             GameManager.options.SetModOption(mod.folderName, signMode ? "Use individual hand signs" : "Use individual gestures", 1, true);
             ShowStatus(SpellText.Get("Applied"));
         }
@@ -248,7 +251,7 @@ namespace ImmersiveGestures
                 }
             foreach (var icon in new[] { leftModeIcon, rightModeIcon })
                 if (icon) { if (signMode) icon.Hand(8); else icon.Pattern("81238"); }
-            ShowStatus(SpellText.Get(sign ? "SignHelp" : "PatternHelp"));
+            ShowStatus(SpellText.Get(telekinesis ? "TKSignHelp" : sign ? "SignHelp" : "PatternHelp"));
             if (sign && (!PlayerControl.SupportsFingerTracking() || PlayerControl.DisableFingerTracking)) ShowStatus(SpellText.Get("TrackingRequired"));
         }
         private void Visit(int number)
@@ -257,7 +260,13 @@ namespace ImmersiveGestures
             if (signMode)
             {
                 if (number > 5) return;
-                draft.Sign = Math.Max(0, draft.Sign) ^ (1 << (number - 1));
+                int bit=1<<(number-1);
+                if(telekinesis) {
+                    draft.FingerRulesConfigured=true;
+                    if((Math.Max(0,draft.Sign)&bit)!=0){draft.Sign&=~bit;draft.ExtendedSign|=bit;}
+                    else if((draft.ExtendedSign&bit)!=0)draft.ExtendedSign&=~bit;
+                    else draft.Sign=Math.Max(0,draft.Sign)|bit;
+                } else draft.Sign = Math.Max(0, draft.Sign) ^ bit;
             }
             else if (draft.Pattern.Length < 9 && !draft.Pattern.EndsWith(number.ToString(), StringComparison.Ordinal)) draft.Pattern += number.ToString();
             RefreshDraft();
@@ -265,7 +274,7 @@ namespace ImmersiveGestures
         private void Clear()
         {
             if (practice || draft == null) return;
-            if (signMode) draft.Sign = -1; else draft.Pattern = "";
+            if (signMode) { draft.Sign = -1; draft.ExtendedSign=0; } else draft.Pattern = "";
             ResetRecognition(); RefreshDraft();
         }
         private void RefreshRows()
@@ -276,8 +285,9 @@ namespace ImmersiveGestures
                 if (index >= available.Count) continue;
                 var spell = available[index]; var binding = runtime.Bindings.Get(spell.Id);
                 rows[i].GetComponentInChildren<TextMeshProUGUI>().text = spell.Name;
-                rows[i].GetComponent<Image>().color = index == selected ? new Color(.08f, .34f, .39f) : new Color(.12f, .23f, .30f);
-                rowPatterns[i].gameObject.SetActive(!telekinesis); rowPatterns[i].Pattern(binding.Pattern); rowSigns[i].Hand(binding.Sign);
+                rows[i].GetComponent<Image>().color = telekinesis && practice && tkPracticeMatches.Contains(available[index].Id) ? new Color(.1f,.5f,.25f) : index == selected ? new Color(.08f, .34f, .39f) : new Color(.12f, .23f, .30f);
+                rowPatterns[i].gameObject.SetActive(!telekinesis); rowPatterns[i].Pattern(binding.Pattern);
+                if(telekinesis)rowSigns[i].HandRules(binding.Sign,binding.ExtendedSign);else rowSigns[i].Hand(binding.Sign);
             }
         }
         private void RefreshDraft()
@@ -289,7 +299,8 @@ namespace ImmersiveGestures
                 PaintPattern(""); return;
             }
             selectedName.text = available[selected].Name;
-            handDiagram.gameObject.SetActive(signMode); handDiagram.Hand(draft.Sign);
+            handDiagram.gameObject.SetActive(signMode);
+            if(telekinesis)handDiagram.HandRules(draft.Sign,draft.ExtendedSign);else handDiagram.Hand(draft.Sign);
             openHandButton.gameObject.SetActive(signMode); openHandButton.interactable = !practice;
             foreach (var button in fingerButtons) { button.gameObject.SetActive(signMode); button.interactable = !practice; }
             if (normalInput) normalInput.GetComponentInChildren<TextMeshProUGUI>().text = SpellText.Option("Block") + "  "
@@ -345,8 +356,8 @@ namespace ImmersiveGestures
             if (draft.Pattern.Length > 0 && GestureShape.Template(draft.Pattern).Length == 0)
             { ShowStatus(SpellText.Get("NoMatch")); return false; }
             var old = runtime.Bindings.Get(draft.SpellId).Copy();
-            if (telekinesis) draft.NormalInputConfigured = true;
-            if (!runtime.Bindings.Assign(draft, available.Select(s => s.Id))) { ShowStatus(SpellText.Get(telekinesis ? "TKConflict" : "Conflict")); return false; }
+            if (telekinesis) { draft.NormalInputConfigured = true; draft.FingerRulesConfigured=true; }
+            if (!runtime.Bindings.Assign(draft, available.Select(s => s.Id))) { ShowStatus(SpellText.Get(telekinesis ? "SaveFailed" : "Conflict")); return false; }
             try
             {
                 runtime.Bindings.Save(runtime.BindingsPath);
@@ -357,6 +368,7 @@ namespace ImmersiveGestures
             catch (Exception error)
             {
                 var binding = runtime.Bindings.Get(old.SpellId); binding.Pattern = old.Pattern; binding.Sign = old.Sign;
+                binding.ExtendedSign=old.ExtendedSign;binding.FingerRulesConfigured=old.FingerRulesConfigured;
                 binding.BlockNormalInput = old.BlockNormalInput; binding.NormalInputConfigured = old.NormalInputConfigured;
                 ShowStatus(SpellText.Get("SaveFailed")); Debug.LogError("[ImmersiveGestures] Could not save spell bindings: " + error);
                 return false;
@@ -365,12 +377,34 @@ namespace ImmersiveGestures
         private void ShowStatus(string message) { if (status) status.text = message; }
         private void ResetRecognition()
         {
+            Array.Clear(tkPracticeTime,0,tkPracticeTime.Length);tkPracticeMatches.Clear();tkNextMatches.Clear();
+            tkPracticeRules=null;
             foreach (var trace in traces) trace.Reset(); foreach (var sign in signs) sign.Reset();
             foreach (var trail in recordingTrails) trail?.Hide();
         }
         private bool RecordingInputAllowed => GestureScript.DirectInputAllowed(signMode ? 4 : 3,
             PlayerControl.SupportsFingerTracking(), PlayerControl.DisableFingerTracking);
 
+        private SpellBinding[] tkPracticeRules;
+        private void TickTelekinesisPractice()
+        {
+            if(tkPracticeRules==null)tkPracticeRules=available.Select(a=>runtime.Bindings.Get(a.Id)).ToArray();
+            tkNextMatches.Clear();float dt=Time.unscaledDeltaTime;
+            for(int h=0;h<2;h++) {
+                var hand=GestureRuntime.Sample(h==0?Side.Left:Side.Right);
+                bool valid=dt>0&&dt<=.2f&&HandSignGesture.CanRecognize(hand,PlayerControl.SupportsFingerTracking()&&!PlayerControl.DisableFingerTracking);
+                for(int action=0;action<available.Count;action++) {
+                    var rule=tkPracticeRules[action];
+                    tkPracticeTime[h,action]=valid&&TelekinesisFingerGesture.Matches(hand,rule)?tkPracticeTime[h,action]+dt:0;
+                    if(tkPracticeTime[h,action]>=.5f)tkNextMatches.Add(rule.SpellId);
+                }
+            }
+            if(tkPracticeMatches.SetEquals(tkNextMatches))return;
+            tkPracticeMatches.Clear();foreach(var id in tkNextMatches)tkPracticeMatches.Add(id);
+            RefreshRows();
+            string text=string.Join(" / ",available.Where(a=>tkPracticeMatches.Contains(a.Id)).Select(a=>a.Name).ToArray());
+            ShowStatus(text.Length==0?SpellText.Get("NoMatch"):text);
+        }
         internal void Tick()
         {
             if (!IsOpen) return;
@@ -380,6 +414,7 @@ namespace ImmersiveGestures
             if (!GestureRuntime.CanRun || (!practice && !recording)) { ResetRecognition(); return; }
             if (!RecordingInputAllowed)
             { ResetRecognition(); ShowStatus(SpellText.Get("TrackingRequired")); return; }
+            if(telekinesis && practice){TickTelekinesisPractice();return;}
             for (int i = 0; i < 2; i++)
             {
                 Side side = i == 0 ? Side.Left : Side.Right;
@@ -389,7 +424,7 @@ namespace ImmersiveGestures
                     if (mask >= 0)
                     {
                         if (practice) ShowMatch(null, mask);
-                        else if (draft != null) { draft.Sign = mask; recording = false; RefreshDraft(); ShowStatus(SpellText.Get("Recorded")); return; }
+                        else if (draft != null) { draft.Sign = mask; if(telekinesis){draft.ExtendedSign=(~mask)&31;draft.FingerRulesConfigured=true;} recording = false; RefreshDraft(); ShowStatus(SpellText.Get("Recorded")); return; }
                     }
                 }
                 else
@@ -432,7 +467,8 @@ namespace ImmersiveGestures
             if (!icon) return;
             if (mode == 3) icon.Pattern("81238");
             else if (mode == 0) icon.Pattern("");
-            else icon.Hand(mode == 4 ? 8 : mode == 2 ? 23 : 0, left);
+            else if (mode == 4) icon.Hand(8, left);
+            else icon.Pattern("");
             icon.color = (mode == 3 || mode == 4) && !GestureScript.DirectEnabled(mode) ? new Color(.4f, .4f, .4f) : Color.white;
         }
         private void ShowMatch(string pattern, int sign)
