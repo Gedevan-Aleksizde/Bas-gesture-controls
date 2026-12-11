@@ -219,9 +219,10 @@ namespace ImmersiveGestures
                     var tipTransform = previousHand?.fingerIndex?.tip;
                     if (tipTransform != null && previousHand.grabbedHandle == null && hovered.activeInHierarchy && contactSurface.gameObject.activeInHierarchy)
                     {
-                        Vector3 delta = contactSurface.TransformVector(contactSurface.InverseTransformPoint(tipTransform.position) - contactOrigin);
+                        Vector3 delta = contactSurface.TransformVector(contactSurface.InverseTransformPoint(data.pointerCurrentRaycast.worldPosition) - contactOrigin);
                         float tangent = (delta - contactNormal * Vector3.Dot(delta, contactNormal)).magnitude;
-                        if (Vector3.Dot(delta, contactNormal) < -.003f && tapGate.TryRelease(tangent)) CommitTap(module, data.pointerCurrentRaycast, true);
+                        float withdrawal = Vector3.Dot(tipTransform.position - data.pointerCurrentRaycast.worldPosition, contactNormal);
+                        if (withdrawal < -.02f && tapGate.TryRelease(tangent)) CommitTap(module, data.pointerCurrentRaycast, true);
                     }
                 }
                 Release(); return;
@@ -231,16 +232,14 @@ namespace ImmersiveGestures
             data.current = hit.gameObject;
             TouchContactPoint.Show(hit.gameObject.transform, hit.worldPosition, module.uiCamera);
             Pointer.activeSide = candidate;
-            var hand = candidate == Side.Left ? Player.currentCreature.handLeft : Player.currentCreature.handRight;
-            Vector3 tip = hand.fingerIndex.tip.position;
             if (!touching)
             {
                 touching = true; side = candidate;
                 contactSurface = hitSurface;
-                contactOrigin = contactSurface.InverseTransformPoint(tip);
+                contactOrigin = contactSurface.InverseTransformPoint(hit.worldPosition);
                 contactNormal = module.uiCamera.transform.forward;
                 tapGate = new TouchTapGate(Time.unscaledTime, hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() != null && hit.gameObject.GetComponentInParent<UnityEngine.UI.Slider>() == null);
-                hovered = hit.gameObject;
+                hovered = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject) ?? hit.gameObject;
                 ExecuteEvents.ExecuteHierarchy(hovered, data, ExecuteEvents.pointerEnterHandler);
                 data.pressPosition = data.position;
                 data.pointerPressRaycast = hit;
@@ -254,10 +253,10 @@ namespace ImmersiveGestures
             {
                 tapGate.SuppressClick();
                 ExecuteEvents.ExecuteHierarchy(hovered, data, ExecuteEvents.pointerExitHandler);
-                hovered = hit.gameObject;
+                hovered = currentClick ?? hit.gameObject;
                 ExecuteEvents.ExecuteHierarchy(hovered, data, ExecuteEvents.pointerEnterHandler);
             }
-            Vector3 movement = contactSurface.TransformVector(contactSurface.InverseTransformPoint(tip) - contactOrigin);
+            Vector3 movement = contactSurface.TransformVector(contactSurface.InverseTransformPoint(hit.worldPosition) - contactOrigin);
             Vector3 normal = module.uiCamera.transform.forward;
             float tangential = (movement - normal * Vector3.Dot(movement, normal)).magnitude;
             var control = PlayerControl.GetHand(side);

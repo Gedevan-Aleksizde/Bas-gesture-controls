@@ -53,7 +53,7 @@ namespace UnityEngine.EventSystems
         public static Action<GameObject, string> observe;
         public static bool Execute(GameObject go, PointerEventData data, string handler) { if (go == null) return false; go.events.Add(handler); if (handler == "click") { go.GetComponentInParent<ThunderRoad.UICustomisableButton>()?.Click(); go.GetComponentInParent<UnityEngine.UI.Button>()?.onClick.Invoke(); } observe?.Invoke(go, handler); return true; }
         public static GameObject ExecuteHierarchy(GameObject go, PointerEventData data, string handler) { Execute(go, data, handler); return go; }
-        public static GameObject GetEventHandler<T>(GameObject go) => go;
+        public static GameObject GetEventHandler<T>(GameObject go) => typeof(T) == typeof(IPointerClickHandler) ? go.clickHandler ?? go : go;
     }
 }
 
@@ -99,7 +99,7 @@ internal static class MenuRegression
         float distance = .04f;
         var events = new UnityEngine.EventSystems.EventSystem();
         UnityEngine.EventSystems.EventSystem.current = events;
-        events.getHit = data => new UnityEngine.EventSystems.RaycastResult { gameObject = button, distance = distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } };
+        events.getHit = data => new UnityEngine.EventSystems.RaycastResult { gameObject = button, distance = distance, worldPosition = module.uiCamera.transform.position + module.uiCamera.transform.forward * distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } };
         var cameraPosition = new Vector3 { x = 99 };
         module.uiCamera.transform.position = cameraPosition;
         int beforeRipple = ImmersiveGestures.TouchRipple.Count;
@@ -260,7 +260,7 @@ internal static class MenuRegression
             check(ImmersiveGestures.DirectTouchSurfaces.Suspended, "contact colliders are excluded during UI raycast");
             bool right = module.uiCamera.transform.position.x > 0;
             if (right && !rightHit) return default;
-            return new UnityEngine.EventSystems.RaycastResult { gameObject = button, distance = distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } };
+            return new UnityEngine.EventSystems.RaycastResult { gameObject = button, distance = distance, worldPosition = module.uiCamera.transform.position + module.uiCamera.transform.forward * distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } };
         };
         ImmersiveGestures.MenubookTouch.Process(module);
         check(button.events.Count == 0, "unconfigured left-hand touch cannot activate a scene book");
@@ -326,6 +326,7 @@ internal static class MenuRegression
         rightHit = false;
         int physicalClicks = button.events.FindAll(e => e == "click").Count;
         ImmersiveGestures.MenubookTouch.Process(module);
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = new Vector3 { x = 5.04f };
         UnityEngine.Time.unscaledTime += .06f; ImmersiveGestures.MenubookTouch.Process(module);
         SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module); SetDistance(.04f);
         check(button.events.FindAll(e => e == "click").Count > physicalClicks, "physical contact point selects the button without forcing the finger tip through the surface");
@@ -335,7 +336,7 @@ internal static class MenuRegression
         var secondButton = new GameObject(); secondButton.transform.parent = root;
         secondButton.parentComponent = new ThunderRoad.UICustomisableButton();
         GameObject currentButton = button;
-        events.getHit = data => new UnityEngine.EventSystems.RaycastResult { gameObject = currentButton, distance = distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } };
+        events.getHit = data => new UnityEngine.EventSystems.RaycastResult { gameObject = currentButton, distance = distance, worldPosition = module.uiCamera.transform.position + module.uiCamera.transform.forward * distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } };
         ThunderRoad.PlayerControl.GetHand(ThunderRoad.Side.Right).velocity = Vector3.zero;
         ImmersiveGestures.MenubookTouch.Process(module);
         int exits = button.events.FindAll(e => e == "exit").Count;
@@ -367,6 +368,14 @@ internal static class MenuRegression
         check(!ImmersiveGestures.MenubookTouch.Active, "cancelled tap releases input ownership");
         ThunderRoad.Player.currentCreature.handRight.grabbedHandle = null;
         ImmersiveGestures.DirectTouchSurfaces.HasVisibleSurface = true;
+        var labelA = new GameObject { clickHandler = button }; labelA.transform.parent = button.transform;
+        var labelB = new GameObject { clickHandler = button }; labelB.transform.parent = button.transform;
+        int beforeLabelSwap = button.events.FindAll(e => e == "click").Count;
+        currentButton = labelA; SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
+        labelA.destroyed = true;
+        currentButton = labelB; ImmersiveGestures.MenubookTouch.Process(module);
+        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
+        check(button.events.FindAll(e => e == "click").Count == beforeLabelSwap + 1, "replacing a highlighted label preserves its parent button tap");
         events.getHit = data => throw new InvalidOperationException("raycast test failure");
         bool threw = false;
         try { ImmersiveGestures.MenubookTouch.Process(module); } catch (InvalidOperationException) { threw = true; }

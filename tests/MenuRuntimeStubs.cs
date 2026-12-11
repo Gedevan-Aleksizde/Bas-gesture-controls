@@ -32,6 +32,7 @@ namespace UnityEngine
     public class MonoBehaviour : Component { }
     public class GameObject : Object
     {
+        public GameObject clickHandler;
         public object parentComponent; public T GetComponentInParent<T>() where T : class { if (parentComponent is T value) return value; if (parentComponent is object[] values) foreach (var item in values) if (item is T match) return match; return null; }
 
         public Transform transform = new Transform();
