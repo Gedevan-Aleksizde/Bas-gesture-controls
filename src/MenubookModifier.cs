@@ -7,34 +7,6 @@ using PointerInputModule = ThunderRoad.PointerInputModule;
 
 namespace ImmersiveGestures
 {
-    internal static class TouchDiagnostics
-    {
-        private const int Limit = 160;
-        private static int remaining = Limit;
-        private static int remainingSwipe = 120;
-#if TOUCH_DIAGNOSTICS
-        internal static readonly bool Automatic = true;
-#else
-        internal static readonly bool Automatic = false;
-#endif
-        internal static bool Enabled => remaining > 0 && (Automatic || GestureScript.DebugLog);
-        internal static bool SwipeEnabled => remainingSwipe > 0 && (Automatic || GestureScript.DebugLog);
-        internal static void Reset() { remaining = Limit; remainingSwipe = 120; }
-        internal static void WriteSwipe(string message)
-        {
-            if (!SwipeEnabled) return;
-            remainingSwipe--;
-            Debug.Log(message);
-            if (remainingSwipe == 0) Debug.Log("[GestureControllers.Swipe] Diagnostic limit reached; further swipe logs suppressed.");
-        }
-        internal static void Write(string message)
-        {
-            if (!Enabled) return;
-            remaining--;
-            Debug.Log(message);
-            if (remaining == 0) Debug.Log("[GestureControllers.Touch] Diagnostic limit reached; further touch logs suppressed.");
-        }
-    }
     // Keep the game's opening/closing state machine and only override the pose.
     internal sealed class MenubookPose : MonoBehaviour
     {
@@ -162,7 +134,7 @@ namespace ImmersiveGestures
         private static Transform hitSurface;
         private static Transform contactSurface;
         private static Vector3 contactOrigin, contactNormal;
-        private static string TouchName(UnityEngine.Object value) => value == null ? "<none>" : value.name;
+        private static Vector3 pressPlaneOrigin;
         private static bool CapturedContact
         {
             get
@@ -178,8 +150,6 @@ namespace ImmersiveGestures
 
         internal static void Release()
         {
-            if (touching && TouchDiagnostics.Enabled)
-                TouchDiagnostics.Write($"[GestureControllers.Touch] release target={TouchName(hovered)} scrolling={tapGate?.Scrolling} pressed={TouchName(pressed)} active={Active}");
             var oldData = data; var oldDrag = dragging; var oldPress = pressed; var oldHover = hovered;
             pressed = dragging = hovered = null; touching = false; tapGate = null; contactSurface = null; data = null;
             TouchContactPoint.Hide();
@@ -262,8 +232,6 @@ namespace ImmersiveGestures
                         float tangent = (delta - contactNormal * Vector3.Dot(delta, contactNormal)).magnitude;
                         float withdrawal = Vector3.Dot(tipTransform.position - data.pointerCurrentRaycast.worldPosition, contactNormal);
                         bool commit = withdrawal < -.02f && tapGate.TryRelease(tangent);
-                        if (TouchDiagnostics.Enabled)
-                            TouchDiagnostics.Write($"[GestureControllers.Touch] lift target={TouchName(hovered)} withdrawal={withdrawal:F4} lateral={tangent:F4} scrolling={tapGate.Scrolling} commit={commit}");
                         if (commit) CommitTap(module, data.pointerCurrentRaycast, true);
                     }
                 }
@@ -280,10 +248,10 @@ namespace ImmersiveGestures
                 contactSurface = hitSurface;
                 contactOrigin = contactSurface.InverseTransformPoint(hit.worldPosition);
                 contactNormal = module.uiCamera.transform.forward;
-                tapGate = new TouchTapGate(Time.unscaledTime, hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() != null && hit.gameObject.GetComponentInParent<UnityEngine.UI.Slider>() == null);
+                pressPlaneOrigin = contactOrigin;
+                float initialPressDepth = HandPanelConstraint.PressDepth(side, hit.worldPosition, contactNormal);
+                tapGate = new TouchTapGate(Time.unscaledTime, hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() != null && hit.gameObject.GetComponentInParent<UnityEngine.UI.Slider>() == null, initialPressDepth);
                 hovered = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject) ?? hit.gameObject;
-                if (TouchDiagnostics.Enabled)
-                    TouchDiagnostics.Write($"[GestureControllers.Touch] begin build={typeof(MenubookTouch).Assembly.ManifestModule.ModuleVersionId} side={candidate} surface={TouchName(contactSurface)} graphic={TouchName(hit.gameObject)} target={TouchName(hovered)} scroll={hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() != null} distance={hit.distance:F4}");
                 ExecuteEvents.ExecuteHierarchy(hovered, data, ExecuteEvents.pointerEnterHandler);
                 data.pressPosition = data.position;
                 data.pointerPressRaycast = hit;
@@ -293,19 +261,22 @@ namespace ImmersiveGestures
             if (contactSurface == null || hovered == null || !(contactSurface == hitSurface || contactSurface.IsChildOf(hitSurface) || hitSurface.IsChildOf(contactSurface))) { Release(); return; }
             var originalClick = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hovered);
             var currentClick = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject);
+            // Use one fixed contact plane and current input. Moving labels and
+            // earlier collision corrections must not create extra press depth.
+            float pressDepth = HandPanelConstraint.PressDepth(side, contactSurface.TransformPoint(pressPlaneOrigin), contactNormal);
+            tapGate.ObservePress(Time.unscaledTime, pressDepth);
+            if (tapGate.IsFirmPress(pressDepth) && originalClick != null)
+                currentClick = originalClick;
             // Non-clickable graphics are not a new control. A viewport can be a
             // sibling canvas and its hit can leave the label's small rectangle.
             // Preserve the acquired button; actual travel still cancels the tap.
             if (currentClick == null && originalClick != null) currentClick = originalClick;
             if (currentClick != originalClick || (currentClick == null && hit.gameObject != hovered))
             {
-                if (TouchDiagnostics.Enabled)
-                    TouchDiagnostics.Write($"[GestureControllers.Touch] target-change from={TouchName(hovered)} to={TouchName(currentClick != null ? currentClick : hit.gameObject)} cancel={originalClick != null}");
                 if (originalClick != null) tapGate.SuppressClick();
                 else if (currentClick != null && !tapGate.Scrolling && !tapGate.ClickSuppressed)
                 {
-                    contactOrigin = contactSurface.InverseTransformPoint(hit.worldPosition);
-                    tapGate = new TouchTapGate(Time.unscaledTime, hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() != null
+                    tapGate.SetScrollContext(hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() != null
                         && hit.gameObject.GetComponentInParent<UnityEngine.UI.Slider>() == null);
                 }
                 ExecuteEvents.ExecuteHierarchy(hovered, data, ExecuteEvents.pointerExitHandler);
@@ -314,16 +285,10 @@ namespace ImmersiveGestures
             }
             Vector3 movement = contactSurface.TransformVector(contactSurface.InverseTransformPoint(hit.worldPosition) - contactOrigin);
             Vector3 normal = module.uiCamera.transform.forward;
-            float tangential = (movement - normal * Vector3.Dot(movement, normal)).magnitude;
+            Vector3 surfaceMovement = movement - normal * Vector3.Dot(movement, normal);
+            float tangential = surfaceMovement.magnitude;
             // Allow the index finger collider radius at the surface, not just the tip transform origin.
-            bool wasScrolling = tapGate.Scrolling;
-            // Device velocity remains available when the avatar finger is stopped by the panel.
-            Vector3 velocity = Player.local.transform.rotation * PlayerControl.GetHand(side).GetHandVelocity();
-            float inwardSpeed = Vector3.Dot(velocity, normal);
-            float lateralSpeed = (velocity - normal * inwardSpeed).magnitude;
-            bool commitPress = hit.distance <= .06f && tapGate.TryCommit(Time.unscaledTime, tangential, inwardSpeed, lateralSpeed);
-            if (!wasScrolling && tapGate.Scrolling && TouchDiagnostics.Enabled)
-                TouchDiagnostics.Write($"[GestureControllers.Touch] scroll target={TouchName(hovered)} lateral={tangential:F4}");
+            bool commitPress = hit.distance <= .06f && tapGate.TryCommit(Time.unscaledTime, tangential, surfaceMovement, pressDepth);
             if (commitPress)
             {
                 CommitTap(module, hit, false);
@@ -354,7 +319,6 @@ namespace ImmersiveGestures
                 dragging = null; eventData.pointerDrag = null;
             }
             bool confirmed;
-            bool dispatched = false;
             using (var feedback = TouchActivationFeedback.Begin(target))
             {
                 var click = ExecuteEvents.GetEventHandler<IPointerClickHandler>(target);
@@ -365,12 +329,10 @@ namespace ImmersiveGestures
                 pressed = ExecuteEvents.ExecuteHierarchy(target, eventData, ExecuteEvents.pointerDownHandler);
                 if (pressed == null) pressed = click;
                 eventData.pointerPress = pressed; eventData.current = pressed;
-                if (data != null && Active && click != null) dispatched = ExecuteEvents.Execute(click, eventData, ExecuteEvents.pointerClickHandler);
+                if (data != null && Active && click != null) ExecuteEvents.Execute(click, eventData, ExecuteEvents.pointerClickHandler);
                 if (!finishing && data != null && Active && drag != null && drag != dragging && directDrag) BeginDrag(drag);
                 confirmed = feedback.Confirmed;
             }
-            if (TouchDiagnostics.Enabled)
-                TouchDiagnostics.Write($"[GestureControllers.Touch] click target={TouchName(target)} finishing={finishing} dispatched={dispatched} accepted={confirmed} active={Active}");
             if (confirmed && TouchHandPolicy.InGameplay)
             {
                 TouchRipple.Play(feedbackSurface, hit.worldPosition, module.uiCamera);

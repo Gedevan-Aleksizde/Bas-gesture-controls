@@ -21,8 +21,6 @@ namespace ImmersiveGestures
             if (CanRun && GestureScript.BookSwipe && UIPlayerMenu.instance && !UIPlayerMenu.instance.IsPinned
                 && !UIPlayerMenu.instance.IsShownToPlayer && !SpellPanelOpen && !SpellSelectionBlocked(side))
             {
-                if (TouchDiagnostics.SwipeEnabled)
-                    TouchDiagnostics.WriteSwipe($"[GestureControllers.Swipe] deferred-open side={side} spellMatched={spellMatched} blocked={UIPlayerMenu.instance.IsOpeningBlocked}");
                 PlayerControl.local.ToggleMenu(true, false);
             }
         }

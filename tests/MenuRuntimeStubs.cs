@@ -105,6 +105,7 @@ namespace UnityEngine
     public struct Vector3
     {
         public float x, y, z;
+        public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; }
         public static Vector3 down => new Vector3 { y = -1 };
         public static Vector3 forward => new Vector3 { z = 1 };
         public static float Dot(Vector3 a, Vector3 b) => a.x * b.x + a.y * b.y + a.z * b.z;

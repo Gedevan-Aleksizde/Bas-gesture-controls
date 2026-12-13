@@ -1,7 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup Condition="'$(TouchDiagnosticBuild)' == 'true'">
-    <DefineConstants>$(DefineConstants);TOUCH_DIAGNOSTICS</DefineConstants>
-  </PropertyGroup>
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <LangVersion>latest</LangVersion>

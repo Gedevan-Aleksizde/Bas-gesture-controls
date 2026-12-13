@@ -8,6 +8,14 @@ namespace ImmersiveGestures
 {
     internal static class HandPanelConstraint
     {
+        internal static float PressDepth(Side side, Vector3 planePoint, Vector3 inwardNormal)
+        {
+            var tracked = Player.local?.GetHand(side);
+            var model = tracked?.ragdollHand;
+            if (tracked?.grip == null || model?.grip == null || model.fingerIndex?.tip == null || model.grabbedHandle != null) return 0;
+            Vector3 index = tracked.grip.transform.TransformPoint(model.grip.InverseTransformPoint(model.fingerIndex.tip.position));
+            return Mathf.Max(0f, Vector3.Dot(index - planePoint, inwardNormal));
+        }
         private sealed class HandState
         {
             internal RagdollHand model;

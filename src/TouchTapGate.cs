@@ -15,38 +15,43 @@ namespace ImmersiveGestures
     internal sealed class TouchTapGate
     {
         internal const float DragThreshold = .02f;
-        internal const float PressThreshold = .006f;
-        internal const float LateralIntentThreshold = DragThreshold;
-        private const float PressSettleTime = .06f;
-        private readonly bool scrollContext;
-        private float lastTime, inwardTravel, peakInwardTravel, settledSince = -1f;
+        internal const float FirmPressDepth = .008f;
+        private bool scrollContext;
+        private float initialPressDepth;
+        private bool hasPressBaseline;
+        private float baselineSince;
         private bool committed, clickSuppressed;
         private bool scrolling;
         internal bool Scrolling => scrolling;
         internal bool ClickSuppressed => clickSuppressed;
-        internal TouchTapGate(float time, bool scrollContext = false) { lastTime = time; this.scrollContext = scrollContext; }
+        internal TouchTapGate(float time, bool scrollContext = false, float initialPressDepth = 0)
+        { this.scrollContext = scrollContext; this.initialPressDepth = initialPressDepth; baselineSince = time; }
+        internal void SetScrollContext(bool value) { scrollContext = value; }
+        internal void ObservePress(float time, float depth)
+        {
+            if (hasPressBaseline) return;
+            // Follow the initial approach until contact settles; the first
+            // sampled penetration is not an additional deliberate push.
+            if (depth <= 0 || Mathf.Abs(depth - initialPressDepth) > .002f)
+            { initialPressDepth = depth; baselineSince = time; return; }
+            if (time - baselineSince >= .08f)
+            { initialPressDepth = depth; hasPressBaseline = true; }
+        }
+        internal bool IsFirmPress(float depth) => hasPressBaseline && !scrolling && !clickSuppressed && depth - initialPressDepth >= FirmPressDepth;
         internal void SuppressClick() { clickSuppressed = true; }
-        internal bool TryCommit(float time, float tangentialDistance, float inwardSpeed = 0, float lateralSpeed = 0)
+        internal bool TryCommit(float time, float tangentialDistance, Vector3? surfaceMovement = null, float pressDepth = 0)
         {
             if (committed) return false;
-            float dt = Mathf.Min(Mathf.Max(time - lastTime, 0f), .05f);
-            lastTime = time;
-            if (!float.IsNaN(inwardSpeed) && !float.IsInfinity(inwardSpeed))
-                inwardTravel = Mathf.Max(0f, inwardTravel + inwardSpeed * dt);
-            peakInwardTravel = Mathf.Max(peakInwardTravel, inwardTravel);
-            if (scrollContext && tangentialDistance >= LateralIntentThreshold) clickSuppressed = true;
+            ObservePress(time, pressDepth);
+            // Use the pre-collision target, so visual hand correction cannot
+            // turn a firm inward press into a scroll in this same frame.
+            if (IsFirmPress(pressDepth))
+            { committed = true; return true; }
             if (tangentialDistance >= DragThreshold) scrolling = true;
             if (scrolling || clickSuppressed) return false;
-            // Initial approach is shared by taps and scrolls. Wait for the push
-            // to stop so subsequent lateral intent can claim the contact first.
-            if (scrollContext)
-            {
-                if (peakInwardTravel < PressThreshold || float.IsNaN(inwardSpeed) || float.IsInfinity(inwardSpeed) || Mathf.Abs(inwardSpeed) > .02f
-                    || float.IsNaN(lateralSpeed) || float.IsInfinity(lateralSpeed) || Mathf.Abs(lateralSpeed) > .02f)
-                { settledSince = -1f; return false; }
-                if (settledSince < 0f) settledSince = time;
-                if (time - settledSince < PressSettleTime) return false;
-            }
+            // Initial contact depth and waiting do not express selection intent.
+            // Lists require an additional push; sliding remains available indefinitely.
+            if (scrollContext) return false;
             committed = true;
             return true;
         }

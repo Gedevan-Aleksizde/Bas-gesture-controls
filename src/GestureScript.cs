@@ -26,9 +26,6 @@ namespace ImmersiveGestures
                     Debug.LogError("[GestureControllers] Could not read gesture defaults; last valid defaults and saved bindings retained: " + error);
                 }
                 MigrateLegacyOptions();
-                TouchDiagnostics.Reset();
-                if (TouchDiagnostics.Enabled)
-                    TouchDiagnostics.Write($"[GestureControllers.Touch] diagnostics ready build={typeof(GestureScript).Assembly.ManifestModule.ModuleVersionId} automatic={TouchDiagnostics.Automatic} limit=160");
                 InputHooks.Install();
                 driver = new GameObject("Immersive Gestures");
                 UnityEngine.Object.DontDestroyOnLoad(driver);
@@ -124,7 +121,7 @@ namespace ImmersiveGestures
                 bookMode = (GestureScript.BookOpen ? 1 : 0) + (GestureScript.BookSwipe ? 2 : 0);
             }
             BookAction action = BookAction.None;
-            BookAction recognizedSwipe = BookAction.None, allowedSwipe = BookAction.None;
+            BookAction recognizedSwipe = BookAction.None;
             bool competingSpell = false;
             if (UIPlayerMenu.instance && !UIPlayerMenu.instance.IsPinned && !SpellPanelOpen)
             {
@@ -139,7 +136,6 @@ namespace ImmersiveGestures
                     recognizedSwipe = StepSwipe(side, menuShown, dt);
                     competingSpell = SpellPatternContext(side);
                     var swipeAction = spellBookArbitration.Filter(recognizedSwipe, competingSpell, side == Side.Right);
-                    allowedSwipe = swipeAction;
                     if (action == BookAction.None) action = swipeAction;
                 }
             }
@@ -147,14 +143,11 @@ namespace ImmersiveGestures
             bool showSwipeTrail = (bookMode & 2) != 0 && swipe.TrailReady && swipe.HasHorizontalMotion && !SpellPatternContext(swipeSide)
                 && !spellTraces[swipeSide == Side.Left ? 0 : 1].Active;
             SetSwipeTrail(showSwipeTrail);
-            TraceSwipe(recognizedSwipe, allowedSwipe, showSwipeTrail, menuShown, competingSpell, dt);
             SetPreview((bookMode & 1) != 0 && book.Preview && !menuShown);
             SetBookGuide((bookMode & 1) != 0 && !SpellPanelOpen, left, right);
             if (action != BookAction.None)
             {
                 spellBookArbitration.Reset();
-                if (TouchDiagnostics.SwipeEnabled)
-                    TouchDiagnostics.WriteSwipe($"[GestureControllers.Swipe] toggle action={action} swipe={allowedSwipe} shownBefore={menuShown} blocked={UIPlayerMenu.instance.IsOpeningBlocked}");
                 PlayerControl.local.ToggleMenu(action == BookAction.Open, false);
                 SetPreview(false);
                 menuShown = UIPlayerMenu.instance.IsShownToPlayer;
@@ -235,12 +228,10 @@ namespace ImmersiveGestures
         private readonly GestureLinePath menuLine = new GestureLinePath();
         private Vector3 swipeOrigin;
         private Quaternion swipeRotation;
-        private HandSample swipeSample;
         private BookAction StepSwipe(Side side, bool shown, float dt)
         {
-            if (MenubookTouch.HasContact) { swipeSample = default; swipe.Reset(); return BookAction.None; }
+            if (MenubookTouch.HasContact) { swipe.Reset(); return BookAction.None; }
             var sample = Sample(side, true);
-            swipeSample = sample;
             var tip = Player.local.GetHand(side)?.ragdollHand?.fingerIndex?.tip;
             if (!tip) return swipe.Step(default, shown, dt, side == Side.Right);
             if (!swipe.PoseActive)

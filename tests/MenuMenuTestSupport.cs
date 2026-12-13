@@ -209,35 +209,27 @@ internal static class MenuRegression
         check(!ImmersiveGestures.TouchHandPolicy.WithinContactDepth(new Vector3 { x = -.03f }, Vector3.zero, new Vector3 { x = -1 }), "withdrawal uses the UI normal instead of a fixed world axis");
         check(gate.TryCommit(0, 0), "a non-scroll button selects on contact without velocity or lift");
         check(!gate.TryCommit(.1f, 0) && !gate.TryRelease(0), "holding and lifting cannot repeat a selected button");
+        gate = new ImmersiveGestures.TouchTapGate(0, true, .012f);
+        check(!gate.TryCommit(0, 0, null, .012f) && !gate.TryCommit(2f, .002f, null, .0148f), "initial deep contact and waiting cannot select a scroll-list item");
+        check(!gate.TryCommit(2.1f, .0112f, null, .0148f), "recorded diagonal scroll cannot be stolen by absolute press depth");
+        check(!gate.TryCommit(2.2f, .1619f, null, .0148f) && gate.Scrolling && !gate.TryRelease(0), "recorded sixteen-centimeter scroll remains scrolling");
+        gate = new ImmersiveGestures.TouchTapGate(0, true, .01f);
+        check(!gate.TryCommit(0, 0, null, .01f) && !gate.TryCommit(.1f, 0, null, .01f) && gate.TryCommit(.11f, .025f, null, .022f), "additional inward press selects before lift despite correction-induced lateral travel");
+        check(!gate.TryCommit(.02f,.04f,null,.03f) && !gate.Scrolling && !gate.TryRelease(0), "selected press never also scrolls or repeats");
+        gate = new ImmersiveGestures.TouchTapGate(0, true, .012f); gate.TryCommit(0, 0, null, .012f);
+        for (int sample=1;sample<=41;sample++) check(!gate.TryCommit(sample*.01f,sample*.0005f,null,.013f), "slow sliding with existing pressure cannot select");
+        check(gate.Scrolling && !gate.TryCommit(.6f,.03f,null,.04f) && !gate.TryRelease(0), "established scrolling cannot turn into a press click");
+        gate = new ImmersiveGestures.TouchTapGate(0,true);
+        check(!gate.TryCommit(.02f,.009f) && gate.TryRelease(.009f), "quick uncommitted tap can still resolve on release");
+        gate = new ImmersiveGestures.TouchTapGate(0,true); gate.SuppressClick();
+        check(!gate.TryCommit(.2f,0,null,.02f) && !gate.TryRelease(0), "cancelled target cannot select through pressure");
         gate = new ImmersiveGestures.TouchTapGate(0, true);
-        check(!gate.TryCommit(0, 0), "scrollable contact gets a brief intent decision");
-        check(!gate.TryCommit(.05f, .0042f) && !gate.Scrolling, "small contact wobble does not scroll");
-        check(!gate.TryCommit(.09f, .0042f) && !gate.TryCommit(5f, .0042f), "a held scroll-list contact never selects by timeout");
-        check(gate.TryRelease(.0042f) && !gate.TryRelease(0), "a stationary list tap selects exactly once on lift");
+        check(!gate.TryCommit(0, 0, null, 0) && !gate.TryCommit(.022f, .0112f, null, .0091f), "nearby approach followed by first physical contact cannot select");
+        check(!gate.TryCommit(.068f, .0108f, null, .0105f) && !gate.TryCommit(.3f, .1619f, null, .0112f) && gate.Scrolling, "a zero-depth approach baseline cannot steal the following scroll");
         gate = new ImmersiveGestures.TouchTapGate(0, true);
-        check(!gate.TryCommit(.02f, 0, .1f) && !gate.TryCommit(.06f, .001f, .1f), "initial inward approach cannot select before scroll intent is known");
-        check(!gate.TryCommit(.07f, .001f) && gate.TryCommit(.14f, .001f), "a settled inward press selects before lift");
-        check(!gate.TryCommit(.2f, .03f, .1f) && !gate.Scrolling && !gate.TryRelease(.03f), "an inward press cannot also scroll or select twice");
-        gate = new ImmersiveGestures.TouchTapGate(0, true);
-        check(!gate.TryCommit(.04f, 0, .3f), "scroll approach with twelve millimeters of inward travel cannot click early");
-        check(!gate.TryCommit(.08f, .013f, 0, .1f) && !gate.Scrolling, "ongoing lateral movement postpones a pending press before drag starts");
-        check(!gate.TryCommit(.2f, .025f) && gate.Scrolling && !gate.TryRelease(0), "approach then scroll never selects on contact or release");
-        gate = new ImmersiveGestures.TouchTapGate(0, true);
-        gate.TryCommit(.04f, 0, .3f);
-        for (int sample = 1; sample <= 10; sample++)
-            check(!gate.TryCommit(.04f + sample * .01f, sample * .001f, 0, .1f), "slow ongoing lateral movement cannot settle into an accidental tap below the intent threshold");
-        check(!gate.TryCommit(.3f, .025f, 0, .1f) && gate.Scrolling && !gate.TryRelease(.025f), "slow scroll remains usable after inward approach");
-        gate = new ImmersiveGestures.TouchTapGate(0, true);
-        check(!gate.TryCommit(.05f, .015f, .2f), "a mostly lateral diagonal movement does not press a list item");
-        check(!gate.TryCommit(.1f, .025f, .2f) && gate.Scrolling && !gate.TryRelease(0), "diagonal scrolling never becomes a tap");
-        gate = new ImmersiveGestures.TouchTapGate(0, true);
-        gate.TryCommit(0, 0);
-        check(!gate.TryCommit(.03f, .025f) && gate.Scrolling, "a prompt swipe claims the contact before selection");
-        check(!gate.TryCommit(.2f, 0) && !gate.TryRelease(0), "scrolling never becomes a selection after pausing or lifting");
-        gate = new ImmersiveGestures.TouchTapGate(0, true);
-        check(!gate.TryCommit(.02f, .009f) && gate.TryRelease(.009f), "a quick light tap can still resolve before the intent delay");
-        gate = new ImmersiveGestures.TouchTapGate(0, true); gate.SuppressClick();
-        check(!gate.Scrolling && !gate.TryCommit(.1f, 0) && !gate.TryRelease(0), "target cancellation does not become scrolling or a delayed click");
+        check(!gate.TryCommit(0,0,null,0) && !gate.TryCommit(.01f,.001f,null,.0001f)
+            && !gate.TryCommit(.02f,.002f,null,.003f) && !gate.TryCommit(.04f,.0112f,null,.0091f)
+            && !gate.TryCommit(.06f,.025f,null,.012f) && gate.Scrolling, "gradual high-FPS approach cannot be misread as a deliberate extra press");
         foreach (ThunderRoad.Side pointer in new[] { ThunderRoad.Side.Left, ThunderRoad.Side.Right })
         {
             check(ImmersiveGestures.TouchHandPolicy.Allows(pointer, pointer, false), "configured pointer hand is allowed");
@@ -344,11 +336,19 @@ internal static class MenuRegression
         rightHit = false;
         int physicalClicks = button.events.FindAll(e => e == "click").Count;
         ImmersiveGestures.MenubookTouch.Process(module);
+        ImmersiveGestures.HandPanelConstraint.OnDemandPressure = .001f;
+        ImmersiveGestures.MenubookTouch.Process(module);
+        UnityEngine.Time.unscaledTime += .1f; ImmersiveGestures.MenubookTouch.Process(module);
+        ImmersiveGestures.HandPanelConstraint.OnDemandPressure = .012f;
+        UnityEngine.Time.unscaledTime += .11f; ImmersiveGestures.MenubookTouch.Process(module);
+        check(button.events.FindAll(e => e == "click").Count == physicalClicks + 1, "additional physical push selects before lift at a fixed four-centimeter ray distance");
+        ImmersiveGestures.MenubookTouch.Process(module);
         ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = new Vector3 { x = 5.04f };
         UnityEngine.Time.unscaledTime += .06f; ImmersiveGestures.MenubookTouch.Process(module);
         SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module); SetDistance(.04f);
         check(button.events.FindAll(e => e == "click").Count > physicalClicks, "physical contact point selects the button without forcing the finger tip through the surface");
         ImmersiveGestures.DirectTouchSurfaces.PhysicalRoot = null;
+        ImmersiveGestures.HandPanelConstraint.OnDemandPressure = 0;
         ImmersiveGestures.MenubookTouch.Release();
         rightHit = true;
         var secondButton = new GameObject(); secondButton.transform.parent = root;
@@ -387,7 +387,6 @@ internal static class MenuRegression
         ThunderRoad.Player.currentCreature.handRight.grabbedHandle = null;
         ImmersiveGestures.DirectTouchSurfaces.HasVisibleSurface = true;
         var labelA = new GameObject { clickHandler = button }; labelA.transform.parent = button.transform;
-        check(!UnityEngine.Debug.Messages.Exists(m => m.StartsWith("[GestureControllers.Touch]")), "touch diagnostics remain silent when debug is disabled");
         ImmersiveGestures.GestureScript.DebugLog = true;
         var labelB = new GameObject { clickHandler = button }; labelB.transform.parent = button.transform;
         int beforeLabelSwap = button.events.FindAll(e => e == "click").Count;
@@ -452,49 +451,35 @@ internal static class MenuRegression
         currentButton = stableButton;
         ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
         int beforeHeldSelection = stableButton.events.FindAll(e => e == "click").Count;
-        int beforeHeldDrag = scroll.gameObject.events.FindAll(e => e == "begin").Count;
+        int beforeScroll = scroll.gameObject.events.FindAll(e => e == "begin").Count;
+        ImmersiveGestures.HandPanelConstraint.OnDemandPressure = .012f;
+        SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
+        UnityEngine.Time.unscaledTime += 2f; ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection, "holding a deep initial contact leaves scrolling available");
+        var slidingTip = ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position;
+        slidingTip.x = .0112f; ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = slidingTip;
+        ImmersiveGestures.HandPanelConstraint.OnDemandPressure = .0148f;
+        UnityEngine.Time.unscaledTime += .02f; ImmersiveGestures.MenubookTouch.Process(module);
+        slidingTip.x = .1619f; ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = slidingTip;
+        UnityEngine.Time.unscaledTime += .15f; ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection && scroll.gameObject.events.FindAll(e => e == "begin").Count == beforeScroll + 1, "recorded diagonal approach then long slide scrolls without selecting");
+        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection, "release after scrolling cannot select");
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
+        ImmersiveGestures.HandPanelConstraint.OnDemandPressure = .01f;
         SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
         UnityEngine.Time.unscaledTime += .1f; ImmersiveGestures.MenubookTouch.Process(module);
-        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection, "a list contact cannot select before scroll intent is known");
-        check(scroll.gameObject.events.FindAll(e => e == "begin").Count == beforeHeldDrag, "selecting a list button does not start a scroll drag");
-        ImmersiveGestures.MenubookTouch.Process(module);
-        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
-        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 1, "held selection and lift produce exactly one click");
-        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
-        SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
-        ThunderRoad.PlayerControl.GetHand(ThunderRoad.Side.Right).velocity = new Vector3 { z = .3f };
-        UnityEngine.Time.unscaledTime += .5f;
-        ImmersiveGestures.MenubookTouch.Process(module);
-        ThunderRoad.PlayerControl.GetHand(ThunderRoad.Side.Right).velocity = Vector3.zero;
-        var scrollMove = ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position; scrollMove.x = .025f;
-        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = scrollMove;
-        ImmersiveGestures.MenubookTouch.Process(module);
-        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 1 && scroll.gameObject.events.FindAll(e => e == "begin").Count == beforeHeldDrag + 1, "a delayed swipe scrolls without selecting the list item");
-        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
-        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 1, "lifting after a delayed scroll does not select the list item");
-        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
-        SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
-        ThunderRoad.PlayerControl.GetHand(ThunderRoad.Side.Right).velocity = new Vector3 { z = .2f };
-        UnityEngine.Time.unscaledTime += .04f;
-        ImmersiveGestures.MenubookTouch.Process(module);
-        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 1, "initial inward approach does not prematurely select a list item");
-        ThunderRoad.PlayerControl.GetHand(ThunderRoad.Side.Right).velocity = Vector3.zero;
+        ImmersiveGestures.HandPanelConstraint.OnDemandPressure = .022f;
+        var correctedTip = ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position; correctedTip.x = .025f;
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = correctedTip;
+        currentButton = secondButton;
         UnityEngine.Time.unscaledTime += .01f; ImmersiveGestures.MenubookTouch.Process(module);
-        UnityEngine.Time.unscaledTime += .07f; ImmersiveGestures.MenubookTouch.Process(module);
-        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 2, "settled inward controller motion clicks before lift while the avatar finger remains at the surface");
+        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 1, "additional push beyond the initial contact selects the original target before lift despite lateral correction");
+        check(scroll.gameObject.events.FindAll(e => e == "begin").Count == beforeScroll + 1, "additional deliberate press cannot also scroll");
+        ImmersiveGestures.HandPanelConstraint.OnDemandPressure = 0;
         SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
-        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 2, "lifting after an inward press does not click twice");
-        check(UnityEngine.Debug.Messages.Exists(m => m.Contains("begin build=")), "touch diagnostics identify the executing build");
-        check(UnityEngine.Debug.Messages.Exists(m => m.Contains("lift target=")), "touch diagnostics record lift acceptance conditions");
-        check(UnityEngine.Debug.Messages.Exists(m => m.Contains("dispatched=True accepted=True")), "touch diagnostics distinguish dispatched and accepted clicks");
-        for (int entry = 0; entry < 200; entry++) ImmersiveGestures.TouchDiagnostics.Write("bounded diagnostic test");
-        check(!ImmersiveGestures.TouchDiagnostics.Enabled, "touch diagnostics stop after the session limit");
-        check(ImmersiveGestures.TouchDiagnostics.SwipeEnabled, "tap diagnostics cannot exhaust the swipe diagnostic allowance");
-        for (int entry = 0; entry < 130; entry++) ImmersiveGestures.TouchDiagnostics.WriteSwipe("bounded swipe diagnostic test");
-        check(!ImmersiveGestures.TouchDiagnostics.SwipeEnabled, "swipe diagnostics also have a bounded allowance");
-        ImmersiveGestures.TouchDiagnostics.Reset();
-        check(ImmersiveGestures.TouchDiagnostics.Enabled, "a new session can capture diagnostics again");
-        check(ImmersiveGestures.TouchDiagnostics.SwipeEnabled, "a new session resets swipe diagnostics as well");
+        currentButton = stableButton;
+        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 1, "release never repeats the press selection");
         ImmersiveGestures.GestureScript.DebugLog = false;
         events.getHit = data => throw new InvalidOperationException("raycast test failure");
         bool threw = false;
@@ -599,11 +584,12 @@ internal static class MenuRegression
 }
 
 namespace ImmersiveGestures { internal static class MenuTouchContext { internal static bool IsHolding; internal static bool KeyboardOpen; internal static UnityEngine.Transform InputRoot; } }
+namespace ImmersiveGestures { internal static class HandPanelConstraint { internal static float OnDemandPressure; internal static float PressDepth(ThunderRoad.Side side, Vector3 point, Vector3 normal) => OnDemandPressure; } }
 
 namespace ImmersiveGestures { internal static class TouchRipple { internal static int Count; internal static void Play(UnityEngine.Transform target, UnityEngine.Vector3 point, UnityEngine.Camera camera) { Count++; } } }
 
 namespace UnityEngine.UI { public class ScrollRect : UnityEngine.Component { } }
-namespace ImmersiveGestures { internal static class DirectTouchSurfaces { internal static bool Contains(Transform root, Vector3 point, float margin = 0) => true; internal static void EnsureMenu(ThunderRoad.UIPlayerMenu menu) { } internal static ThunderRoad.Side PointerHand = ThunderRoad.Side.Right; internal static bool HasVisibleSurface; internal static UnityEngine.Transform[] Roots = new UnityEngine.Transform[0]; internal static Transform PhysicalRoot; internal static Vector3 PhysicalPoint; internal static bool TryContact(ThunderRoad.Side side, out Transform root, out Vector3 point) { root = PhysicalRoot; point = PhysicalPoint; return root != null && Allows(side); } internal static int Haptics; internal static bool Suspended; internal static void SuspendColliders() => Suspended = true; internal static void RestoreColliders() => Suspended = false; internal static bool Allows(ThunderRoad.Side side) => TouchHandPolicy.Allows(side, PointerHand, GestureScript.TouchBothHands); internal static void Pulse(ThunderRoad.Side side, bool decision = false) { if (Allows(side)) Haptics++; } } }
+namespace ImmersiveGestures { internal static class DirectTouchSurfaces { internal static bool Contains(Transform root, Vector3 point, float margin = 0) => true; internal static void EnsureMenu(ThunderRoad.UIPlayerMenu menu) { } internal static ThunderRoad.Side PointerHand = ThunderRoad.Side.Right; internal static bool HasVisibleSurface; internal static UnityEngine.Transform[] Roots = new UnityEngine.Transform[0]; internal static float PhysicalPressure; internal static float PressDepth(ThunderRoad.Side side, Transform surface) => PhysicalPressure; internal static Transform PhysicalRoot; internal static Vector3 PhysicalPoint; internal static bool TryContact(ThunderRoad.Side side, out Transform root, out Vector3 point) { root = PhysicalRoot; point = PhysicalPoint; return root != null && Allows(side); } internal static int Haptics; internal static bool Suspended; internal static void SuspendColliders() => Suspended = true; internal static void RestoreColliders() => Suspended = false; internal static bool Allows(ThunderRoad.Side side) => TouchHandPolicy.Allows(side, PointerHand, GestureScript.TouchBothHands); internal static void Pulse(ThunderRoad.Side side, bool decision = false) { if (Allows(side)) Haptics++; } } }
 
 namespace ThunderRoad { public class LevelData { public string id; } public class Level { public LevelData data = new LevelData { id = "Home" }; public static Level current = new Level(); } }
 

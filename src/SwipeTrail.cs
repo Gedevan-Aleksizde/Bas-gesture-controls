@@ -49,8 +49,6 @@ namespace ImmersiveGestures
                 var point = new Vector3(points[i].X, points[i].Y, points[i].Z) * coordinateScale;
                 renderer.SetPosition(i, frame ? frame.TransformPoint(point) : point);
             }
-            if (!tapered && !root.activeSelf && TouchDiagnostics.SwipeEnabled)
-                TouchDiagnostics.WriteSwipe($"[GestureControllers.Swipe] render name={root.name} enabled={renderer.enabled} points={points.Count} shader={material.shader.name} width={renderer.startWidth:F4} tipWidth={renderer.endWidth:F4}");
             root.SetActive(true);
         }
 
