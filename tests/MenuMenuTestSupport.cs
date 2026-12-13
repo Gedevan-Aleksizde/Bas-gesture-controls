@@ -45,7 +45,8 @@ namespace UnityEngine.EventSystems
     {
         public static EventSystem current;
         public Func<PointerEventData, RaycastResult> getHit;
-        public void RaycastAll(PointerEventData data, List<RaycastResult> results) { var hit = getHit(data); if (hit.gameObject != null) results.Add(hit); }
+        public Func<PointerEventData, IEnumerable<RaycastResult>> getHits;
+        public void RaycastAll(PointerEventData data, List<RaycastResult> results) { if (getHits != null) { results.AddRange(getHits(data)); return; } var hit = getHit(data); if (hit.gameObject != null) results.Add(hit); }
     }
     public static class ExecuteEvents
     {
@@ -53,7 +54,7 @@ namespace UnityEngine.EventSystems
         public static Action<GameObject, string> observe;
         public static bool Execute(GameObject go, PointerEventData data, string handler) { if (go == null) return false; go.events.Add(handler); if (handler == "click") { go.GetComponentInParent<ThunderRoad.UICustomisableButton>()?.Click(); go.GetComponentInParent<UnityEngine.UI.Button>()?.onClick.Invoke(); } observe?.Invoke(go, handler); return true; }
         public static GameObject ExecuteHierarchy(GameObject go, PointerEventData data, string handler) { Execute(go, data, handler); return go; }
-        public static GameObject GetEventHandler<T>(GameObject go) => typeof(T) == typeof(IPointerClickHandler) ? go.clickHandler ?? go : go;
+        public static GameObject GetEventHandler<T>(GameObject go) => typeof(T) == typeof(IPointerClickHandler) ? go.nonClickable ? null : go.clickHandler ?? go : go;
     }
 }
 
@@ -191,36 +192,21 @@ internal static class MenuRegression
         check(ImmersiveGestures.TouchHandPolicy.WithinContactDepth(Vector3.zero, Vector3.zero, Vector3.forward), "finger at the recorded contact keeps contact");
         check(!ImmersiveGestures.TouchHandPolicy.WithinContactDepth(new Vector3 { z = .03f }, Vector3.zero, Vector3.forward), "withdrawn finger invalidates a cached contact immediately");
         check(!ImmersiveGestures.TouchHandPolicy.WithinContactDepth(new Vector3 { x = -.03f }, Vector3.zero, new Vector3 { x = -1 }), "withdrawal uses the UI normal instead of a fixed world axis");
-        check(!gate.TryCommit(0, .01f, 0), "soft touch does not confirm a button");
-        check(gate.TryCommit(.05f, .4f, 0), "deliberate inward tap confirms");
-        check(!gate.TryCommit(.06f, .4f, 0), "firm held contact confirms only once");
-        gate = new ImmersiveGestures.TouchTapGate(0);
-        check(!gate.TryCommit(.05f, .8f, .012f), "scrolling displacement suppresses a button click");
-        check(!gate.TryCommit(.06f, 1, 0), "scroll decision remains latched until lift");
-        gate = new ImmersiveGestures.TouchTapGate(0);
-        check(gate.TryCommit(.4f, 1, 0), "deliberate push remains available after resting against a button");
-        gate = new ImmersiveGestures.TouchTapGate(0);
-        check(!gate.TryCommit(.05f, .02f, 0), "gentle push starts without demanding a fast tap");
-        bool gentlyPressed = gate.TryCommit(.1f, .02f, 0) || gate.TryCommit(.15f, .02f, 0);
-        check(gentlyPressed, "a slow two-millimeter push confirms without high approach speed");
+        check(gate.TryCommit(0, 0), "a non-scroll button selects on contact without velocity or lift");
+        check(!gate.TryCommit(.1f, 0) && !gate.TryRelease(0), "holding and lifting cannot repeat a selected button");
         gate = new ImmersiveGestures.TouchTapGate(0, true);
-        check(!gate.TryCommit(0, .1f, 0), "scroll-region light tap is deferred instead of clicking on initial touch");
-        check(gate.TryRelease(0), "brief light tap confirms on lift without sustained velocity");
-        check(!gate.TryRelease(0), "release never repeats a tap");
+        check(!gate.TryCommit(0, 0), "scrollable contact gets a brief intent decision");
+        check(!gate.TryCommit(.05f, .0142f) && !gate.Scrolling, "recorded 14mm wobble does not scroll");
+        check(gate.TryCommit(.09f, .0142f), "a stable scroll-list button selects while still touching");
+        check(!gate.TryCommit(.1f, 0) && !gate.TryRelease(0), "a held list selection never repeats on lift");
         gate = new ImmersiveGestures.TouchTapGate(0, true);
-        check(!gate.TryCommit(0, 0, 0), "stationary scroll-area touch does not click while pressing");
-        gate.TryCommit(.08f, 0, .009f);
-        check(gate.TryRelease(.009f), "short gentle tap with small hand jitter works without velocity threshold");
+        gate.TryCommit(0, 0);
+        check(!gate.TryCommit(.03f, .025f) && gate.Scrolling, "a prompt swipe claims the contact before selection");
+        check(!gate.TryCommit(.2f, 0) && !gate.TryRelease(0), "scrolling never becomes a selection after pausing or lifting");
         gate = new ImmersiveGestures.TouchTapGate(0, true);
-        gate.TryCommit(0, 0, 0); gate.TryCommit(.5f, 0, 0);
-        check(gate.TryRelease(0), "stationary scroll-area contact confirms on lift without a timing deadline");
-        gate = new ImmersiveGestures.TouchTapGate(0, true);
-        gate.TryCommit(0, .1f, 0); gate.TryCommit(.05f, 0, .012f);
-        check(!gate.TryRelease(.012f), "a scrolling gesture never becomes a click on lift");
-        gate = new ImmersiveGestures.TouchTapGate(0);
-        check(!gate.TryCommit(.5f, 0, 0), "a constrained finger need not report inward velocity");
-        check(gate.TryRelease(0), "non-scroll button confirms a stationary touch on lift");
-        check(!gate.TryRelease(0), "non-scroll release confirms only once");
+        check(!gate.TryCommit(.02f, .009f) && gate.TryRelease(.009f), "a quick light tap can still resolve before the intent delay");
+        gate = new ImmersiveGestures.TouchTapGate(0, true); gate.SuppressClick();
+        check(!gate.Scrolling && !gate.TryCommit(.1f, 0) && !gate.TryRelease(0), "target cancellation does not become scrolling or a delayed click");
         foreach (ThunderRoad.Side pointer in new[] { ThunderRoad.Side.Left, ThunderRoad.Side.Right })
         {
             check(ImmersiveGestures.TouchHandPolicy.Allows(pointer, pointer, false), "configured pointer hand is allowed");
@@ -280,7 +266,7 @@ internal static class MenuRegression
         ImmersiveGestures.MenubookTouch.Process(module);
         check(!button.events.Contains("click") && !scroll.gameObject.events.Contains("begin"), "light contact waits for lateral intent instead of starting scroll");
         check(ImmersiveGestures.DirectTouchSurfaces.Haptics > haptics, "light contact provides haptic feedback");
-        ThunderRoad.Player.currentCreature.handLeft.fingerIndex.tip.position = new Vector3 { x = -.98f };
+        ThunderRoad.Player.currentCreature.handLeft.fingerIndex.tip.position = new Vector3 { x = -.975f };
         UnityEngine.Time.unscaledTime = 1.05f;
         ImmersiveGestures.MenubookTouch.Process(module);
         ThunderRoad.PlayerControl.GetHand(ThunderRoad.Side.Left).velocity = new Vector3 { z = 1 };
@@ -369,6 +355,8 @@ internal static class MenuRegression
         ThunderRoad.Player.currentCreature.handRight.grabbedHandle = null;
         ImmersiveGestures.DirectTouchSurfaces.HasVisibleSurface = true;
         var labelA = new GameObject { clickHandler = button }; labelA.transform.parent = button.transform;
+        check(!UnityEngine.Debug.Messages.Exists(m => m.StartsWith("[GestureControllers.Touch]")), "touch diagnostics remain silent when debug is disabled");
+        ImmersiveGestures.GestureScript.DebugLog = true;
         var labelB = new GameObject { clickHandler = button }; labelB.transform.parent = button.transform;
         int beforeLabelSwap = button.events.FindAll(e => e == "click").Count;
         currentButton = labelA; SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
@@ -376,6 +364,90 @@ internal static class MenuRegression
         currentButton = labelB; ImmersiveGestures.MenubookTouch.Process(module);
         SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
         check(button.events.FindAll(e => e == "click").Count == beforeLabelSwap + 1, "replacing a highlighted label preserves its parent button tap");
+        var viewport = new GameObject { nonClickable = true, parentComponent = scroll }; viewport.transform.parent = root;
+        var stableButton = new GameObject { transform = new RectTransform { rect = new Rect(-.1f,-.1f,.2f,.2f) }, parentComponent = new object[] { scroll, new ThunderRoad.UICustomisableButton() } };
+        stableButton.transform.parent = viewport.transform;
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
+        currentButton = viewport; SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
+        currentButton = stableButton; ImmersiveGestures.MenubookTouch.Process(module);
+        var wobble = ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position; wobble.x = .0142f;
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = wobble;
+        foreach (var target in new[] { viewport, stableButton, viewport, stableButton })
+        { currentButton = target; ImmersiveGestures.MenubookTouch.Process(module); }
+        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "click").Count == 1, "recorded Viewport-button alternation and 14mm wobble confirm one button tap");
+        int entered = stableButton.events.FindAll(e => e == "enter").Count;
+        int viewportEntered = viewport.events.FindAll(e => e == "enter").Count;
+        events.getHits = eventData => new[] {
+            new UnityEngine.EventSystems.RaycastResult { gameObject = viewport, distance = distance, worldPosition = module.uiCamera.transform.position + module.uiCamera.transform.forward * distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } },
+            new UnityEngine.EventSystems.RaycastResult { gameObject = stableButton, distance = distance, worldPosition = module.uiCamera.transform.position + module.uiCamera.transform.forward * distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } }
+        };
+        SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "enter").Count == entered + 1 && viewport.events.FindAll(e => e == "enter").Count == viewportEntered, "a scroll viewport cannot hide its own raycast button child");
+        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
+        events.getHits = null;
+        ((RectTransform)stableButton.transform).rect = new Rect(-.004f,-.1f,.008f,.2f);
+        var adjacent = new GameObject { transform = new RectTransform { rect = new Rect(-.004f,-.1f,.008f,.2f), position = new Vector3 { x = .012f } }, parentComponent = new object[] { scroll, new ThunderRoad.UICustomisableButton() } };
+        adjacent.transform.parent = viewport.transform;
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
+        currentButton = stableButton; SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
+        var between = ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position; between.x = .008f;
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = between;
+        currentButton = viewport; ImmersiveGestures.MenubookTouch.Process(module);
+        between.x = .012f; ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = between;
+        currentButton = adjacent; ImmersiveGestures.MenubookTouch.Process(module);
+        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
+        check(!adjacent.events.Contains("click"), "button-background-button travel cannot reset an already cancelled tap");
+        var siblingBackdrop = new GameObject { nonClickable = true, parentComponent = scroll }; siblingBackdrop.transform.parent = root;
+        int beforeSiblingBackground = stableButton.events.FindAll(e => e == "click").Count;
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
+        currentButton = stableButton; SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
+        var glyphGap = ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position; glyphGap.x = .0096f;
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = glyphGap;
+        foreach (var target in new[] { siblingBackdrop, stableButton, siblingBackdrop, stableButton, siblingBackdrop })
+        { currentButton = target; ImmersiveGestures.MenubookTouch.Process(module); }
+        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "click").Count == beforeSiblingBackground + 1, "sibling viewport hits outside the text rectangle do not cancel a 9.6mm tap");
+        int beforeSiblingEnter = stableButton.events.FindAll(e => e == "enter").Count;
+        events.getHits = eventData => new[] {
+            new UnityEngine.EventSystems.RaycastResult { gameObject = siblingBackdrop, distance = distance, worldPosition = module.uiCamera.transform.position + module.uiCamera.transform.forward * distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } },
+            new UnityEngine.EventSystems.RaycastResult { gameObject = stableButton, distance = distance, worldPosition = module.uiCamera.transform.position + module.uiCamera.transform.forward * distance, module = new UnityEngine.EventSystems.BaseRaycaster { eventCamera = module.uiCamera } }
+        };
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
+        SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "enter").Count == beforeSiblingEnter + 1, "a sibling background in the same scroll view cannot mask the button hit behind it");
+        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module); events.getHits = null;
+        currentButton = stableButton;
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
+        int beforeHeldSelection = stableButton.events.FindAll(e => e == "click").Count;
+        int beforeHeldDrag = scroll.gameObject.events.FindAll(e => e == "begin").Count;
+        SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
+        UnityEngine.Time.unscaledTime += .1f; ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 1, "a list button selects before the finger is lifted");
+        check(scroll.gameObject.events.FindAll(e => e == "begin").Count == beforeHeldDrag, "selecting a list button does not start a scroll drag");
+        ImmersiveGestures.MenubookTouch.Process(module);
+        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 1, "held selection and lift produce exactly one click");
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = Vector3.zero;
+        SetDistance(.04f); ImmersiveGestures.MenubookTouch.Process(module);
+        UnityEngine.Time.unscaledTime += .03f;
+        var scrollMove = ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position; scrollMove.x = .025f;
+        ThunderRoad.Player.currentCreature.handRight.fingerIndex.tip.position = scrollMove;
+        ImmersiveGestures.MenubookTouch.Process(module);
+        check(stableButton.events.FindAll(e => e == "click").Count == beforeHeldSelection + 1 && scroll.gameObject.events.FindAll(e => e == "begin").Count == beforeHeldDrag + 1, "a prompt swipe scrolls without selecting the list item");
+        SetDistance(.1f); ImmersiveGestures.MenubookTouch.Process(module);
+        check(UnityEngine.Debug.Messages.Exists(m => m.Contains("begin build=")), "touch diagnostics identify the executing build");
+        check(UnityEngine.Debug.Messages.Exists(m => m.Contains("lift target=")), "touch diagnostics record lift acceptance conditions");
+        check(UnityEngine.Debug.Messages.Exists(m => m.Contains("dispatched=True accepted=True")), "touch diagnostics distinguish dispatched and accepted clicks");
+        for (int entry = 0; entry < 200; entry++) ImmersiveGestures.TouchDiagnostics.Write("bounded diagnostic test");
+        check(!ImmersiveGestures.TouchDiagnostics.Enabled, "touch diagnostics stop after the session limit");
+        check(ImmersiveGestures.TouchDiagnostics.SwipeEnabled, "tap diagnostics cannot exhaust the swipe diagnostic allowance");
+        for (int entry = 0; entry < 130; entry++) ImmersiveGestures.TouchDiagnostics.WriteSwipe("bounded swipe diagnostic test");
+        check(!ImmersiveGestures.TouchDiagnostics.SwipeEnabled, "swipe diagnostics also have a bounded allowance");
+        ImmersiveGestures.TouchDiagnostics.Reset();
+        check(ImmersiveGestures.TouchDiagnostics.Enabled, "a new session can capture diagnostics again");
+        check(ImmersiveGestures.TouchDiagnostics.SwipeEnabled, "a new session resets swipe diagnostics as well");
+        ImmersiveGestures.GestureScript.DebugLog = false;
         events.getHit = data => throw new InvalidOperationException("raycast test failure");
         bool threw = false;
         try { ImmersiveGestures.MenubookTouch.Process(module); } catch (InvalidOperationException) { threw = true; }

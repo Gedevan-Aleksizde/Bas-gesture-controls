@@ -28,7 +28,7 @@ internal static partial class GestureTests
         Test("Hand and gesture icon geometry stays within fixed language-independent bounds", () =>
         {
             var icons = Enumerable.Range(-1, 33).Select(mask => GestureIconGeometry.Hand(mask)).ToList();
-            foreach (string pattern in new[] { "", "81238", "65138", "9875315", "98729", "123456789" }) icons.Add(GestureIconGeometry.Pattern(pattern));
+            foreach (string pattern in new[] { "", "81238", "65138", "9875315", "98729", "7895153", "1475369", "75952", "123456789" }) icons.Add(GestureIconGeometry.Pattern(pattern));
             foreach (var icon in icons) foreach (var p in icon)
                 {
                     Check(GestureShape.Finite(p.A.X) && GestureShape.Finite(p.A.Y), "Invalid icon vertex");

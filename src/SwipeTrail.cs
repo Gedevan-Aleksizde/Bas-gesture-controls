@@ -9,9 +9,11 @@ namespace ImmersiveGestures
         private readonly GameObject root;
         private readonly LineRenderer renderer;
         private readonly Material material;
+        private readonly bool tapered;
 
         internal SwipeTrail(Transform parent, string name = "Menu gesture line", bool spell = false)
         {
+            tapered = spell;
             root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.SetActive(false);
@@ -24,7 +26,7 @@ namespace ImmersiveGestures
             renderer.receiveShadows = false;
             Color tint = spell ? new Color(.35f, 1f, .45f, .9f) : new Color(.2f, .8f, 1f, .9f);
             renderer.startColor = tint;
-            renderer.endColor = new Color(tint.r, tint.g, tint.b, 0);
+            renderer.endColor = spell ? new Color(tint.r, tint.g, tint.b, 0) : tint;
             Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit")
                 ?? Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Unlit")
                 ?? Shader.Find("Unlit/Color");
@@ -40,13 +42,15 @@ namespace ImmersiveGestures
         {
             if (points == null || points.Count < 2) { Hide(); return; }
             renderer.startWidth = Mathf.Clamp(.008f * scale, .004f, .016f);
-            renderer.endWidth = 0f;
+            renderer.endWidth = tapered ? 0f : renderer.startWidth * .5f;
             renderer.positionCount = points.Count;
             for (int i = 0; i < points.Count; i++)
             {
                 var point = new Vector3(points[i].X, points[i].Y, points[i].Z) * coordinateScale;
                 renderer.SetPosition(i, frame ? frame.TransformPoint(point) : point);
             }
+            if (!tapered && !root.activeSelf && TouchDiagnostics.SwipeEnabled)
+                TouchDiagnostics.WriteSwipe($"[GestureControllers.Swipe] render name={root.name} enabled={renderer.enabled} points={points.Count} shader={material.shader.name} width={renderer.startWidth:F4} tipWidth={renderer.endWidth:F4}");
             root.SetActive(true);
         }
 

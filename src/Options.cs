@@ -52,19 +52,19 @@ namespace ImmersiveGestures
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.UseSigns_desc")]
         public static bool UseSigns = true;
 
-        public static int TKGrab = 7;
+        public static int TKGrab = -1;
 
         public static bool BlockTKGrab;
 
-        public static int TKSpin = 0;
+        public static int TKSpin = -1;
 
         public static bool BlockTKSpin;
 
-        public static int TKPull = 8;
+        public static int TKPull = -1;
 
         public static bool BlockTKPull;
 
-        public static int TKRepel = 0;
+        public static int TKRepel = -1;
 
         public static bool BlockTKRepel;
 

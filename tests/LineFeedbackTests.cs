@@ -71,6 +71,33 @@ internal static partial class GestureTests
             V3[] result = trace.Step(default, false, .13f);
             Check(GestureShape.Error(result, GestureShape.Normalize(raw)) < .000001f, "Display simplification changed spell recognition");
         });
+        Test("Menu detection and feedback use the same physical motion despite head movement and avatar scale", () =>
+        {
+            foreach (float scale in new[] { .5f, 1f, 2f })
+            {
+                var swipe = new SwipeGesture(); var hand = Hand(0, 0, .4f);
+                hand.Middle = hand.Ring = hand.Little = 1;
+                swipe.Step(hand, false, .1f, false, new V3(0, 0, 0));
+                hand.Position.X = -1 / scale;
+                Check(swipe.Step(hand, false, .1f, false, new V3(0, 0, 0)) == BookAction.None, "Head-relative pose movement fabricated a swipe");
+                Check(swipe.Step(hand, false, .1f, false, new V3(-.349f, 0, 0)) == BookAction.None, "Avatar scale changed the 35cm boundary");
+                Check(swipe.Step(hand, false, .1f, false, new V3(-.35f, 0, 0)) == BookAction.Open, "Physical 35cm swipe failed");
+                Check(Math.Abs((swipe.LineEnd - swipe.LineStart).Length - .35f) < .0001f, "Completion line differs from recognized motion");
+            }
+        });
+        Test("Menu swipe feedback projects onto one plane and ignores depth throughout reversal", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(0, 0, .3f); h.Middle = h.Ring = h.Little = 1;
+            s.Step(h, false, .1f);
+            h.Position.Z = 1.2f;
+            Check(s.Step(h, false, .1f) == BookAction.None && s.PoseActive && !s.HasHorizontalMotion, "Pure depth movement produced a swipe or reset");
+            Check((s.LineEnd - s.LineStart).Length < .0001f, "Pure depth movement generated a line");
+            h.Position.X = -.35f;
+            Check(s.Step(h, false, .1f) == BookAction.Open && s.HasHorizontalMotion, "Depth movement changed the horizontal 35cm threshold");
+            Check(Math.Abs(s.LineEnd.Z - .3f) < .0001f, "Swipe endpoint left the initial depth plane");
+            h.Position.X = -.4f; h.Position.Z = -.2f; s.Step(h, true, .1f);
+            Check(Math.Abs(s.LineStart.Z - .3f) < .0001f && Math.Abs(s.LineEnd.Z - .3f) < .0001f, "Reversal moved the swipe plane in depth");
+        });
         Test("Menu feedback starts before the display delay and renews its anchor on reversal", () =>
         {
             var swipe = new SwipeGesture(); var hand = Hand(0, 0, .4f);
@@ -78,7 +105,9 @@ internal static partial class GestureTests
             swipe.Step(hand, false, .05f); int first = swipe.StrokeVersion;
             Check(swipe.PoseActive && !swipe.TrailReady, "Menu stroke start waits for visible feedback");
             hand.Position.X = -.35f;
-            Check(swipe.Step(hand, false, .2f) == BookAction.Open && swipe.StrokeVersion != first, "Opening did not renew the reverse gesture anchor");
+            Check(swipe.Step(hand, false, .2f) == BookAction.Open && swipe.StrokeVersion == first, "Opening erased its completed line before it could render");
+            swipe.Step(hand, true, .01f);
+            Check(swipe.StrokeVersion == first + 1, "Reverse gesture did not renew its anchor on the next frame");
         });
     }
 }

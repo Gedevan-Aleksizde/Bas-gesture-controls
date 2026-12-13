@@ -73,6 +73,20 @@ internal static partial class ApiContractTests
         };
         Assembly game = Assembly.LoadFrom(Path.Combine(managed, "ThunderRoad.dll"));
         Assembly plugin = Assembly.LoadFrom(pluginPath);
+        string defaultsJson = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GestureDefaults.json"));
+        var defaultsType = plugin.GetType("ImmersiveGestures.GestureDefaults", true);
+        defaultsType.GetMethod("Load", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { Path.Combine(AppContext.BaseDirectory, "GestureDefaults.json") });
+        using (var document = System.Text.Json.JsonDocument.Parse(defaultsJson))
+        {
+            string example = document.RootElement.GetProperty("exampleSpell").GetString();
+            var bindingsType = plugin.GetType("ImmersiveGestures.SpellBindings", true);
+            object preset = bindingsType.GetMethod("Default").Invoke(null, new object[] { example });
+            Check((string)preset.GetType().GetField("Pattern").GetValue(preset) == (string)bindingsType.GetProperty("DefaultExamplePattern").GetValue(null), "Built net472 DLL loads the same JSON definition for defaults and example icons");
+        }
+        var jsonConvert = Assembly.LoadFrom(Path.Combine(managed, "Newtonsoft.Json.dll")).GetType("Newtonsoft.Json.JsonConvert", true);
+        object plainDefaults = jsonConvert.GetMethods().Single(m => m.Name == "DeserializeObject" && !m.IsGenericMethod && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType == typeof(string))
+            .Invoke(null, new object[] { defaultsJson });
+        Check(!game.GetType("ThunderRoad.CatalogData", true).IsInstanceOfType(plainDefaults), "Game catalog treats plain defaults JSON as configuration rather than a catalog override");
         FingerRenderingTests(game, plugin);
         MenuContracts(game, plugin, managed);
         var spellName = plugin.GetType("ImmersiveGestures.AvailableSpell", true).GetProperty("Name", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -117,6 +131,7 @@ internal static partial class ApiContractTests
         Check(References(runtime.GetMethod("Tick", BindingFlags.NonPublic | BindingFlags.Instance))
             .Any(m => m.DeclaringType == menu && m.Name == "handSide"), "Swipe follows the current menu hand");
         var trailReferences = References(runtime.GetMethod("SetSwipeTrail", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        Check(References(runtime.GetMethod("StepSwipe", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m => m.Name == "get_HasContact"), "Touch contact cannot simultaneously start a menu swipe");
         Check(trailReferences.Any(m => m.DeclaringType.FullName == "ThunderRoad.Player" && m.Name == "GetHand")
             && !trailReferences.Any(m => m.Name == "handLeft"), "Trail follows selected hand rather than fixed left hand");
         var sampleReferences = References(runtime.GetMethod("Sample", BindingFlags.NonPublic | BindingFlags.Static)).ToArray();
@@ -139,7 +154,7 @@ internal static partial class ApiContractTests
         Check(renderer?.GetMethods().Any(m => m.Name == "SetPosition") == true, "Explicit feedback vertices");
         var lineShow = References(trail.GetMethod("Show", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
         Check(lineShow.Any(m => m.Name == "SetPosition") && lineShow.Any(m => m.Name == "TransformPoint"), "Line vertices use their source coordinate frame");
-        Check(trailReferences.Any(m => m.Name == "get_StrokeVersion") && trailReferences.Any(m => m.Name == "Step"), "Menu line captures its anchor independently of visibility and restarts on reversal");
+        Check(trailReferences.Any(m => m.Name == "get_LineStart") && trailReferences.Any(m => m.Name == "get_LineEnd"), "Menu line draws the exact endpoints used by recognition");
         Type script = plugin.GetType("ImmersiveGestures.GestureScript", true);
         Array normalInput = (Array)script.GetMethod("NormalInputValues").Invoke(null, null);
         Check(normalInput.Length == 2, "Normal input has enabled/disabled choices");
@@ -150,6 +165,16 @@ internal static partial class ApiContractTests
         Type preview = plugin.GetType("ImmersiveGestures.BookPreview", true);
         Check(References(preview.GetMethod("Loaded", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m => m.Name == "get_sharedMesh"), "Book preview reuses native meshes");
         Check(References(preview.GetMethod("Loaded", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m => m.Name == "get_sharedMaterials"), "Book preview reuses native textured materials");
+        var bookVisualPolicy = preview.GetMethod("ShouldCopyVisual", BindingFlags.NonPublic | BindingFlags.Static);
+        var shadowMode = bookVisualPolicy.GetParameters()[1].ParameterType;
+        Check((bool)bookVisualPolicy.Invoke(null, new object[] { true, Enum.Parse(shadowMode, "Off"), false }), "Native Book_01 visible renderer is copied");
+        Check(!(bool)bookVisualPolicy.Invoke(null, new object[] { true, Enum.Parse(shadowMode, "ShadowsOnly"), false }), "Native Book_01 ShadowProxy never becomes a visible surface");
+        Check(!(bool)bookVisualPolicy.Invoke(null, new object[] { false, Enum.Parse(shadowMode, "On"), false }), "Disabled imbue mesh stays hidden");
+        Check(!(bool)bookVisualPolicy.Invoke(null, new object[] { true, Enum.Parse(shadowMode, "Off"), true }), "Lower LOD meshes cannot overlay the visible book");
+        var bookCopy = References(preview.GetMethod("Loaded", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        foreach (string property in new[] { "get_additionalVertexStreams", "GetPropertyBlock", "SetPropertyBlock", "get_receiveShadows" })
+            Check(bookCopy.Any(m => m.Name == property), "Book preview retains native renderer state: " + property);
+        Check(!bookCopy.Any(m => m.DeclaringType.FullName == "UnityEngine.Material" && m.Name == ".ctor"), "Book preview never substitutes a generated material");
         Check(runtime.GetField("bookGuide", BindingFlags.NonPublic | BindingFlags.Instance)?.FieldType.Name == "BookGuide",
             "Runtime owns book guidance renderer");
         var uiGate = runtime.GetProperty("CanUseUI", BindingFlags.NonPublic | BindingFlags.Static);
@@ -324,8 +349,8 @@ internal static partial class ApiContractTests
         patterns.SetValue(null, true); signs.SetValue(null, true);
         Array signChoices = (Array)script.GetMethod("SignValues").Invoke(null, null);
         Check(signChoices.Length == 33, "All 32 TK finger combinations plus disabled");
-        foreach (var pair in new[] { ("TKGrab", 7), ("TKSpin", 0), ("TKPull", 8), ("TKRepel", 0) })
-            Check((int)script.GetField(pair.Item1).GetValue(null) == pair.Item2, "TK default " + pair.Item1);
+        foreach (string field in new[] { "TKGrab", "TKSpin", "TKPull", "TKRepel" })
+            Check((int)script.GetField(field).GetValue(null) == -1, "TK stays unassigned until JSON defaults load: " + field);
         var optionMembers = script.GetMembers(BindingFlags.Public | BindingFlags.Static)
             .Where(m => m.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();
         var saveKeys = optionMembers.Select(m => (string)m.GetCustomAttributesData().Single(a => a.AttributeType.Name == "ModOption")

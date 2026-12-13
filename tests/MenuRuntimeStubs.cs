@@ -33,6 +33,7 @@ namespace UnityEngine
     public class GameObject : Object
     {
         public GameObject clickHandler;
+        public bool nonClickable;
         public object parentComponent; public T GetComponentInParent<T>() where T : class { if (parentComponent is T value) return value; if (parentComponent is object[] values) foreach (var item in values) if (item is T match) return match; return null; }
 
         public Transform transform = new Transform();
@@ -147,7 +148,7 @@ namespace UnityEngine
         public static int Min(int a, int b) => Math.Min(a, b);
     }
     public static class Time { public static float unscaledDeltaTime; public static float unscaledTime; public static int frameCount; }
-    public static class Debug { public static void LogWarning(string text) { } }
+    public static class Debug { public static readonly List<string> Messages = new List<string>(); public static void Log(string text) { Messages.Add(text); } public static void LogWarning(string text) { } }
 }
 namespace UnityEngine.UI { public class Image : UnityEngine.Component { public UnityEngine.Sprite sprite; } }
 namespace TMPro { public class TextMeshProUGUI : UnityEngine.Component { public string text; public UnityEngine.Color color; } }
@@ -261,7 +262,7 @@ namespace ThunderRoad.Skill.SpellPower
 namespace ImmersiveGestures
 {
     public enum HUDMode { HMD, Spectator, LIV }
-    public static class GestureScript { public static bool TouchBothHands; public static int MenuAnchorOffset; public static bool MenuFastOpen = true; public static float OptTrackingSpeed = .35f; public static MenuAnchor MenuAnchorMode = MenuAnchor.Fixed; public static MenuInteraction MenuInput; }
+    public static class GestureScript { public static bool DebugLog; public static bool TouchBothHands; public static int MenuAnchorOffset; public static bool MenuFastOpen = true; public static float OptTrackingSpeed = .35f; public static MenuAnchor MenuAnchorMode = MenuAnchor.Fixed; public static MenuInteraction MenuInput; }
 }
 namespace ImmersiveGestures.Components
 {

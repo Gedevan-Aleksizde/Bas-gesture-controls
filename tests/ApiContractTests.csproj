@@ -8,4 +8,5 @@
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
   </PropertyGroup>
   <ItemGroup><Compile Include="ApiContractTests.cs" /><Compile Include="FingerRenderingTests.cs" /><Compile Include="MenuApiContractTests.cs" /></ItemGroup>
+  <ItemGroup><Content Include="../assets/Config/GestureDefaults.json" Link="GestureDefaults.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

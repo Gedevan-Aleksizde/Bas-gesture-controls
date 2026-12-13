@@ -143,8 +143,8 @@ namespace ImmersiveGestures
             selectedName = SpellUI.Text(rect, "", new Vector2(285, 265), new Vector2(460, 48), 27);
             patternTab = !tk ? SpellUI.Button(rect, SpellText.Get("Pattern"), new Vector2(165, 210), new Vector2(210, 48), () => SetMode(false)) : null;
             signTab = SpellUI.Button(rect, SpellText.Get("HandSign"), new Vector2(395, 210), new Vector2(210, 48), () => SetMode(true));
-            if (patternTab) DecorateModeButton(patternTab).Pattern("81238");
-            DecorateModeButton(signTab).Hand(8);
+            if (patternTab) DecorateModeButton(patternTab).Pattern(SpellBindings.DefaultExamplePattern);
+            DecorateModeButton(signTab).Hand(SpellBindings.DefaultExampleSign);
             grid = SpellUI.Rect("Input grid", rect, new Vector2(285, -20), new Vector2(330, 330)).gameObject;
             handDiagram = SpellUI.Icon(grid.transform, Vector2.zero, new Vector2(330, 330));
             for (int i = 0; i < 8; i++)
@@ -250,7 +250,7 @@ namespace ImmersiveGestures
                     label.text = SpellText.Get(button == leftMode ? "ApplyLeft" : "ApplyRight");
                 }
             foreach (var icon in new[] { leftModeIcon, rightModeIcon })
-                if (icon) { if (signMode) icon.Hand(8); else icon.Pattern("81238"); }
+                if (icon) { if (signMode) icon.Hand(SpellBindings.DefaultExampleSign); else icon.Pattern(SpellBindings.DefaultExamplePattern); }
             ShowStatus(SpellText.Get(telekinesis ? "TKSignHelp" : sign ? "SignHelp" : "PatternHelp"));
             if (sign && (!PlayerControl.SupportsFingerTracking() || PlayerControl.DisableFingerTracking)) ShowStatus(SpellText.Get("TrackingRequired"));
         }
@@ -465,9 +465,9 @@ namespace ImmersiveGestures
         private static void CurrentMode(GestureIconGraphic icon, int mode, bool left)
         {
             if (!icon) return;
-            if (mode == 3) icon.Pattern("81238");
+            if (mode == 3) icon.Pattern(SpellBindings.DefaultExamplePattern);
             else if (mode == 0) icon.Pattern("");
-            else if (mode == 4) icon.Hand(8, left);
+            else if (mode == 4) icon.Hand(SpellBindings.DefaultExampleSign, left);
             else icon.Pattern("");
             icon.color = (mode == 3 || mode == 4) && !GestureScript.DirectEnabled(mode) ? new Color(.4f, .4f, .4f) : Color.white;
         }

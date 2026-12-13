@@ -7,6 +7,9 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../src/GestureDefaults.cs" />
+    <Compile Include="GestureDefaultsTests.cs" />
+    <Content Include="../assets/Config/GestureDefaults.json" Link="GestureDefaults.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../src/GestureRecognition.cs" Link="GestureRecognition.cs" />
     <Compile Include="../src/SpellGestures.cs" Link="SpellGestures.cs" />
     <Compile Include="../src/GestureShape.cs" Link="GestureShape.cs" />

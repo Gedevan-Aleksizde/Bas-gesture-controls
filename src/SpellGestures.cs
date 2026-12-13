@@ -29,25 +29,12 @@ namespace ImmersiveGestures
     public sealed class SpellBindings
     {
         public const string SlowTime = "$SlowTime";
+        public static string DefaultExamplePattern => GestureDefaults.ExamplePattern;
+        public static int DefaultExampleSign => GestureDefaults.ExampleSign;
         public static readonly string[] TelekinesisIds = { "$TKGrab", "$TKSpin", "$TKPull", "$TKRepel" };
         public int Version = 1;
         public List<SpellBinding> Items = new List<SpellBinding>();
-        public static SpellBinding Default(string id)
-        {
-            var result = new SpellBinding { SpellId = id };
-            switch (id)
-            {
-                case "Fire": result.Pattern = "81238"; result.Sign = 1 << 3; break;
-                case "Lightning": case "Thunderbolt": result.Pattern = "65138"; result.Sign = 1 << 2; break;
-                case "Gravity": result.Pattern = "9875315"; result.Sign = 0; break;
-                case SlowTime: result.Pattern = "98729"; result.Sign = 3; break;
-                case "$TKGrab": result.Sign = 7; result.FingerRulesConfigured = true; break;
-                case "$TKSpin": result.Sign = 0; result.ExtendedSign = 16; result.FingerRulesConfigured = true; break;
-                case "$TKPull": result.Sign = 8; result.FingerRulesConfigured = true; break;
-                case "$TKRepel": result.Sign = 0; result.ExtendedSign = 8; result.FingerRulesConfigured = true; break;
-            }
-            return result;
-        }
+        public static SpellBinding Default(string id) => GestureDefaults.Create(id);
         public SpellBinding Get(string id)
         {
             var binding = Items.Find(b => b.SpellId == id);

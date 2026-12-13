@@ -14,36 +14,30 @@ namespace ImmersiveGestures
     }
     internal sealed class TouchTapGate
     {
-        internal const float MinimumApproachSpeed = .04f;
-        internal const float DragThreshold = .012f;
+        internal const float DragThreshold = .02f;
+        internal const float ScrollDecisionDelay = .08f;
         private readonly bool scrollContext;
-        private float lastTime, pressTravel;
-        private bool committed, candidate;
+        private readonly float started;
+        private bool committed, clickSuppressed;
         private bool scrolling;
         internal bool Scrolling => scrolling;
-        internal TouchTapGate(float time, bool scrollContext = false) { lastTime = time; this.scrollContext = scrollContext; }
-        internal void SuppressClick() { scrolling = true; }
-        internal bool TryCommit(float time, float approachSpeed, float tangentialDistance)
+        internal bool ClickSuppressed => clickSuppressed;
+        internal TouchTapGate(float time, bool scrollContext = false) { started = time; this.scrollContext = scrollContext; }
+        internal void SuppressClick() { clickSuppressed = true; }
+        internal bool TryCommit(float time, float tangentialDistance)
         {
-            if (committed) return false;
             if (tangentialDistance >= DragThreshold) scrolling = true;
-            float dt = System.Math.Max(0, System.Math.Min(.05f, time - lastTime));
-            lastTime = time;
-            if (approachSpeed < -.01f) pressTravel = 0;
-            else if (approachSpeed > .008f) pressTravel += approachSpeed * dt;
-            if (scrolling) return false;
-            if (approachSpeed >= MinimumApproachSpeed || pressTravel >= .0015f) candidate = true;
-            // Scrollable controls resolve on lift so a push cannot select before a swipe.
-            if (scrollContext) return false;
-            // A small, steady tracked-hand push also works when the physical finger
-            // is already resting against the solid panel and cannot move farther.
-            if (!candidate) return false;
+            if (committed) return false;
+            if (scrolling || clickSuppressed) return false;
+            // Give scrolling a brief chance to claim the contact, then select
+            // while the finger is still touching. No velocity or lift is required.
+            if (scrollContext && time - started < ScrollDecisionDelay) return false;
             committed = true;
             return true;
         }
         internal bool TryRelease(float tangentialDistance)
         {
-            if (committed || scrolling || tangentialDistance >= DragThreshold) return false;
+            if (committed || scrolling || clickSuppressed || tangentialDistance >= DragThreshold) return false;
             committed = true;
             return true;
         }

@@ -108,8 +108,8 @@ internal static partial class GestureTests
         {
             var h = Hand(); h.Index = .5f; h.Middle = h.Ring = h.Little = 1;
             var trace = new PatternTrace(); var bindings = new SpellBindings();
-            foreach (int node in new[] { 8, 1, 2, 3, 8 })
-                Check(trace.Step(PatternTrace.Node(node), PatternTrace.IsPointing(h, false, .5f), .1f) == null, "Trace committed before grip release");
+            foreach (char node in SpellBindings.DefaultExamplePattern)
+                Check(trace.Step(PatternTrace.Node(node - '0'), PatternTrace.IsPointing(h, false, .5f), .1f) == null, "Trace committed before grip release");
             h.Middle = h.Ring = h.Little = .5f;
             bool pointing = PatternTrace.IsPointing(h, false, .5f);
             Check(trace.Step(default, pointing, .1f) == null, "Brief release committed early");
@@ -288,9 +288,10 @@ internal static partial class GestureTests
         });
         Test("Default spell patterns and signs follow AI requirements", () =>
         {
-            Check(SpellBindings.Default("Fire").Pattern == "81238" && SpellBindings.Default("Fire").Sign == 8, "Fire default");
-            Check(SpellBindings.Default("Lightning").Pattern == "65138" && SpellBindings.Default("Lightning").Sign == 4, "Lightning default");
-            Check(SpellBindings.Default("Gravity").Pattern == "9875315" && SpellBindings.Default("Gravity").Sign == 0, "Gravity default");
+            Check(SpellBindings.Default("Fire").Pattern == "7895153" && SpellBindings.Default("Fire").Sign == 8, "Fire default");
+            Check(SpellBindings.Default("Lightning").Pattern == "1475369" && SpellBindings.Default("Lightning").Sign == 4, "Lightning default");
+            Check(SpellBindings.Default("Thunderbolt").Pattern == "1475369", "Thunderbolt alias default");
+            Check(SpellBindings.Default("Gravity").Pattern == "75952" && SpellBindings.Default("Gravity").Sign == 0, "Gravity default");
             Check(SpellBindings.Default(SpellBindings.SlowTime).Pattern == "98729" && SpellBindings.Default(SpellBindings.SlowTime).Sign == 3, "Slow time default");
         });
         Test("Custom spells start unassigned and cannot match an empty trace", () =>
@@ -302,21 +303,22 @@ internal static partial class GestureTests
         Test("Unavailable spells cannot be selected or edited", () =>
         {
             var store = new SpellBindings();
-            Check(store.Match("81238", -1, new[] { "Gravity" }) == null, "Unowned Fire selected");
+            Check(store.Match(SpellBindings.DefaultExamplePattern, -1, new[] { "Gravity" }) == null, "Unowned Fire selected");
             Check(!store.Assign(SpellBindings.Default("Fire"), new[] { "Gravity" }), "Unowned spell edited");
         });
         Test("Exact matches reject incomplete patterns and ambiguous assignments", () =>
         {
             var store = new SpellBindings();
-            Check(store.Match("8123", -1, new[] { "Fire" }) == null, "Prefix selected Fire");
-            Check(store.Match("81238", -1, new[] { "Fire" }) == "Fire", "Complete Fire trace rejected");
-            store.Get("Other").Pattern = "81238";
-            Check(store.Match("81238", -1, new[] { "Fire", "Other" }) == null, "Conflict chose an arbitrary spell");
+            string pattern = SpellBindings.Default("Fire").Pattern;
+            Check(store.Match(pattern.Substring(0, pattern.Length - 1), -1, new[] { "Fire" }) == null, "Prefix selected Fire");
+            Check(store.Match(pattern, -1, new[] { "Fire" }) == "Fire", "Complete Fire trace rejected");
+            store.Get("Other").Pattern = pattern;
+            Check(store.Match(pattern, -1, new[] { "Fire", "Other" }) == null, "Conflict chose an arbitrary spell");
         });
         Test("Assignments reject duplicates but support unassigned and all-open signs", () =>
         {
             var store = new SpellBindings(); string[] ids = { "Fire", "Gravity", "Other" };
-            Check(!store.Assign(new SpellBinding { SpellId = "Other", Pattern = "81238" }, ids), "Duplicate pattern accepted");
+            Check(!store.Assign(new SpellBinding { SpellId = "Other", Pattern = SpellBindings.DefaultExamplePattern }, ids), "Duplicate pattern accepted");
             Check(!store.Assign(new SpellBinding { SpellId = "Other", Sign = 0 }, ids), "Duplicate sign accepted");
             Check(store.Assign(new SpellBinding { SpellId = "Gravity", Pattern = "", Sign = -1 }, ids), "Unassign failed");
             Check(!store.Assign(new SpellBinding { SpellId = "Other", Pattern = "1", Sign = 0 }, ids), "Single point has no recognizable shape");

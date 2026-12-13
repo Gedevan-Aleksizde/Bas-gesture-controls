@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "exampleSpell": "Fire",
+  "bindings": [
+    {
+      "id": "Fire",
+      "pattern": "7895153",
+      "bentFingers": [
+        4
+      ],
+      "extendedFingers": []
+    },
+    {
+      "id": "Lightning",
+      "aliases": [
+        "Thunderbolt"
+      ],
+      "pattern": "1475369",
+      "bentFingers": [
+        3
+      ],
+      "extendedFingers": []
+    },
+    {
+      "id": "Gravity",
+      "pattern": "75952",
+      "bentFingers": [],
+      "extendedFingers": []
+    },
+    {
+      "id": "$SlowTime",
+      "pattern": "98729",
+      "bentFingers": [
+        1,
+        2
+      ],
+      "extendedFingers": []
+    },
+    {
+      "id": "$TKGrab",
+      "pattern": "",
+      "bentFingers": [
+        1,
+        2,
+        3
+      ],
+      "extendedFingers": []
+    },
+    {
+      "id": "$TKSpin",
+      "pattern": "",
+      "bentFingers": [],
+      "extendedFingers": [
+        5
+      ]
+    },
+    {
+      "id": "$TKPull",
+      "pattern": "",
+      "bentFingers": [
+        4
+      ],
+      "extendedFingers": []
+    },
+    {
+      "id": "$TKRepel",
+      "pattern": "",
+      "bentFingers": [],
+      "extendedFingers": [
+        4
+      ]
+    }
+  ]
+}

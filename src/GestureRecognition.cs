@@ -158,47 +158,70 @@ namespace ImmersiveGestures
     public sealed class SwipeGesture
     {
         public const float TrailDelay = .2f;
-        private bool tracking, menuShown, trackingRightHand;
+        private bool tracking, menuShown, trackingRightHand, nextStroke, moving;
         private V3 start;
-        private float elapsed, cooldown, poseElapsed;
+        private float elapsed, cooldown, poseElapsed, poseGap, planeDepth;
         public bool PoseActive { get; private set; }
-        public bool TrailReady => PoseActive && (menuShown || poseElapsed >= TrailDelay);
+        public bool TrailReady => PoseActive && (nextStroke || menuShown || poseElapsed >= TrailDelay);
         public int StrokeVersion { get; private set; }
-        public BookAction Step(HandSample hand, bool shown, float dt, bool rightHand = false)
+        public bool CompletedStroke => nextStroke;
+        public V3 LineStart { get; private set; }
+        public V3 LineEnd { get; private set; }
+        public bool HasHorizontalMotion => Math.Abs(LineEnd.X - LineStart.X) >= .02f;
+        public BookAction Step(HandSample hand, bool shown, float dt, bool rightHand = false, V3? motionPosition = null)
         {
-            bool pose = hand.Available && hand.Point && hand.Position.Y > -.23f && hand.Position.Y < .20f
-                && hand.Position.Z > .12f && hand.Position.Z < .8f;
-            if (!pose || dt <= 0 || dt > .2f)
+            V3 position = motionPosition ?? hand.Position;
+            bool finite = GestureShape.Finite(position.X) && GestureShape.Finite(position.Y) && GestureShape.Finite(position.Z);
+            if (!finite || !hand.Available || dt <= 0 || dt > .2f)
             {
                 Reset();
                 return BookAction.None;
             }
+            bool continuing = tracking && menuShown == shown && trackingRightHand == rightHand;
+            float margin = continuing ? .05f : 0;
+            bool pose = hand.Point && hand.Position.Y > -.23f - margin && hand.Position.Y < .20f + margin
+                && (continuing || (hand.Position.Z > .12f && hand.Position.Z < .8f));
+            if (!pose)
+            {
+                poseGap += dt;
+                if (!continuing || poseGap > .08f) Reset();
+                return BookAction.None;
+            }
+            poseGap = 0;
             PoseActive = true;
+            if (nextStroke) { StrokeVersion++; nextStroke = false; }
             if (!tracking || menuShown != shown || trackingRightHand != rightHand)
             {
-                start = hand.Position; elapsed = cooldown = poseElapsed = 0;
+                start = position; elapsed = cooldown = poseElapsed = 0;
                 StrokeVersion++;
                 tracking = true; menuShown = shown; trackingRightHand = rightHand;
+                moving = false;
+                planeDepth = position.Z;
             }
-            elapsed += dt;
             poseElapsed += dt;
             cooldown = Math.Max(0, cooldown - dt);
-            V3 delta = hand.Position - start;
-            if (elapsed > 1f || Math.Abs(delta.Y) > .12f || Math.Abs(delta.Z) > .18f)
+            LineStart = new V3(start.X, start.Y, planeDepth);
+            LineEnd = new V3(position.X, position.Y, planeDepth);
+            V3 delta = position - start;
+            if (Math.Abs(delta.X) >= .02f) moving = true;
+            if (moving) elapsed += dt;
+            if (elapsed > 1f || Math.Abs(delta.Y) > .12f)
             {
                 Reset(); return BookAction.None;
             }
             float horizontal = rightHand ? -delta.X : delta.X;
-            if (cooldown == 0 && ((!shown && horizontal <= -.35f) || (shown && horizontal >= .35f)))
+            if (TrailReady && cooldown == 0 && ((!shown && horizontal <= -.35f) || (shown && horizontal >= .35f)))
             {
                 // Begin the reverse gesture from this endpoint without requiring a pose reset.
-                start = hand.Position; elapsed = 0; cooldown = .25f; menuShown = !shown;
-                StrokeVersion++;
+                start = position; elapsed = 0; cooldown = .25f; menuShown = !shown;
+                moving = false;
+                // Render the completed stroke before beginning the reverse stroke next frame.
+                nextStroke = true;
                 return shown ? BookAction.Close : BookAction.Open;
             }
             return BookAction.None;
         }
-        public void Reset() { tracking = PoseActive = false; elapsed = cooldown = poseElapsed = 0; }
+        public void Reset() { tracking = PoseActive = nextStroke = moving = false; elapsed = cooldown = poseElapsed = poseGap = 0; }
     }
 
     public sealed class ThumbClick

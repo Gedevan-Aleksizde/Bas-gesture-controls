@@ -7,12 +7,34 @@ namespace ImmersiveGestures
     public sealed partial class GestureRuntime
     {
         private float nextTrace;
+        private float nextSwipeGateTrace;
+        private float nextSwipeTrace;
+        private bool traceSwipePose, traceSwipeVisible, traceSwipeMenu;
+        private void TraceSwipe(BookAction recognized, BookAction allowed, bool visible, bool shown, bool competing, float dt)
+        {
+            if (!TouchDiagnostics.SwipeEnabled) return;
+            bool changed = traceSwipePose != swipe.PoseActive || traceSwipeVisible != visible || traceSwipeMenu != shown;
+            if (!changed && recognized == BookAction.None && Time.unscaledTime < nextSwipeTrace) return;
+            nextSwipeTrace = Time.unscaledTime + (swipe.PoseActive ? .1f : 10f);
+            traceSwipePose = swipe.PoseActive; traceSwipeVisible = visible; traceSwipeMenu = shown;
+            V3 delta = swipe.LineEnd - swipe.LineStart;
+            TouchDiagnostics.WriteSwipe($"[GestureControllers.Swipe] side={swipeSide} stroke={swipe.StrokeVersion} pose={swipe.PoseActive} ready={swipe.TrailReady} visible={visible} shown={shown} recognized={recognized} allowed={allowed} spell={competing} horizontal={F(delta.X)} vertical={F(delta.Y)} depth={F(delta.Z)} length={F(delta.Length)} available={swipeSample.Available} point={swipeSample.Point} height={F(swipeSample.Position.Y)} reach={F(swipeSample.Position.Z)} dt={F(dt)}");
+        }
 
         // One sample per second, including global gates: a missing presence or
         // player reference must not silently make every pose look incorrect.
         private void TraceStatus(HandSample left, HandSample right, bool runnable)
         {
-            if (!GestureScript.DebugLog) { nextTrace = 0; return; }
+            if (!GestureScript.DebugLog)
+            {
+                nextTrace = 0;
+                if (!runnable && TouchDiagnostics.SwipeEnabled && Time.unscaledTime >= nextSwipeGateTrace)
+                {
+                    nextSwipeGateTrace = Time.unscaledTime + 5f;
+                    TouchDiagnostics.WriteSwipe($"[GestureControllers.Swipe] gate run=false player={(bool)Player.local} control={(bool)PlayerControl.local} presence={PlayerControl.userPresence} systemMenu={PlayerControl.systemMenuActive}");
+                }
+                return;
+            }
             if (Time.unscaledTime < nextTrace) return;
             nextTrace = Time.unscaledTime + 1f;
             Debug.Log("[ImmersiveGestures] run=" + runnable

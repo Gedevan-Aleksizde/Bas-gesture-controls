@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup Condition="'$(TouchDiagnosticBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);TOUCH_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <LangVersion>latest</LangVersion>
@@ -10,6 +13,7 @@
     <ManagedPath>$(GamePath)\BladeAndSorcery_Data\Managed</ManagedPath>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="System.Runtime.Serialization" />
     <Compile Include="src/**/*.cs" />
     <PackageReference Include="Lib.Harmony" Version="2.3.6" />
     <Reference Include="ThunderRoad"><HintPath>$(ManagedPath)\ThunderRoad.dll</HintPath><Private>false</Private></Reference>

@@ -36,11 +36,12 @@ internal static partial class GestureTests
             Check(!PatternTrace.ControllerPointing(true, false, false) && !PatternTrace.ControllerPointing(true, true, true)
                 && !PatternTrace.ControllerPointing(false, true, false), "Released grip, pressed trigger or occupied hand can draw");
         });
-        Test("A large Gravity gesture near eye height cannot be interrupted by book opening", () =>
+        Test("A custom wide Gravity gesture near eye height cannot be interrupted by book opening", () =>
         {
             var swipe = new SwipeGesture(); var trace = new FreeformTrace(); var arbitration = new SpellBookArbitration();
+            var bindings = new SpellBindings(); bindings.Get("Gravity").Pattern = "9875315";
             bool nativeBookConflict = false;
-            foreach (char node in SpellBindings.Default("Gravity").Pattern)
+            foreach (char node in bindings.Get("Gravity").Pattern)
             {
                 V3 p = PatternTrace.Node(node - '0') * 2 + new V3(0, -.1f, .35f);
                 var hand = Hand(p.X, p.Y, p.Z); hand.Middle = hand.Ring = hand.Little = .8f;
@@ -50,7 +51,7 @@ internal static partial class GestureTests
                 trace.Step(p, true, .1f);
             }
             Check(nativeBookConflict, "Test must reproduce the actual overlap with the book gesture");
-            string selected = new SpellBindings().MatchShape(trace.Step(default, false, .13f), new[] { "Gravity" });
+            string selected = bindings.MatchShape(trace.Step(default, false, .13f), new[] { "Gravity" });
             Check(selected == "Gravity" && arbitration.Complete(false, selected != null) == BookAction.None, "Spell completion opens a book instead");
         });
         Test("Unmatched book strokes still open on release and cancelled strokes never open later", () =>
@@ -98,7 +99,7 @@ internal static partial class GestureTests
             Check(bindings.MatchShape(line, new[] { "A", "B" }) == null, "Indistinguishable lines chose an arbitrary spell");
             Check(bindings.MatchShape(line, new[] { "A" }) == "A", "Single available line did not match");
             Check(bindings.Assign(new SpellBinding { SpellId = "B", Pattern = "46" }, new[] { "A", "B" }), "Translated/scaled shape aliases could be assigned");
-            Check(bindings.MatchShape(GestureShape.Template("81238"), new[] { "Gravity" }) == null, "Unavailable Fire selected");
+            Check(bindings.MatchShape(GestureShape.Template(SpellBindings.DefaultExamplePattern), new[] { "Gravity" }) == null, "Unavailable Fire selected");
         });
         Test("Freeform input ignores tiny motion, invalid coordinates and depth-only strokes", () =>
         {
@@ -152,7 +153,7 @@ internal static partial class GestureTests
         {
             foreach (int rate in new[] { 72, 90, 120, 144 })
             {
-                var trace = new FreeformTrace(); var template = GestureShape.Template("81238");
+                var trace = new FreeformTrace(); var template = GestureShape.Template(SpellBindings.DefaultExamplePattern);
                 for (int i = 0; i < rate; i++)
                 {
                     float at = i * (template.Length - 1f) / (rate - 1);

@@ -12,6 +12,8 @@ namespace ImmersiveGestures
         private readonly GameObject root;
         private GameObject asset;
         private bool disposed;
+        private static bool ShouldCopyVisual(bool enabled, UnityEngine.Rendering.ShadowCastingMode shadows, bool excludedLod)
+            => enabled && shadows != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly && !excludedLod;
         internal BookPreview(Transform parent)
         {
             root = new GameObject("Gesture native book preview");
@@ -27,6 +29,7 @@ namespace ImmersiveGestures
             var copies = new Dictionary<Transform, Transform>();
             var model = new GameObject("Native book visuals").transform;
             model.SetParent(root.transform, false);
+            model.gameObject.layer = prefab.layer;
             model.localScale = prefab.transform.localScale;
             copies[prefab.transform] = model;
             var excluded = new HashSet<Renderer>();
@@ -39,16 +42,30 @@ namespace ImmersiveGestures
             }
             int count = 0;
             Bounds bounds = default;
+            var properties = new MaterialPropertyBlock();
             foreach (var source in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
                 var renderer = source.GetComponent<MeshRenderer>();
-                if (!source.sharedMesh || !renderer || !renderer.enabled || excluded.Contains(renderer)) continue;
+                if (!source.sharedMesh || !renderer || !ShouldCopyVisual(renderer.enabled, renderer.shadowCastingMode, excluded.Contains(renderer))) continue;
                 var target = CopyTransform(source.transform, prefab.transform, copies);
                 target.gameObject.AddComponent<MeshFilter>().sharedMesh = source.sharedMesh;
                 var visual = target.gameObject.AddComponent<MeshRenderer>();
-                visual.sharedMaterials = renderer.sharedMaterials;
-                visual.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                visual.receiveShadows = false; count++;
+                var nativeMaterials = renderer.sharedMaterials;
+                visual.sharedMaterials = nativeMaterials;
+                visual.additionalVertexStreams = renderer.additionalVertexStreams;
+                visual.shadowCastingMode = renderer.shadowCastingMode;
+                visual.receiveShadows = renderer.receiveShadows;
+                visual.renderingLayerMask = renderer.renderingLayerMask;
+                visual.lightProbeUsage = renderer.lightProbeUsage;
+                visual.reflectionProbeUsage = renderer.reflectionProbeUsage;
+                properties.Clear(); renderer.GetPropertyBlock(properties);
+                if (!properties.isEmpty) visual.SetPropertyBlock(properties);
+                for (int material = 0; material < nativeMaterials.Length; material++)
+                {
+                    properties.Clear(); renderer.GetPropertyBlock(properties, material);
+                    if (!properties.isEmpty) visual.SetPropertyBlock(properties, material);
+                }
+                count++;
                 Bounds meshBounds = source.sharedMesh.bounds;
                 for (int corner = 0; corner < 8; corner++)
                 {
@@ -81,6 +98,7 @@ namespace ImmersiveGestures
             var parent = CopyTransform(source.parent, sourceRoot, copies);
             var target = new GameObject(source.name).transform;
             target.SetParent(parent, false);
+            target.gameObject.layer = source.gameObject.layer;
             target.localPosition = source.localPosition; target.localRotation = source.localRotation; target.localScale = source.localScale;
             target.gameObject.SetActive(source.gameObject.activeSelf);
             copies.Add(source, target); return target;

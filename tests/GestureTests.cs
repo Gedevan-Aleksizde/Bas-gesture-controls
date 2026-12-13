@@ -31,7 +31,7 @@ internal static partial class GestureTests
     }
     public static int Main()
     {
-        try { Run(); return 0; }
+        try { GestureDefaults.Load(System.IO.Path.Combine(AppContext.BaseDirectory, "GestureDefaults.json")); GestureDefaultsTests(); Run(); return 0; }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }
     }
 
@@ -295,7 +295,7 @@ internal static partial class GestureTests
         Test("Left swipe opens and reverse closes without releasing the pose", () =>
         {
             var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
-            s.Step(h, false, .01f); h.Position.X = -.10f;
+            s.Step(h, false, .1f); h.Position.X = -.10f;
             Check(s.Step(h, false, .1f) == BookAction.Open, "Swipe did not open");
             h.Position.X = .3f;
             Check(s.Step(h, true, .1f) == BookAction.None, "Swipe retriggered");
@@ -306,7 +306,7 @@ internal static partial class GestureTests
         Test("Right menu hand mirrors opening and closing directions", () =>
         {
             var s = new SwipeGesture(); var h = Hand(-.25f, 0); h.Middle = h.Ring = h.Little = .8f;
-            s.Step(h, false, .01f, true); h.Position.X = .1f;
+            s.Step(h, false, .1f, true); h.Position.X = .1f;
             Check(s.Step(h, false, .1f, true) == BookAction.Open, "Rightward opening rejected");
             h.Position.X = -.3f;
             Check(s.Step(h, true, .1f, true) == BookAction.None, "Right-hand cooldown ignored");
@@ -328,6 +328,41 @@ internal static partial class GestureTests
             Check(s.Step(h, false, .1f, true) == BookAction.None, "Old origin survived hand change");
             h.Position.X = 1f;
             Check(s.Step(h, false, .1f, true) == BookAction.Open, "New hand could not complete its own swipe");
+        });
+        Test("Recorded curved swipe is not erased at 32cm horizontal travel by its 18cm depth change", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(0, -.1f, .3f); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, true, .01f); int stroke = s.StrokeVersion;
+            h.Position = new V3(.28f, -.09f, .47f); Check(s.Step(h, true, .1f) == BookAction.None, "Short arc closed early");
+            h.Position = new V3(.32f, -.09f, .485f); s.Step(h, true, .1f);
+            Check(s.PoseActive && s.StrokeVersion == stroke, "Recorded arc reset just before reaching 35cm");
+            h.Position = new V3(.36f, -.11f, .5f);
+            Check(s.Step(h, true, .1f) == BookAction.Close, "Curved 36cm horizontal swipe failed to close");
+            s.Reset(); h.Position = new V3(0, -.1f, .3f); s.Step(h, true, .01f);
+            h.Position.Z = .7f;
+            Check(s.Step(h, true, .1f) == BookAction.None && s.PoseActive && !s.HasHorizontalMotion, "Forward-only motion triggered or reset the horizontal gesture");
+            Check(Math.Abs(s.LineEnd.Z - s.LineStart.Z) < .0001f, "Forward-only movement extended the swipe line in depth");
+        });
+        Test("Recorded swipe height jitter and a brief pointing gap preserve the stroke", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(0, -.229f); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, true, .01f); int stroke = s.StrokeVersion;
+            h.Position.Y = -.234f;
+            s.Step(h, true, .02f);
+            Check(s.PoseActive && s.StrokeVersion == stroke, "Five millimetres at the height boundary erased the line");
+            h.Index = 1; s.Step(h, true, .02f);
+            Check(s.PoseActive, "One tracking frame of a changed finger pose erased the line");
+            h.Index = 0; h.Position.X = .35f;
+            Check(s.Step(h, true, .02f) == BookAction.Close, "Preserved stroke failed its 35cm closing gesture");
+        });
+        Test("Stationary swipe preparation does not consume the movement time budget", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(.2f, 0); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, false, .1f); int stroke = s.StrokeVersion;
+            for (int i = 0; i < 25; i++) s.Step(h, false, .1f);
+            Check(s.PoseActive && s.StrokeVersion == stroke, "Idle pointing repeatedly reset the stroke and line");
+            h.Position.X = -.2f;
+            Check(s.Step(h, false, .1f) == BookAction.Open, "A prepared swipe could not open after waiting");
         });
         Test("Swipe feedback follows valid pose and clears on release or reset", () =>
         {
@@ -354,12 +389,24 @@ internal static partial class GestureTests
             s.Step(h, false, .02f); Check(s.TrailReady, "Reentered pose never displayed trail");
             s.Reset(); Check(!s.TrailReady, "Reset retained trail readiness");
         });
-        Test("Trail delay does not delay book recognition or restart on successful opening", () =>
+        Test("Opening waits for trail readiness and preserves the completed stroke for its trigger frame", () =>
         {
             var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
             s.Step(h, false, .01f); h.Position.X = -.1f;
-            Check(s.Step(h, false, .1f) == BookAction.Open && s.TrailReady, "Display delay changed swipe recognition");
-            s.Step(h, true, .1f); Check(s.TrailReady, "Successful opening restarted display wait");
+            int stroke = s.StrokeVersion;
+            Check(s.Step(h, false, .1f) == BookAction.None && !s.TrailReady, "Opening happened before its line could appear");
+            Check(s.Step(h, false, .1f) == BookAction.Open && s.TrailReady, "Visible completed swipe failed to open");
+            Check(s.StrokeVersion == stroke, "Trigger frame erased the completed swipe line");
+            s.Step(h, true, .1f);
+            Check(s.StrokeVersion == stroke + 1 && s.TrailReady, "Reverse stroke did not start on the next frame");
+        });
+        Test("Fast closing preserves a visible completed stroke even before the opening display delay", () =>
+        {
+            var s = new SwipeGesture(); var h = Hand(-.2f, 0); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, true, .01f); int stroke = s.StrokeVersion;
+            h.Position.X = .2f;
+            Check(s.Step(h, true, .1f) == BookAction.Close, "Fast closing was delayed");
+            Check(s.TrailReady && s.CompletedStroke && s.StrokeVersion == stroke, "Closing hid or cleared its completion-frame line");
         });
         Test("Trail delay restarts on hand change, external menu changes and invalid movement", () =>
         {

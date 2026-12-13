@@ -15,7 +15,20 @@ namespace ImmersiveGestures
             if (Running) return;
             try
             {
+                try
+                {
+                    if (!ModManager.TryGetModData(typeof(GestureScript).Assembly, out ModManager.ModData mod) || string.IsNullOrEmpty(mod.fullPath))
+                        throw new InvalidOperationException("Cannot locate the owning mod folder.");
+                    GestureDefaults.Load(System.IO.Path.Combine(mod.fullPath, GestureDefaults.RelativePath));
+                }
+                catch (Exception error)
+                {
+                    Debug.LogError("[GestureControllers] Could not read gesture defaults; last valid defaults and saved bindings retained: " + error);
+                }
                 MigrateLegacyOptions();
+                TouchDiagnostics.Reset();
+                if (TouchDiagnostics.Enabled)
+                    TouchDiagnostics.Write($"[GestureControllers.Touch] diagnostics ready build={typeof(GestureScript).Assembly.ManifestModule.ModuleVersionId} automatic={TouchDiagnostics.Automatic} limit=160");
                 InputHooks.Install();
                 driver = new GameObject("Immersive Gestures");
                 UnityEngine.Object.DontDestroyOnLoad(driver);
@@ -111,6 +124,8 @@ namespace ImmersiveGestures
                 bookMode = (GestureScript.BookOpen ? 1 : 0) + (GestureScript.BookSwipe ? 2 : 0);
             }
             BookAction action = BookAction.None;
+            BookAction recognizedSwipe = BookAction.None, allowedSwipe = BookAction.None;
+            bool competingSpell = false;
             if (UIPlayerMenu.instance && !UIPlayerMenu.instance.IsPinned && !SpellPanelOpen)
             {
                 if ((bookMode & 1) != 0) action = book.Step(left, right, menuShown, dt);
@@ -121,19 +136,25 @@ namespace ImmersiveGestures
                     {
                         swipe.Reset(); spellBookArbitration.Reset(); SetSwipeTrail(false); swipeSide = side;
                     }
-                    var swipeAction = swipe.Step(Sample(side, true), menuShown, dt, side == Side.Right);
-                    swipeAction = spellBookArbitration.Filter(swipeAction, SpellPatternContext(side), side == Side.Right);
+                    recognizedSwipe = StepSwipe(side, menuShown, dt);
+                    competingSpell = SpellPatternContext(side);
+                    var swipeAction = spellBookArbitration.Filter(recognizedSwipe, competingSpell, side == Side.Right);
+                    allowedSwipe = swipeAction;
                     if (action == BookAction.None) action = swipeAction;
                 }
             }
             else { book.Reset(); swipe.Reset(); }
-            SetSwipeTrail((bookMode & 2) != 0 && swipe.TrailReady && !SpellPatternContext(swipeSide)
-                && !spellTraces[swipeSide == Side.Left ? 0 : 1].Active);
+            bool showSwipeTrail = (bookMode & 2) != 0 && swipe.TrailReady && swipe.HasHorizontalMotion && !SpellPatternContext(swipeSide)
+                && !spellTraces[swipeSide == Side.Left ? 0 : 1].Active;
+            SetSwipeTrail(showSwipeTrail);
+            TraceSwipe(recognizedSwipe, allowedSwipe, showSwipeTrail, menuShown, competingSpell, dt);
             SetPreview((bookMode & 1) != 0 && book.Preview && !menuShown);
             SetBookGuide((bookMode & 1) != 0 && !SpellPanelOpen, left, right);
             if (action != BookAction.None)
             {
                 spellBookArbitration.Reset();
+                if (TouchDiagnostics.SwipeEnabled)
+                    TouchDiagnostics.WriteSwipe($"[GestureControllers.Swipe] toggle action={action} swipe={allowedSwipe} shownBefore={menuShown} blocked={UIPlayerMenu.instance.IsOpeningBlocked}");
                 PlayerControl.local.ToggleMenu(action == BookAction.Open, false);
                 SetPreview(false);
                 menuShown = UIPlayerMenu.instance.IsShownToPlayer;
@@ -212,17 +233,40 @@ namespace ImmersiveGestures
         }
 
         private readonly GestureLinePath menuLine = new GestureLinePath();
-        private int menuLineStroke = -1;
+        private Vector3 swipeOrigin;
+        private Quaternion swipeRotation;
+        private HandSample swipeSample;
+        private BookAction StepSwipe(Side side, bool shown, float dt)
+        {
+            if (MenubookTouch.HasContact) { swipeSample = default; swipe.Reset(); return BookAction.None; }
+            var sample = Sample(side, true);
+            swipeSample = sample;
+            var tip = Player.local.GetHand(side)?.ragdollHand?.fingerIndex?.tip;
+            if (!tip) return swipe.Step(default, shown, dt, side == Side.Right);
+            if (!swipe.PoseActive)
+            {
+                var head = Player.local.head.transform;
+                Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+                if (forward.sqrMagnitude < .01f) forward = Vector3.ProjectOnPlane(Player.local.transform.forward, Vector3.up);
+                swipeOrigin = head.position;
+                swipeRotation = Quaternion.LookRotation(forward.normalized, Vector3.up);
+            }
+            // Motion is measured in world metres in a fixed frame, independently of avatar scale or later head movement.
+            V3 position = Convert(Quaternion.Inverse(swipeRotation) * (tip.position - swipeOrigin));
+            return swipe.Step(sample, shown, dt, side == Side.Right, position);
+        }
+        private Vector3 SwipeWorldPoint(V3 point) => swipeOrigin + swipeRotation * new Vector3(point.X, point.Y, point.Z);
         private void SetSwipeTrail(bool show)
         {
             PlayerHand hand = (bookMode & 2) != 0 && swipe.PoseActive && Player.local ? Player.local.GetHand(swipeSide) : null;
             Transform tip = hand && hand.ragdollHand ? hand.ragdollHand.fingerIndex.tip : null;
             if (tip)
             {
-                if (menuLineStroke != swipe.StrokeVersion) { menuLine.Reset(); menuLineStroke = swipe.StrokeVersion; }
-                menuLine.Step(Convert(tip.position), false);
+                menuLine.Reset();
+                menuLine.Step(Convert(SwipeWorldPoint(swipe.LineStart)), false);
+                menuLine.Step(Convert(SwipeWorldPoint(swipe.LineEnd)), false);
             }
-            else { menuLine.Reset(); menuLineStroke = -1; }
+            else menuLine.Reset();
             if (show && tip)
             {
                 if (swipeTrail == null) swipeTrail = new SwipeTrail(transform);
