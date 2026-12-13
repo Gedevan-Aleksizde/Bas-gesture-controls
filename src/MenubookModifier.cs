@@ -317,7 +317,11 @@ namespace ImmersiveGestures
             float tangential = (movement - normal * Vector3.Dot(movement, normal)).magnitude;
             // Allow the index finger collider radius at the surface, not just the tip transform origin.
             bool wasScrolling = tapGate.Scrolling;
-            bool commitPress = hit.distance <= .06f && tapGate.TryCommit(Time.unscaledTime, tangential);
+            // Device velocity remains available when the avatar finger is stopped by the panel.
+            Vector3 velocity = Player.local.transform.rotation * PlayerControl.GetHand(side).GetHandVelocity();
+            float inwardSpeed = Vector3.Dot(velocity, normal);
+            float lateralSpeed = (velocity - normal * inwardSpeed).magnitude;
+            bool commitPress = hit.distance <= .06f && tapGate.TryCommit(Time.unscaledTime, tangential, inwardSpeed, lateralSpeed);
             if (!wasScrolling && tapGate.Scrolling && TouchDiagnostics.Enabled)
                 TouchDiagnostics.Write($"[GestureControllers.Touch] scroll target={TouchName(hovered)} lateral={tangential:F4}");
             if (commitPress)

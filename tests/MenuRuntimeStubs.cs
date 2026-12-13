@@ -141,6 +141,7 @@ namespace UnityEngine
     }
     public static class Mathf
     {
+        public static float Abs(float v) => Math.Abs(v);
         public static float Clamp01(float v) => Math.Max(0f, Math.Min(1f, v));
         public static float Pow(float x, float p) => (float)Math.Pow(x, p);
         public static float Min(float a, float b) => Math.Min(a, b);
