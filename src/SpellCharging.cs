@@ -48,7 +48,7 @@ namespace ImmersiveGestures
             return hand && !hand.grabbedHandle && hand.nearestInteractable == null && !hand.climb.isGripping
                 && !(caster.telekinesis?.catchedHandle) && !(pointer && pointer.isPointingUI)
                 && !(UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer)
-                && HandSignGesture.CanRecognize(Sample(caster.side), PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking);
+                && HandSignGesture.CanMaintainCharge(Sample(caster.side), PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking);
         }
 
         private void BeginSpellCharge(Side side, int sign)

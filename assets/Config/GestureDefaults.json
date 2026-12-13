@@ -24,7 +24,9 @@
     {
       "id": "Gravity",
       "pattern": "75952",
-      "bentFingers": [],
+      "bentFingers": [
+        5
+      ],
       "extendedFingers": []
     },
     {

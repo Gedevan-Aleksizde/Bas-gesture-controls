@@ -168,7 +168,9 @@ namespace ImmersiveGestures
                 || DirectTouchSurfaces.BlocksGestures || spellRearm[side == Side.Left ? 0 : 1].NeedsRelease || TelekinesisClaims(side)
                 || (UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer)) return false;
             if (SpellSelectionBlocked(side) && !OwnsSpellCharge(side)) return false;
-            if (!HandSignGesture.CanRecognize(Sample(side), PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking)) return false;
+            bool tracking = PlayerControl.SupportsFingerTracking() && !PlayerControl.DisableFingerTracking;
+            if (!(OwnsSpellCharge(side) ? HandSignGesture.CanMaintainCharge(Sample(side), tracking)
+                : HandSignGesture.CanRecognize(Sample(side), tracking))) return false;
             Pointer pointer = Pointer.GetPointer(side);
             WheelMenuSpell wheel = WheelMenuSpell.GetSide(side);
             if ((pointer && pointer.isPointingUI) || (wheel && wheel.selectorActive)) return false;

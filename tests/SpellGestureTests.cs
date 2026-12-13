@@ -197,18 +197,26 @@ internal static partial class GestureTests
             hand.Palm = new V3(0, -1, 0); sign.Step(hand, true, .01f);
             Check(sign.HeldSign == -1, "Dropping the pose keeps charging");
         });
-        Test("Charge continuation ignores finger noise but stops on pose loss or reset", () =>
+        Test("Charge continuation survives hand movement and facing changes until sign cancellation", () =>
         {
             var sign = new HandSignGesture(); var hand = Hand(0, -.2f, .5f); hand.Palm = new V3(0, 0, 1);
             sign.Step(hand, true, .125f); sign.Step(hand, true, .125f); sign.Step(hand, true, .1f);
             Check(sign.HeldSign == 0, "All-open Gravity cannot charge");
+            foreach (var direction in new[] { new V3(0, -1, 0), new V3(0, 0, -1), new V3(1, 0, 0) })
+            {
+                hand.Palm = direction; hand.ArmDirection = direction;
+                Check(!HandSignGesture.CanRecognize(hand, true), "Initial recognition must still require the presentation pose");
+                Check(sign.ContinueCharge(hand, true, .5f) && sign.HeldSign == 0, "Moving or rotating the hand, including a slow frame, cancelled an unchanged sign");
+            }
+            Check(sign.ContinueCharge(hand, true, 0), "A paused frame cancelled the charge");
             hand.Index = .5f; sign.ContinueCharge(hand, true, .05f);
             Check(sign.HeldSign == 0, "Brief finger noise interrupts charging");
             sign.ContinueCharge(hand, true, .08f);
             Check(sign.HeldSign == -1, "Intermediate finger values did not end charging");
             hand.Palm = new V3(0, -1, 0);
-            Check(!sign.ContinueCharge(hand, true, .1f) && sign.HeldSign == -1, "Leaving the pose did not release charging");
+            Check(!sign.ContinueCharge(hand, true, .1f) && sign.HeldSign == -1, "Cancelled sign restarted its charge");
             hand.Palm = new V3(0, 0, 1);
+            hand.ArmDirection = new V3(0, 0, 1);
             hand.Index = 0; sign.Step(hand, true, .125f); sign.Step(hand, true, .125f); sign.Step(hand, true, .1f);
             sign.Reset(); Check(sign.HeldSign == -1, "Reset keeps charging");
         });
@@ -291,7 +299,7 @@ internal static partial class GestureTests
             Check(SpellBindings.Default("Fire").Pattern == "7895153" && SpellBindings.Default("Fire").Sign == 8, "Fire default");
             Check(SpellBindings.Default("Lightning").Pattern == "1475369" && SpellBindings.Default("Lightning").Sign == 4, "Lightning default");
             Check(SpellBindings.Default("Thunderbolt").Pattern == "1475369", "Thunderbolt alias default");
-            Check(SpellBindings.Default("Gravity").Pattern == "75952" && SpellBindings.Default("Gravity").Sign == 0, "Gravity default");
+            Check(SpellBindings.Default("Gravity").Pattern == "75952" && SpellBindings.Default("Gravity").Sign == 16, "Gravity default bends only finger five (thumb)");
             Check(SpellBindings.Default(SpellBindings.SlowTime).Pattern == "98729" && SpellBindings.Default(SpellBindings.SlowTime).Sign == 3, "Slow time default");
         });
         Test("Custom spells start unassigned and cannot match an empty trace", () =>
@@ -319,7 +327,7 @@ internal static partial class GestureTests
         {
             var store = new SpellBindings(); string[] ids = { "Fire", "Gravity", "Other" };
             Check(!store.Assign(new SpellBinding { SpellId = "Other", Pattern = SpellBindings.DefaultExamplePattern }, ids), "Duplicate pattern accepted");
-            Check(!store.Assign(new SpellBinding { SpellId = "Other", Sign = 0 }, ids), "Duplicate sign accepted");
+            Check(!store.Assign(new SpellBinding { SpellId = "Other", Sign = SpellBindings.Default("Gravity").Sign }, ids), "Duplicate sign accepted");
             Check(store.Assign(new SpellBinding { SpellId = "Gravity", Pattern = "", Sign = -1 }, ids), "Unassign failed");
             Check(!store.Assign(new SpellBinding { SpellId = "Other", Pattern = "1", Sign = 0 }, ids), "Single point has no recognizable shape");
             Check(store.Assign(new SpellBinding { SpellId = "Other", Pattern = "12", Sign = 0 }, ids), "Line pattern or open sign rejected");

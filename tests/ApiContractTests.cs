@@ -302,7 +302,7 @@ internal static partial class ApiContractTests
         Check(gripPrefix.Any(m => m.Name == "ProtectSignChargeFromGrip") && gripPrefix.Any(m => m.Name == "endOnGrip"),
             "Grip protection only handles native charge cancellation");
         var gripProtection = References(runtime.GetMethod("ProtectSignChargeFromGrip", BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
-        foreach (string state in new[] { "OwnsSpellCharge", "chargingCasters", "grabbedHandle", "nearestInteractable", "isGripping", "CanRecognize" })
+        foreach (string state in new[] { "OwnsSpellCharge", "chargingCasters", "grabbedHandle", "nearestInteractable", "isGripping", "CanMaintainCharge" })
             Check(gripProtection.Any(m => m.Name == state), "Sign charge grip protection checks " + state);
         var resetDirect = References(runtime.GetMethod("ResetDirectSpell", BindingFlags.Instance | BindingFlags.NonPublic)).ToArray();
         Check(resetDirect.Any(m => m.Name == "ReleaseSpellCharge"), "Gesture resets release their charging input");

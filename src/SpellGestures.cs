@@ -231,6 +231,8 @@ namespace ImmersiveGestures
         public int HeldSign => latched ? candidate : -1;
         public static bool CanRecognize(HandSample hand, bool tracking)
             => tracking && hand.Available && hand.ArmDirection.Z > .35f && hand.Palm.Z > .65f;
+        public static bool CanMaintainCharge(HandSample hand, bool tracking)
+            => tracking && hand.Available;
         public static int Read(HandSample hand)
         {
             int mask = 0;
@@ -259,7 +261,7 @@ namespace ImmersiveGestures
         {
             // While charging, shape changes end the old charge after a short grace.
             // A new spell still requires a fresh recognition hold.
-            if (latched && CanRecognize(hand, fingerTracking) && dt > 0 && dt <= .2f)
+            if (latched && CanMaintainCharge(hand, fingerTracking) && dt >= 0)
             {
                 gap = Read(hand) == candidate ? 0 : gap + dt;
                 if (gap <= .08f) return true;
