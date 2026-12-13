@@ -11,7 +11,7 @@ namespace ThunderRoad
 {
     public class PointerEventData : UnityEngine.EventSystems.PointerEventData { public GameObject current; public PointerEventData(UnityEngine.EventSystems.EventSystem e) : base(e) { } }
     public class PlayerHand { public Transform transform = new Transform(); public Transform grip = new Transform(); }
-    public class UIPlayerMenu : Component { public ThunderRoad.Side handSide; public Vector3 handPoint; public Vector3 GetPlayerHandPoint() => handPoint; public static UIPlayerMenu instance; public bool IsShownToPlayer = true, IsPinned; }
+    public class UIPlayerMenu : Component { public ThunderRoad.Side handSide; public Vector3 handPoint; public Vector3 GetPlayerHandPoint() => handPoint; public static UIPlayerMenu instance; public bool IsShownToPlayer = true, IsPinned, IgnoreClose, AnimatedClose; public void ToggleMenu(bool show, bool animateHiding) { if (!IgnoreClose) { IsShownToPlayer = show; AnimatedClose = !show && animateHiding; } } }
     public class Pointer : Component
     {
         public static Side activeSide = Side.Right; public static Pointer left, right;
@@ -76,18 +76,33 @@ internal static class MenuRegression
         check(Math.Abs(menu.transform.position.y - 1.5f) < .001f, "fixed menu at chest height");
         check(Math.Abs(Math.Abs(menu.transform.rotation.yaw) - 180) < .001f, "fixed menu faces the player instead of exposing its back");
         check(Math.Abs(menu.transform.position.z - .5f) < .001f, "fixed menu within arm reach");
-        ThunderRoad.Player.local.head.transform.position = new Vector3 { x = 4, y = 2 };
+        ThunderRoad.Player.local.head.transform.position = new Vector3 { x = 1, y = 2 };
         pose.UpdatePose(menu);
         check(menu.transform.position.x == 0, "fixed menu does not follow player movement");
+        Vector3 anchor = menu.transform.position;
+        ThunderRoad.Player.local.head.transform.position = anchor + new Vector3 { x = 1.999f };
+        pose.UpdatePose(menu);
+        check(menu.IsShownToPlayer, "fixed menu stays open below two meters");
+        ThunderRoad.Player.local.head.transform.position = anchor + new Vector3 { x = 2 };
+        menu.IgnoreClose = true;
+        pose.UpdatePose(menu);
+        check(menu.IsShownToPlayer && menu.transform.position.x == anchor.x, "opening menu retains the anchor when native Close is not yet accepted");
+        menu.IgnoreClose = false;
+        pose.UpdatePose(menu);
+        check(!menu.IsShownToPlayer, "fixed menu closes at exactly two meters");
+        check(menu.AnimatedClose, "distance closure uses the native animated path that plays the closing sound");
+        ThunderRoad.Player.local.head.transform.position = new Vector3 { x = 4, y = 2 };
         menu.IsShownToPlayer = false; pose.UpdatePose(menu);
         menu.IsShownToPlayer = true; pose.UpdatePose(menu);
         check(menu.transform.position.x == 4, "reopen captures the new player location");
         ImmersiveGestures.GestureScript.MenuAnchorMode = ImmersiveGestures.MenuAnchor.Hand;
         menu.transform.position = Vector3.zero; pose.UpdatePose(menu);
         check(menu.transform.position.y == 0, "hand mode leaves native pose intact");
+        check(menu.IsShownToPlayer, "hand mode does not close a distant menu");
         ImmersiveGestures.GestureScript.MenuAnchorMode = ImmersiveGestures.MenuAnchor.Fixed;
         menu.IsPinned = true; pose.UpdatePose(menu);
         check(menu.transform.position.y == 0, "stationary game menus retain their native anchor");
+        check(menu.IsShownToPlayer, "game-pinned menus do not close by fixed-mode distance");
         menu.IsPinned = false;
         var module = new ThunderRoad.PointerInputModule();
         ThunderRoad.PointerInputModule.local = module;
@@ -532,7 +547,7 @@ internal static class MenuRegression
         for (int frame = 0; frame < 30; frame++)
         {
             UnityEngine.Time.unscaledDeltaTime = frame % 2 == 0 ? 1f / 90 : 1f / 30;
-            ThunderRoad.Player.local.head.transform.position = new Vector3 { x = frame };
+            ThunderRoad.Player.local.head.transform.position = new Vector3 { x = frame * .04f };
             menu.handPoint = new Vector3 { x = -frame };
             pose.Prepare(menu, 0, ref timer);
             menu.transform.position = new Vector3 { x = 99 }; // native hand movement before the postfix

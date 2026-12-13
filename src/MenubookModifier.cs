@@ -106,7 +106,14 @@ namespace ImmersiveGestures
                 rotation = Quaternion.LookRotation(head.position - position, Vector3.up);
                 anchored = true;
             }
-            menu.transform.SetPositionAndRotation(position + AnchorOffset, rotation);
+            Vector3 anchor = position + AnchorOffset;
+            Vector3 distance = Player.local.head.transform.position - anchor;
+            if (Vector3.Dot(distance, distance) >= 4f)
+            {
+                menu.ToggleMenu(false, true);
+                if (!menu.IsShownToPlayer) { anchored = false; return; }
+            }
+            menu.transform.SetPositionAndRotation(anchor, rotation);
         }
     }
 
