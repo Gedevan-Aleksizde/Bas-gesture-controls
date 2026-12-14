@@ -45,7 +45,7 @@ internal static partial class GestureTests
             {
                 V3 p = PatternTrace.Node(node - '0') * 2 + new V3(0, -.1f, .35f);
                 var hand = Hand(p.X, p.Y, p.Z); hand.Middle = hand.Ring = hand.Little = .8f;
-                BookAction bookAction = swipe.Step(hand, false, .1f);
+                BookAction bookAction = swipe.Step(hand, false, .1f, motionPosition: new V3(p.X * 2, p.Y, p.Z));
                 nativeBookConflict |= bookAction == BookAction.Open;
                 Check(arbitration.Filter(bookAction, true, false) == BookAction.None, "Book opens in the middle of the spell stroke");
                 trace.Step(p, true, .1f);

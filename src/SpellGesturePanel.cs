@@ -39,6 +39,8 @@ namespace ImmersiveGestures
                 ? UIPlayerMenu.instance.outlineFontAsset : TMP_Settings.defaultFontAsset;
             var localization = LocalizationManager.Instance;
             if (localization && !localization.isLatinLanguage && localization.NonLatinFont) label.font = localization.NonLatinFont;
+            label.outlineWidth = 0;
+            label.faceColor = Color.white;
             label.text = text; label.fontSize = fontSize; label.alignment = TextAlignmentOptions.Center;
             label.enableAutoSizing = true; label.fontSizeMin = Mathf.Max(12, fontSize * .6f); label.fontSizeMax = fontSize;
             label.overflowMode = TextOverflowModes.Ellipsis;
@@ -94,7 +96,7 @@ namespace ImmersiveGestures
         private readonly List<RectTransform[]> arrowheads = new List<RectTransform[]>();
         private List<AvailableSpell> available = new List<AvailableSpell>();
         private SpellBinding draft;
-        private int selected, page;
+        private int selected;
         private bool practice, signMode, recording, telekinesis;
         private Player owner;
         internal bool IsOpen => root && root.activeSelf;
@@ -102,7 +104,7 @@ namespace ImmersiveGestures
 
         internal void Open(bool test, bool tk = false)
         {
-            practice = test; telekinesis = tk; selected = page = 0; owner = Player.local;
+            practice = test; telekinesis = tk; selected = 0; owner = Player.local;
             available = tk ? SpellBindings.TelekinesisIds.Select((id, i) => new AvailableSpell
             { Id = id, Name = SpellText.Get(new[] { "TKGrab", "TKSpin", "TKPull", "TKRepel" }[i]) }).ToList() : runtime.AvailableSpells();
             if (root) UnityEngine.Object.Destroy(root);
@@ -127,10 +129,29 @@ namespace ImmersiveGestures
             PointerInputModule.SetupCanvasWithUICamera(canvas);
             SpellUI.Text(rect, (tk ? SpellText.Get("Telekinesis") + "  " : "") + SpellText.Get(practice ? "Practice" : "Setup"), new Vector2(-110, 335), new Vector2(750, 55), 32);
             SpellUI.Button(rect, "×", new Vector2(495, 335), new Vector2(65, 55), Close);
-            for (int i = 0; i < 5; i++)
+            const float rowHeight = 78;
+            const float viewportHeight = 390;
+            var viewport = SpellUI.Rect("Spell list", rect, new Vector2(-285, 74), new Vector2(480, viewportHeight));
+            var listBackground = viewport.gameObject.AddComponent<Image>();
+            listBackground.color = new Color(.06f, .10f, .13f, 1);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            float contentHeight = Mathf.Max(viewportHeight, available.Count * rowHeight);
+            var content = SpellUI.Rect("Spell rows", viewport, Vector2.zero, new Vector2(480, contentHeight));
+            content.anchorMin = content.anchorMax = new Vector2(.5f, 1);
+            content.pivot = new Vector2(.5f, 1);
+            if (contentHeight > viewportHeight)
+            {
+                var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+                scroll.viewport = viewport;
+                scroll.content = content;
+                scroll.horizontal = false;
+                scroll.movementType = ScrollRect.MovementType.Clamped;
+                scroll.scrollSensitivity = 36;
+            }
+            for (int i = 0; i < available.Count; i++)
             {
                 int slot = i;
-                var row = SpellUI.Button(rect, "", new Vector2(-285, 230 - i * 78), new Vector2(480, 72), () => Select(page * 5 + slot));
+                var row = SpellUI.Button(content, "", new Vector2(0, contentHeight * .5f - (i + .5f) * rowHeight), new Vector2(480, 72), () => Select(slot));
                 rows.Add(row);
                 var label = row.GetComponentInChildren<TextMeshProUGUI>();
                 label.rectTransform.anchoredPosition = new Vector2(tk ? -35 : -70, 0);
@@ -138,8 +159,6 @@ namespace ImmersiveGestures
                 rowPatterns.Add(SpellUI.Icon(row.transform, new Vector2(125, 0), new Vector2(64, 64)));
                 rowSigns.Add(SpellUI.Icon(row.transform, new Vector2(200, 0), new Vector2(64, 64)));
             }
-            SpellUI.Button(rect, "<", new Vector2(-400, -282), new Vector2(80, 40), () => { page = Math.Max(0, page - 1); RefreshRows(); });
-            SpellUI.Button(rect, ">", new Vector2(-180, -282), new Vector2(80, 40), () => { page = Math.Min(Math.Max(0, (available.Count - 1) / 5), page + 1); RefreshRows(); });
             selectedName = SpellUI.Text(rect, "", new Vector2(285, 265), new Vector2(460, 48), 27);
             patternTab = !tk ? SpellUI.Button(rect, SpellText.Get("Pattern"), new Vector2(165, 210), new Vector2(210, 48), () => SetMode(false)) : null;
             signTab = SpellUI.Button(rect, SpellText.Get("HandSign"), new Vector2(395, 210), new Vector2(210, 48), () => SetMode(true));
@@ -281,8 +300,7 @@ namespace ImmersiveGestures
         {
             for (int i = 0; i < rows.Count; i++)
             {
-                int index = page * 5 + i; rows[i].gameObject.SetActive(index < available.Count);
-                if (index >= available.Count) continue;
+                int index = i;
                 var spell = available[index]; var binding = runtime.Bindings.Get(spell.Id);
                 rows[i].GetComponentInChildren<TextMeshProUGUI>().text = spell.Name;
                 rows[i].GetComponent<Image>().color = telekinesis && practice && tkPracticeMatches.Contains(available[index].Id) ? new Color(.1f,.5f,.25f) : index == selected ? new Color(.08f, .34f, .39f) : new Color(.12f, .23f, .30f);
@@ -480,7 +498,7 @@ namespace ImmersiveGestures
         {
             ShowStatus(id == null ? SpellText.Get("NoMatch") : SpellText.Get("Matched") + "  " + available.Find(s => s.Id == id).Name);
             if (id == null) return;
-            selected = available.FindIndex(spell => spell.Id == id); page = selected / 5;
+            selected = available.FindIndex(spell => spell.Id == id);
             draft = runtime.Bindings.Get(id).Copy(); RefreshDraft(); RefreshRows();
         }
         internal void Close() { if (root) root.SetActive(false); recording = false; ResetRecognition(); }

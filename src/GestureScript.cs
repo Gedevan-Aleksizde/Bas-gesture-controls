@@ -244,7 +244,9 @@ namespace ImmersiveGestures
             }
             // Motion is measured in world metres in a fixed frame, independently of avatar scale or later head movement.
             V3 position = Convert(Quaternion.Inverse(swipeRotation) * (tip.position - swipeOrigin));
-            return swipe.Step(sample, shown, dt, side == Side.Right, position);
+            var content = UIPlayerMenu.instance.content as RectTransform;
+            float bookWidth = content ? content.TransformVector(Vector3.right * content.rect.width).magnitude : 0f;
+            return swipe.Step(sample, shown, dt, side == Side.Right, position, bookWidth);
         }
         private Vector3 SwipeWorldPoint(V3 point) => swipeOrigin + swipeRotation * new Vector3(point.X, point.Y, point.Z);
         private void SetSwipeTrail(bool show)

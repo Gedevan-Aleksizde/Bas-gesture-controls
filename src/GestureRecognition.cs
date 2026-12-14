@@ -168,7 +168,8 @@ namespace ImmersiveGestures
         public V3 LineStart { get; private set; }
         public V3 LineEnd { get; private set; }
         public bool HasHorizontalMotion => Math.Abs(LineEnd.X - LineStart.X) >= .02f;
-        public BookAction Step(HandSample hand, bool shown, float dt, bool rightHand = false, V3? motionPosition = null)
+        public const float MinimumSwipeDistance = .60f;
+        public BookAction Step(HandSample hand, bool shown, float dt, bool rightHand = false, V3? motionPosition = null, float bookWidth = 0)
         {
             V3 position = motionPosition ?? hand.Position;
             bool finite = GestureShape.Finite(position.X) && GestureShape.Finite(position.Y) && GestureShape.Finite(position.Z);
@@ -210,7 +211,8 @@ namespace ImmersiveGestures
                 Reset(); return BookAction.None;
             }
             float horizontal = rightHand ? -delta.X : delta.X;
-            if (TrailReady && cooldown == 0 && ((!shown && horizontal <= -.35f) || (shown && horizontal >= .35f)))
+            float swipeDistance = Math.Max(MinimumSwipeDistance, bookWidth + .05f);
+            if (TrailReady && cooldown == 0 && ((!shown && horizontal <= -swipeDistance) || (shown && horizontal >= swipeDistance)))
             {
                 // Begin the reverse gesture from this endpoint without requiring a pose reset.
                 start = position; elapsed = 0; cooldown = .25f; menuShown = !shown;

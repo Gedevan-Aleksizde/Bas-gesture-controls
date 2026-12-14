@@ -279,23 +279,24 @@ internal static partial class GestureTests
             l.Palm = new V3(1, 0, 0); r.Palm = new V3(-1, 0, 0);
             Check(b.Step(l, r, true, .01f) == BookAction.Close && b.Guidance.Cue == BookCue.None, "Closing target failed to close and hide cue");
         });
-        Test("Swipe requires at least 35 centimetres in either hand and direction", () =>
+        Test("Opening and closing both exceed the book width", () =>
         {
             foreach (bool right in new[] { false, true }) foreach (bool shown in new[] { false, true })
                 {
                     var swipe = new SwipeGesture(); var hand = Hand(0, 0); hand.Middle = hand.Ring = hand.Little = .8f;
                     swipe.Step(hand, shown, .01f, right);
                     float direction = (right ? 1 : -1) * (shown ? -1 : 1);
-                    hand.Position.X = direction * .349f;
-                    Check(swipe.Step(hand, shown, .1f, right) == BookAction.None, "34.9cm incorrectly triggered swipe");
-                    hand.Position.X = direction * .35f;
-                    Check(swipe.Step(hand, shown, .1f, right) == (shown ? BookAction.Close : BookAction.Open), "35cm boundary was rejected");
+                    float threshold = .68f + .05f;
+                    hand.Position.X = direction * (threshold - .001f);
+                    Check(swipe.Step(hand, shown, .1f, right, bookWidth: .68f) == BookAction.None, "Short movement triggered swipe");
+                    hand.Position.X = direction * threshold;
+                    Check(swipe.Step(hand, shown, .1f, right, bookWidth: .68f) == (shown ? BookAction.Close : BookAction.Open), "Swipe boundary was rejected");
                 }
         });
         Test("Left swipe opens and reverse closes without releasing the pose", () =>
         {
             var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
-            s.Step(h, false, .1f); h.Position.X = -.10f;
+            s.Step(h, false, .1f); h.Position.X = -.4f;
             Check(s.Step(h, false, .1f) == BookAction.Open, "Swipe did not open");
             h.Position.X = .3f;
             Check(s.Step(h, true, .1f) == BookAction.None, "Swipe retriggered");
@@ -306,7 +307,7 @@ internal static partial class GestureTests
         Test("Right menu hand mirrors opening and closing directions", () =>
         {
             var s = new SwipeGesture(); var h = Hand(-.25f, 0); h.Middle = h.Ring = h.Little = .8f;
-            s.Step(h, false, .1f, true); h.Position.X = .1f;
+            s.Step(h, false, .1f, true); h.Position.X = .4f;
             Check(s.Step(h, false, .1f, true) == BookAction.Open, "Rightward opening rejected");
             h.Position.X = -.3f;
             Check(s.Step(h, true, .1f, true) == BookAction.None, "Right-hand cooldown ignored");
@@ -326,7 +327,7 @@ internal static partial class GestureTests
             Check(s.Step(h, false, .1f, true) == BookAction.None, "Hand change fabricated a swipe");
             h.Position.X = .65f;
             Check(s.Step(h, false, .1f, true) == BookAction.None, "Old origin survived hand change");
-            h.Position.X = 1f;
+            h.Position.X = 1.25f;
             Check(s.Step(h, false, .1f, true) == BookAction.Open, "New hand could not complete its own swipe");
         });
         Test("Recorded curved swipe is not erased at 32cm horizontal travel by its 18cm depth change", () =>
@@ -335,9 +336,9 @@ internal static partial class GestureTests
             s.Step(h, true, .01f); int stroke = s.StrokeVersion;
             h.Position = new V3(.28f, -.09f, .47f); Check(s.Step(h, true, .1f) == BookAction.None, "Short arc closed early");
             h.Position = new V3(.32f, -.09f, .485f); s.Step(h, true, .1f);
-            Check(s.PoseActive && s.StrokeVersion == stroke, "Recorded arc reset just before reaching 35cm");
-            h.Position = new V3(.36f, -.11f, .5f);
-            Check(s.Step(h, true, .1f) == BookAction.Close, "Curved 36cm horizontal swipe failed to close");
+            Check(s.PoseActive && s.StrokeVersion == stroke, "Recorded arc reset just before reaching the closing threshold");
+            h.Position = new V3(.61f, -.11f, .5f);
+            Check(s.Step(h, true, .1f) == BookAction.Close, "Curved 61cm horizontal swipe failed to close");
             s.Reset(); h.Position = new V3(0, -.1f, .3f); s.Step(h, true, .01f);
             h.Position.Z = .7f;
             Check(s.Step(h, true, .1f) == BookAction.None && s.PoseActive && !s.HasHorizontalMotion, "Forward-only motion triggered or reset the horizontal gesture");
@@ -352,8 +353,8 @@ internal static partial class GestureTests
             Check(s.PoseActive && s.StrokeVersion == stroke, "Five millimetres at the height boundary erased the line");
             h.Index = 1; s.Step(h, true, .02f);
             Check(s.PoseActive, "One tracking frame of a changed finger pose erased the line");
-            h.Index = 0; h.Position.X = .35f;
-            Check(s.Step(h, true, .02f) == BookAction.Close, "Preserved stroke failed its 35cm closing gesture");
+            h.Index = 0; h.Position.X = .60f;
+            Check(s.Step(h, true, .02f) == BookAction.Close, "Preserved stroke failed its 60cm closing gesture");
         });
         Test("Stationary swipe preparation does not consume the movement time budget", () =>
         {
@@ -361,7 +362,7 @@ internal static partial class GestureTests
             s.Step(h, false, .1f); int stroke = s.StrokeVersion;
             for (int i = 0; i < 25; i++) s.Step(h, false, .1f);
             Check(s.PoseActive && s.StrokeVersion == stroke, "Idle pointing repeatedly reset the stroke and line");
-            h.Position.X = -.2f;
+            h.Position.X = -.45f;
             Check(s.Step(h, false, .1f) == BookAction.Open, "A prepared swipe could not open after waiting");
         });
         Test("Swipe feedback follows valid pose and clears on release or reset", () =>
@@ -392,7 +393,7 @@ internal static partial class GestureTests
         Test("Opening waits for trail readiness and preserves the completed stroke for its trigger frame", () =>
         {
             var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;
-            s.Step(h, false, .01f); h.Position.X = -.1f;
+            s.Step(h, false, .01f); h.Position.X = -.4f;
             int stroke = s.StrokeVersion;
             Check(s.Step(h, false, .1f) == BookAction.None && !s.TrailReady, "Opening happened before its line could appear");
             Check(s.Step(h, false, .1f) == BookAction.Open && s.TrailReady, "Visible completed swipe failed to open");
@@ -404,7 +405,7 @@ internal static partial class GestureTests
         {
             var s = new SwipeGesture(); var h = Hand(-.2f, 0); h.Middle = h.Ring = h.Little = .8f;
             s.Step(h, true, .01f); int stroke = s.StrokeVersion;
-            h.Position.X = .2f;
+            h.Position.X = .45f;
             Check(s.Step(h, true, .1f) == BookAction.Close, "Fast closing was delayed");
             Check(s.TrailReady && s.CompletedStroke && s.StrokeVersion == stroke, "Closing hid or cleared its completion-frame line");
         });
