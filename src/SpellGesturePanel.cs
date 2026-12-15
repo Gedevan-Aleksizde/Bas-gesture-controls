@@ -24,6 +24,36 @@ namespace ImmersiveGestures
 
     internal static class SpellUI
     {
+        private static TMP_FontAsset panelFont;
+
+        internal static void SelectFont()
+        {
+            var localization = LocalizationManager.Instance;
+            panelFont = TMP_Settings.defaultFontAsset;
+            if (localization && !localization.isLatinLanguage)
+            {
+                if (localization.NonLatinFont) panelFont = localization.NonLatinFont;
+                return;
+            }
+            var menu = UIPlayerMenu.instance;
+            if (!menu) return;
+            // Live labels may already use a replacement font and a temporary material.
+            foreach (var button in menu.GetComponentsInChildren<UICustomisableButton>(true))
+            {
+                var font = button.defaultFontAsset;
+                if (!font || font == button.outlineFontAsset || font == menu.outlineFontAsset) continue;
+                var material = font.material;
+                if (!material ||
+                    !font.atlasTexture || material.mainTexture != font.atlasTexture ||
+                    !font.HasCharacter('A') || !font.HasCharacter('a') ||
+                    (material.HasProperty("_OutlineWidth") && material.GetFloat("_OutlineWidth") > 0f) ||
+                    (material.HasProperty("_FaceColor") && material.GetColor("_FaceColor").a < .99f) ||
+                    material.IsKeywordEnabled("UNDERLAY_ON") || material.IsKeywordEnabled("UNDERLAY_INNER")) continue;
+                panelFont = font;
+                break;
+            }
+        }
+
         internal static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -35,25 +65,21 @@ namespace ImmersiveGestures
         internal static TextMeshProUGUI Text(Transform parent, string text, Vector2 position, Vector2 size, float fontSize = 24)
         {
             var label = Rect("Label", parent, position, size).gameObject.AddComponent<TextMeshProUGUI>();
-            label.font = UIPlayerMenu.instance && UIPlayerMenu.instance.outlineFontAsset
-                ? UIPlayerMenu.instance.outlineFontAsset : TMP_Settings.defaultFontAsset;
-            var localization = LocalizationManager.Instance;
-            if (localization && !localization.isLatinLanguage && localization.NonLatinFont) label.font = localization.NonLatinFont;
-            label.outlineWidth = 0;
-            label.faceColor = Color.white;
+            if (panelFont) label.font = panelFont;
+            label.overrideColorTags = true;
             label.text = text; label.fontSize = fontSize; label.alignment = TextAlignmentOptions.Center;
             label.enableAutoSizing = true; label.fontSizeMin = Mathf.Max(12, fontSize * .6f); label.fontSizeMax = fontSize;
             label.overflowMode = TextOverflowModes.Ellipsis;
-            label.color = Color.white; label.raycastTarget = false; label.textWrappingMode = TextWrappingModes.Normal;
+            label.color = new Color(.035f, .065f, .09f); label.raycastTarget = false; label.textWrappingMode = TextWrappingModes.Normal;
             return label;
         }
         internal static Button Button(Transform parent, string label, Vector2 position, Vector2 size, Action pressed)
         {
             var rect = Rect("Button", parent, position, size);
-            var image = rect.gameObject.AddComponent<Image>(); image.color = new Color(.12f, .23f, .30f, 1);
+            var image = rect.gameObject.AddComponent<Image>(); image.color = Color.white;
             var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = image;
             var colors = button.colors; colors.highlightedColor = new Color(.5f, .9f, 1);
-            colors.pressedColor = new Color(.25f, .65f, .8f); button.colors = colors;
+            colors.pressedColor = new Color(.58f, .81f, .92f); button.colors = colors;
             Text(rect, label, Vector2.zero, size - new Vector2(12, 6));
             button.onClick.AddListener(() => pressed());
             return button;
@@ -105,6 +131,7 @@ namespace ImmersiveGestures
         internal void Open(bool test, bool tk = false)
         {
             practice = test; telekinesis = tk; selected = 0; owner = Player.local;
+            SpellUI.SelectFont();
             available = tk ? SpellBindings.TelekinesisIds.Select((id, i) => new AvailableSpell
             { Id = id, Name = SpellText.Get(new[] { "TKGrab", "TKSpin", "TKPull", "TKRepel" }[i]) }).ToList() : runtime.AvailableSpells();
             if (root) UnityEngine.Object.Destroy(root);
@@ -117,7 +144,7 @@ namespace ImmersiveGestures
             root.tag = "PointerActive";
             var canvas = root.AddComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace; canvas.sortingOrder = 200;
             root.AddComponent<GraphicRaycaster>();
-            var background = root.AddComponent<Image>(); background.color = new Color(.025f, .05f, .07f, .98f);
+            var background = root.AddComponent<Image>(); background.color = new Color(.86f, .90f, .92f, 1);
             var collider = root.AddComponent<BoxCollider>(); collider.size = new Vector3(1100, 760, 10);
             collider.center = new Vector3(0, 0, 20); // Behind graphics, so the UGUI button wins the event raycast.
             collider.isTrigger = Physics.queriesHitTriggers;
@@ -127,6 +154,8 @@ namespace ImmersiveGestures
             root.transform.SetPositionAndRotation((head ? head.position : Vector3.zero) + forward * .65f, Quaternion.LookRotation(forward));
             root.transform.localScale = Vector3.one * .0007f;
             PointerInputModule.SetupCanvasWithUICamera(canvas);
+            canvas.additionalShaderChannels |= AdditionalCanvasShaderChannels.TexCoord1
+                | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
             SpellUI.Text(rect, (tk ? SpellText.Get("Telekinesis") + "  " : "") + SpellText.Get(practice ? "Practice" : "Setup"), new Vector2(-110, 335), new Vector2(750, 55), 32);
             SpellUI.Button(rect, "×", new Vector2(495, 335), new Vector2(65, 55), Close);
             const float rowHeight = 78;
@@ -169,7 +198,7 @@ namespace ImmersiveGestures
             for (int i = 0; i < 8; i++)
             {
                 var link = SpellUI.Rect("Pattern segment", grid.transform, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-                link.color = new Color(.15f, .85f, .95f); link.raycastTarget = false; links.Add(link);
+                link.color = new Color(.03f, .32f, .45f); link.raycastTarget = false; links.Add(link);
                 var wings = new RectTransform[2];
                 for (int wing = 0; wing < 2; wing++)
                 {
@@ -260,8 +289,8 @@ namespace ImmersiveGestures
         private void SetMode(bool sign)
         {
             signMode = telekinesis || sign; recording = false; ResetRecognition(); RefreshDraft();
-            if (patternTab) patternTab.GetComponent<Image>().color = !signMode ? new Color(.05f, .5f, .42f) : new Color(.12f, .23f, .30f);
-            signTab.GetComponent<Image>().color = signMode ? new Color(.05f, .5f, .42f) : new Color(.12f, .23f, .30f);
+            if (patternTab) patternTab.GetComponent<Image>().color = !signMode ? new Color(.47f, .88f, .76f) : Color.white;
+            signTab.GetComponent<Image>().color = signMode ? new Color(.47f, .88f, .76f) : Color.white;
             foreach (Button button in new[] { leftMode, rightMode })
                 if (button)
                 {
@@ -303,7 +332,7 @@ namespace ImmersiveGestures
                 int index = i;
                 var spell = available[index]; var binding = runtime.Bindings.Get(spell.Id);
                 rows[i].GetComponentInChildren<TextMeshProUGUI>().text = spell.Name;
-                rows[i].GetComponent<Image>().color = telekinesis && practice && tkPracticeMatches.Contains(available[index].Id) ? new Color(.1f,.5f,.25f) : index == selected ? new Color(.08f, .34f, .39f) : new Color(.12f, .23f, .30f);
+                rows[i].GetComponent<Image>().color = telekinesis && practice && tkPracticeMatches.Contains(available[index].Id) ? new Color(.58f,.91f,.65f) : index == selected ? new Color(.48f, .84f, .94f) : Color.white;
                 rowPatterns[i].gameObject.SetActive(!telekinesis); rowPatterns[i].Pattern(binding.Pattern);
                 if(telekinesis)rowSigns[i].HandRules(binding.Sign,binding.ExtendedSign);else rowSigns[i].Hand(binding.Sign);
             }
@@ -332,7 +361,7 @@ namespace ImmersiveGestures
                 rect.anchoredPosition = new Vector2(p.X, p.Y) * 1000;
                 rect.sizeDelta = new Vector2(64, 64);
                 bool active = signMode ? draft.Sign >= 0 && (draft.Sign & (1 << i)) != 0 : draft.Pattern.Contains((i + 1).ToString());
-                nodes[i].GetComponent<Image>().color = active ? new Color(.05f, .5f, .42f) : new Color(.12f, .23f, .30f);
+                nodes[i].GetComponent<Image>().color = active ? new Color(.47f, .88f, .76f) : Color.white;
             }
             PaintPattern(draft.Pattern);
         }
@@ -340,7 +369,7 @@ namespace ImmersiveGestures
         {
             if (!signMode)
                 for (int i = 0; i < nodes.Count; i++) nodes[i].GetComponent<Image>().color = pattern.Contains((i + 1).ToString())
-                    ? new Color(.05f, .5f, .42f) : new Color(.12f, .23f, .30f);
+                    ? new Color(.47f, .88f, .76f) : Color.white;
             for (int i = 0; i < links.Count; i++)
             {
                 links[i].gameObject.SetActive(!signMode && i + 1 < pattern.Length);

@@ -37,8 +37,8 @@ namespace ImmersiveGestures
             float size = Mathf.Min(area.width, area.height);
             foreach (IconPrimitive p in primitives)
             {
-                Color tint = p.Tone == 0 ? new Color(.25f, .92f, .96f) : p.Tone == 1 ? new Color(.32f, .43f, .49f)
-                    : p.Tone == 2 ? new Color(1f, .67f, .24f) : new Color(.16f, .27f, .34f);
+                Color tint = p.Tone == 0 ? new Color(.015f, .31f, .44f) : p.Tone == 1 ? new Color(.32f, .43f, .49f)
+                    : p.Tone == 2 ? new Color(.68f, .25f, .025f) : new Color(.16f, .27f, .34f);
                 tint *= color;
                 Vector2 a = area.center + new Vector2(p.A.X, p.A.Y) * size;
                 if (p.Kind == IconPrimitiveKind.Disc)
