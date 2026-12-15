@@ -22,7 +22,7 @@ internal static partial class ApiContractTests
             Check((int)option.NamedArguments.Single(a => a.MemberName == "defaultValueIndex").TypedValue.Value == 1, "Book method enabled default index");
         }
         Check(script.GetField("Book") == null && script.GetField("BlockBook") == null, "No mutually exclusive menu method remains");
-        var categories = new[] { "UsePatterns", "UseSigns", "ConfigureSpells", "PracticeSpells", "ConfigureTelekinesis", "PracticeTelekinesis" }
+        var categories = new[] { "UsePatterns", "UseSigns", "ConfigureSpells", "ConfigureTelekinesis" }
             .Select(n => script.GetMember(n).Single().GetCustomAttributesData().Single(a => a.AttributeType.Name == "ModOptionCategory").ConstructorArguments.Last().Value).ToArray();
         Check(categories.Distinct().Count() == 1, "Spell and telekinesis settings share one category");
         Array offsets = (Array)script.GetMethod("MenuAnchorOffsets").Invoke(null, null);

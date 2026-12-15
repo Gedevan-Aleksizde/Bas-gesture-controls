@@ -551,11 +551,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Record",
-          "text": "Record"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Save",
           "text": "Save"
         },
@@ -586,18 +581,8 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SignHelp",
-          "text": "Click fingers on the hand diagram to fold or extend them. Orange fingers are folded; cyan fingers are extended. A slash means unassigned. Record captures your real hand. Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "NoSpells",
           "text": "No available spells. Open this screen after spawning."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Recorded",
-          "text": "Recorded"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -636,31 +621,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyLeft",
-          "text": "Use on left hand"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyRight",
-          "text": "Use on right hand"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Applied",
-          "text": "Selection method applied. Close this panel to use it."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Left",
-          "text": "Left hand"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Right",
-          "text": "Right hand"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel",
           "text": "Spell wheel"
         },
@@ -686,13 +646,28 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SaveOnly",
-          "text": "Save only"
+          "id": "ApplyNeeded",
+          "text": "Saved. Enable this method in Mod Options."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyNeeded",
-          "text": "Saved, but this method is not active on either hand. Choose Use on left hand or Use on right hand."
+          "id": "TapDots",
+          "text": "Tap the dots in order to register a pattern"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TraceDots",
+          "text": "Trace the dots with your finger"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Clear",
+          "text": "Clear"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MakeSign",
+          "text": "Make the sign with your hand and hold it"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -717,7 +692,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
-          "text": "Click each finger to cycle ignored, bent and extended. Grey is ignored, orange is bent, cyan is extended. Conditions can overlap and actions run together. Default: bend little, ring and middle fingers to grab; extend thumb to spin and bend it to stop; bend index to pull and extend it to repel. Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled."
+          "text": "Tap a finger to cycle through ignored, bent and extended. Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled."
         }
       ]
     }

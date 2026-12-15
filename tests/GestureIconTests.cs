@@ -9,6 +9,12 @@ internal static partial class GestureTests
 {
     private static void IconTests()
     {
+        Test("Open palms have mirrored thumbs facing inward", () =>
+        {
+            var left = GestureIconGeometry.Hand(0, true).Last(p => p.Finger == 5 && p.Kind == IconPrimitiveKind.Disc);
+            var right = GestureIconGeometry.Hand(0, false).Last(p => p.Finger == 5 && p.Kind == IconPrimitiveKind.Disc);
+            Check(left.A.X > 0 && left.A.X == -right.A.X, "Palm orientation is reversed");
+        });
         Test("All 32 hand icons identify the five bent fingers with color and distinct geometry", () =>
         {
             for (int mask = 0; mask < 32; mask++)
@@ -45,15 +51,28 @@ internal static partial class GestureTests
                 Check(Math.Abs(center.X) + size.X / 2 <= .5f && Math.Abs(center.Y) + size.Y / 2 <= .5f, "Finger control exceeds editor");
                 if (finger < 4) Check(center.X > GestureIconGeometry.FingerCenter(finger + 1).X, "Little-to-index numbering reversed");
             }
-            Check(GestureIconGeometry.Hand(-1).Any(p => p.Kind == IconPrimitiveKind.Line && p.Finger < 0), "Unassigned hand lacks slash");
+            Check(GestureIconGeometry.Hand(-1).Count(p => p.Tone == GestureIconGeometry.CrossTone) == 2, "Unassigned hand lacks cross");
+            var cross = GestureIconGeometry.Pattern("");
+            Check(cross.Count == 2 && cross.All(p => p.Kind == IconPrimitiveKind.Line && p.Tone == GestureIconGeometry.CrossTone
+                && Math.Abs(p.A.X) != Math.Abs(p.A.Y)) && cross[0].A.Y == -cross[1].A.Y, "Expected a standalone off-grid cross");
+            Check(GestureIconGeometry.Pattern("159").All(p => p.Tone != GestureIconGeometry.CrossTone), "Assigned gesture marked disabled");
             Check(!GestureIconGeometry.Hand(0).Any(p => p.Kind == IconPrimitiveKind.Line && p.Finger < 0), "All-open looks unassigned");
         });
-        Test("Gesture icons show path direction and a distinct starting node", () =>
+        Test("Gesture icons mark the tail of the first arrow", () =>
         {
             var icon = GestureIconGeometry.Pattern("81238");
             Check(icon.Count(p => p.Kind == IconPrimitiveKind.Line) == 12, "Each transition needs a shaft and two arrow wings");
-            var start = icon.Last(p => p.Kind == IconPrimitiveKind.Disc);
-            Check(start.A.X == 0 && start.A.Y > 0 && start.Width > .027f, "Start marker is not node 8");
+            var start = icon.Single(p => p.Kind == IconPrimitiveKind.Disc && p.Width > .027f);
+            Check(start.Tone == 0, "Start circle must use the path color");
+            Check(!GestureIconGeometry.Pattern("1").Any(p => p.Tone == 0), "No marker before the first arrow");
+            foreach (string path in new[] { "81238", "12369", "123698741", "15151", "212" })
+            {
+                var shape = GestureIconGeometry.Pattern(path);
+                var marker = shape.Single(p => p.Kind == IconPrimitiveKind.Disc && p.Tone == 0);
+                var tail = shape.First(p => p.Kind == IconPrimitiveKind.Line).A;
+                Check(marker.A.X == tail.X && marker.A.Y == tail.Y, "Marker does not follow the arrow tail");
+                Check(shape.Count(p => p.Kind == IconPrimitiveKind.Disc && p.Tone == 1) == 9, "Missing grid node");
+            }
         });
         // Render this exact production geometry for visual inspection outside VR.
         var preview = new List<object>();

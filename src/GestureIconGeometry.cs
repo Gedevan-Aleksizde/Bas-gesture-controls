@@ -34,8 +34,10 @@ namespace ImmersiveGestures
         public static List<IconPrimitive> Pattern(string pattern)
         {
             var result = new List<IconPrimitive>();
-            for (int i = 1; i <= 9; i++) Disc(result, PatternTrace.Node(i) * 3.1f, .027f, 1);
-            if (string.IsNullOrEmpty(pattern)) { Slash(result); return result; }
+            if (string.IsNullOrEmpty(pattern)) { Cross(result); return result; }
+            for (int i = 1; i <= 9; i++)
+                Disc(result, PatternTrace.Node(i) * 3.1f, .027f, 1);
+            V3? start = null;
             for (int i = 0; i + 1 < pattern.Length; i++)
             {
                 int from = pattern[i] - '0', to = pattern[i + 1] - '0';
@@ -45,13 +47,19 @@ namespace ImmersiveGestures
                 if (pattern.IndexOf(new string(new[] { pattern[i + 1], pattern[i] }), StringComparison.Ordinal) >= 0)
                 { a += normal * .015f; b += normal * .015f; }
                 V3 tip = b - direction * .06f;
-                Line(result, a + direction * .045f, tip, .025f, 0);
+                V3 tail = a + direction * (start.HasValue ? .045f : .105f);
+                if (!start.HasValue) start = tail;
+                Line(result, tail, tip, .025f, 0);
                 Line(result, tip, tip - direction * .09f + normal * .045f, .025f, 0);
                 Line(result, tip, tip - direction * .09f - normal * .045f, .025f, 0);
             }
-            int first = pattern[0] - '0';
-            if (first >= 1 && first <= 9) Disc(result, PatternTrace.Node(first) * 3.1f, .047f, 0);
+            if (start.HasValue) AddStartMarker(result, start.Value, .055f);
             return result;
+        }
+
+        internal static void AddStartMarker(List<IconPrimitive> result, V3 center, float radius)
+        {
+            Disc(result, center, radius, 0);
         }
 
         public static List<IconPrimitive> Hand(int mask, bool mirror = false)
@@ -83,7 +91,7 @@ namespace ImmersiveGestures
                 // A dark crease marks folded fingers independently of color.
                 if (bent) Line(result, joint + new V3(-.026f, -.02f, 0), joint + new V3(.026f, -.02f, 0), .012f, 3, finger);
             }
-            if (mask < 0) Slash(result);
+            if (mask < 0) Cross(result);
             if (mirror)
                 for (int i = 0; i < result.Count; i++)
                 {
@@ -97,7 +105,11 @@ namespace ImmersiveGestures
         public static V3 FingerCenter(int finger) => finger == 5 ? new V3(-.35f, -.10f, 0)
             : new V3(finger == 1 ? .18f : finger == 2 ? .06f : finger == 3 ? -.06f : -.18f, .16f, 0);
         public static V3 FingerSize(int finger) => finger == 5 ? new V3(.23f, .30f, 0) : new V3(.115f, .62f, 0);
-        private static void Slash(List<IconPrimitive> result)
-        { Line(result, new V3(-.36f, -.36f, 0), new V3(.36f, .36f, 0), .035f, 1); }
+        public const int CrossTone = 4;
+        private static void Cross(List<IconPrimitive> result)
+        {
+            Line(result, new V3(-.22f, -.30f, 0), new V3(.22f, .30f, 0), .12f, CrossTone);
+            Line(result, new V3(-.22f, .30f, 0), new V3(.22f, -.30f, 0), .12f, CrossTone);
+        }
     }
 }

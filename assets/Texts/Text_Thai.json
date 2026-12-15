@@ -551,11 +551,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Record",
-          "text": "บันทึกท่า"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Save",
           "text": "บันทึก"
         },
@@ -586,18 +581,8 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SignHelp",
-          "text": "กดนิ้วบนภาพมือเพื่อพับหรือเหยียด สีส้มคือพับ สีฟ้าคือเหยียด เส้นทแยงคือยังไม่กำหนด ใช้บันทึกท่าเพื่ออ่านมือจริง สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "NoSpells",
           "text": "ไม่มีเวทมนตร์ให้ใช้ เปิดหลังตัวละครปรากฏแล้ว"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Recorded",
-          "text": "บันทึกท่าแล้ว"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -636,31 +621,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyLeft",
-          "text": "ใช้กับมือซ้าย"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyRight",
-          "text": "ใช้กับมือขวา"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Applied",
-          "text": "ใช้วิธีที่เลือกแล้ว ปิดแผงเพื่อใช้งาน"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Left",
-          "text": "มือซ้าย"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Right",
-          "text": "มือขวา"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel",
           "text": "วงล้อเวทมนตร์"
         },
@@ -686,13 +646,28 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SaveOnly",
-          "text": "บันทึกเท่านั้น"
+          "id": "ApplyNeeded",
+          "text": "บันทึกแล้ว เปิดใช้วิธีนี้ในตัวเลือกม็อด"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyNeeded",
-          "text": "บันทึกแล้ว แต่วิธีนี้ยังไม่ใช้กับมือใด เลือกใช้กับมือซ้ายหรือใช้กับมือขวา"
+          "id": "TapDots",
+          "text": "แตะจุดตามลำดับ"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TraceDots",
+          "text": "ลากนิ้วเชื่อมจุด"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Clear",
+          "text": "ล้าง"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MakeSign",
+          "text": "ทำท่าด้วยมือจริงแล้วค้างไว้"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -717,7 +692,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
-          "text": "กดนิ้วเพื่อสลับไม่สนใจ งอ และเหยียด สีเทาคือไม่สนใจ สีส้มคืองอ สีฟ้าคือเหยียด หลายคำสั่งทำงานพร้อมกันได้ ค่าเริ่มต้นคืองอนิ้วก้อย นาง และกลางเพื่อจับ เหยียดหัวแม่มือเพื่อหมุนและงอเพื่อหยุด งอนิ้วชี้เพื่อดึงและเหยียดเพื่อผลัก สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้"
+          "text": "แตะนิ้วเพื่อสลับระหว่างไม่ใช้ งอ และเหยียด สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้"
         }
       ]
     }

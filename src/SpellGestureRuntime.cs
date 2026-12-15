@@ -69,7 +69,7 @@ namespace ImmersiveGestures
             return result;
         }
 
-        internal void OpenSpellPanel(bool practice, bool telekinesis = false)
+        internal void OpenSpellPanel(bool telekinesis)
         {
             if (!CanUseUI) return;
             if (spellPanel == null) spellPanel = new SpellGesturePanel(this);
@@ -77,7 +77,7 @@ namespace ImmersiveGestures
             if (UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer && !UIPlayerMenu.instance.IsPinned)
                 PlayerControl.local.ToggleMenu(false, false);
             ResetTelekinesis();
-            spellPanel.Open(practice, telekinesis);
+            spellPanel.Open(telekinesis);
         }
 
         private void UpdateDirectSpells(Side side, HandSample hand, int mode, bool blocked, float dt)

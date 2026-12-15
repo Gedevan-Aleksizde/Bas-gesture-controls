@@ -29,6 +29,26 @@ internal static partial class GestureTests
 
     private static void ShapeTests()
     {
+        Test("Practice previews unsaved patterns and signs without editing live bindings", () =>
+        {
+            var live = new SpellBindings();
+            var original = live.Get("Fire");
+            original.Sign = 1; original.Pattern = "123";
+            var edit = original.Copy();
+            edit.Sign = 7; edit.Pattern = "789";
+            var ids = new[] { "Fire" };
+            var preview = live.Preview(edit);
+            Check(preview.Match(null, 7, ids) == "Fire" && preview.Match("789", -1, ids) == "Fire", "Draft not recognized");
+            preview.Get("Fire").Sign = 3;
+            Check(edit.Sign == 7 && original.Sign == 1 && original.Pattern == "123", "Practice modified the draft or live spell");
+            var grab = live.Get("$TKGrab");
+            var rule = grab.Copy();
+            rule.Sign = 12; rule.ExtendedSign = 1; rule.FingerRulesConfigured = true;
+            var tk = live.Preview(rule);
+            Check(tk.Get("$TKGrab").Sign == 12 && tk.Get("$TKGrab").ExtendedSign == 1, "Missing draft finger rules");
+            tk.Get("Fire").Pattern = "";
+            Check(original.Pattern == "123" && !ReferenceEquals(grab, tk.Get("$TKGrab")), "Practice shared live objects");
+        });
         Test("Untracked controller buttons work even when estimated curls do not form a point", () =>
         {
             var hand = Hand(); hand.Index = hand.Middle = hand.Ring = hand.Little = .3f;

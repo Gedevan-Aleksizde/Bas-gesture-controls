@@ -20,12 +20,12 @@ namespace ImmersiveGestures
         {
             internal RagdollHand model;
             internal readonly List<Collider> colliders = new List<Collider>();
-            internal float lastPulse = -1, lastDiagnostic = -10;
+            internal float lastPulse = -1;
         }
         private static readonly HandState[] hands = { new HandState(), new HandState() };
         internal static void Reset()
         {
-            foreach (var hand in hands) { hand.model = null; hand.colliders.Clear(); hand.lastPulse = -1; hand.lastDiagnostic = -10; }
+            foreach (var hand in hands) { hand.model = null; hand.colliders.Clear(); hand.lastPulse = -1; }
         }
 
         internal static void Apply(PlayerHand tracked)
@@ -43,7 +43,6 @@ namespace ImmersiveGestures
                 for (int i = state.colliders.Count - 1; i >= 0; i--)
                     if (state.colliders[i].GetComponentInParent<RagdollHand>() != model) state.colliders.RemoveAt(i);
             }
-            Vector3 total = Vector3.zero;
             // A pose target must remain outside the panel even when the avatar hand
             // is kinematic, an IK/mover overwrites its pose, or physics is paused.
             var roots = DirectTouchSurfaces.Roots;
@@ -93,7 +92,6 @@ namespace ImmersiveGestures
                 }
                 if (correction.sqrMagnitude < .00000001f) continue;
                 tracked.transform.position += correction;
-                total += correction;
                 Vector3 stoppedIndex = index + correction;
                 Vector3 local = rect.InverseTransformPoint(stoppedIndex);
                 if (Inside(rect, local) && Vector3.Dot(stoppedIndex - planePoint, normal) <= .03f)
@@ -107,11 +105,6 @@ namespace ImmersiveGestures
                     state.lastPulse = Time.unscaledTime;
                     DirectTouchSurfaces.Pulse(tracked.side);
                 }
-            }
-            if (total.sqrMagnitude > .00000001f && GestureScript.DebugLog && Time.unscaledTime - state.lastDiagnostic >= 2)
-            {
-                state.lastDiagnostic = Time.unscaledTime;
-                Debug.Log($"[GestureControllers] Constrained {tracked.side} hand by {total.magnitude:F3} m; avatar state={model.ragdoll.state}; surfaces={DirectTouchSurfaces.Roots.Count}.");
             }
         }
         private static bool Inside(RectTransform rect, Vector3 local)

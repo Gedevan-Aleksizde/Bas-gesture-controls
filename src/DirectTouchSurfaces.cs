@@ -101,7 +101,6 @@ namespace ImmersiveGestures
             if (driver == null || menu == null || driver.registeredMenu == menu) return;
             driver.Register(menu);
             driver.registeredMenu = menu;
-            if (GestureScript.DebugLog) Debug.Log($"[GestureControllers] Menu touch surfaces registered: {driver.surfaces.Count}.");
         }
         private readonly Queue<Canvas> pending = new Queue<Canvas>();
         private readonly HashSet<Canvas> queued = new HashSet<Canvas>();

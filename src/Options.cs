@@ -75,22 +75,10 @@ namespace ImmersiveGestures
         public static void ConfigureSpells(int value) { if (Running && Runtime) Runtime.OpenSpellPanel(false); }
 
         [ModOptionCategory("Spell gestures", 5, "ImmersiveGesturesOptCat.SpellGestures")]
-        [ModOption(name = "Practice", nameLocalizationId = "ImmersiveGesturesOpt.SpellPractice", valueSourceName = nameof(OpenValues), defaultValueIndex = 0, order = 3)]
-        [ModOptionTooltip("A", "ImmersiveGesturesOpt.Practice_desc")]
-        [ModOptionButton, ModOptionApplyOnPress, ModOptionDontSave]
-        public static void PracticeSpells(int value) { if (Running && Runtime) Runtime.OpenSpellPanel(true); }
-
-        [ModOptionCategory("Spell gestures", 5, "ImmersiveGesturesOptCat.SpellGestures")]
-        [ModOption(name = "Configure telekinesis", nameLocalizationId = "ImmersiveGesturesOpt.TKSetup", valueSourceName = nameof(OpenValues), defaultValueIndex = 0, order = 4)]
+        [ModOption(name = "Configure telekinesis", nameLocalizationId = "ImmersiveGesturesOpt.TKSetup", valueSourceName = nameof(OpenValues), defaultValueIndex = 0, order = 3)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.TKSetup_desc")]
         [ModOptionButton, ModOptionApplyOnPress, ModOptionDontSave]
-        public static void ConfigureTelekinesis(int value) { if (Running && Runtime) Runtime.OpenSpellPanel(false, true); }
-
-        [ModOptionCategory("Spell gestures", 5, "ImmersiveGesturesOptCat.SpellGestures")]
-        [ModOption(name = "Practice telekinesis", nameLocalizationId = "ImmersiveGesturesOpt.TKPractice", valueSourceName = nameof(OpenValues), defaultValueIndex = 0, order = 5)]
-        [ModOptionTooltip("A", "ImmersiveGesturesOpt.TKPractice_desc")]
-        [ModOptionButton, ModOptionApplyOnPress, ModOptionDontSave]
-        public static void PracticeTelekinesis(int value) { if (Running && Runtime) Runtime.OpenSpellPanel(true, true); }
+        public static void ConfigureTelekinesis(int value) { if (Running && Runtime) Runtime.OpenSpellPanel(true); }
 
         public static ModOptionInt[] OpenValues() => new[] { Choice("Open", 0) };
         public static bool DirectEnabled(int mode) => mode == 3 ? UsePatterns : mode == 4 && UseSigns;

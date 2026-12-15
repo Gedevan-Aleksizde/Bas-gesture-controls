@@ -551,11 +551,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Record",
-          "text": "Enregistrer"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Save",
           "text": "Sauvegarder"
         },
@@ -586,18 +581,8 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SignHelp",
-          "text": "Cliquez sur les doigts du schéma pour les plier ou les tendre. Orange signifie plié, cyan tendu. Une barre indique non attribué. Enregistrer capture votre main. Les signes fonctionnent uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "NoSpells",
           "text": "Aucun sort disponible. Ouvrez après apparition du personnage."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Recorded",
-          "text": "Enregistré"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -636,31 +621,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyLeft",
-          "text": "Utiliser à gauche"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyRight",
-          "text": "Utiliser à droite"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Applied",
-          "text": "Méthode appliquée. Fermez ce panneau pour l’utiliser."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Left",
-          "text": "Main gauche"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Right",
-          "text": "Main droite"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel",
           "text": "Roue des sorts"
         },
@@ -686,13 +646,28 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SaveOnly",
-          "text": "Enregistrer seulement"
+          "id": "ApplyNeeded",
+          "text": "Enregistré. Activez cette méthode dans les options du mod."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyNeeded",
-          "text": "Enregistré, mais cette méthode est inactive sur les deux mains. Choisissez Utiliser à gauche ou Utiliser à droite."
+          "id": "TapDots",
+          "text": "Touchez les points dans l’ordre"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TraceDots",
+          "text": "Reliez les points du doigt"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Clear",
+          "text": "Effacer"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MakeSign",
+          "text": "Faites le signe avec votre main et maintenez-le"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -717,7 +692,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
-          "text": "Cliquez sur chaque doigt pour choisir ignoré, plié ou tendu. Gris indique ignoré, orange plié et cyan tendu. Les actions peuvent se cumuler. Par défaut : auriculaire, annulaire et majeur pliés pour saisir ; pouce tendu pour tourner, plié pour arrêter ; index plié pour attirer, tendu pour repousser. Les signes fonctionnent uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé."
+          "text": "Touchez un doigt pour alterner entre ignoré, plié et tendu. Les signes fonctionnent uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé."
         }
       ]
     }

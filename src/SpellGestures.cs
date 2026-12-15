@@ -47,6 +47,14 @@ namespace ImmersiveGestures
             }
             return binding;
         }
+        internal SpellBindings Preview(SpellBinding draft)
+        {
+            var copy = new SpellBindings { Version = Version };
+            foreach (var item in Items)
+                if (item.SpellId != draft?.SpellId) copy.Items.Add(item.Copy());
+            if (draft != null) copy.Items.Add(draft.Copy());
+            return copy;
+        }
         public void ImportTelekinesis(Func<int, int?> legacyIndex)
         {
             for (int i = 0; i < TelekinesisIds.Length; i++)

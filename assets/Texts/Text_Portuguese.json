@@ -551,11 +551,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Record",
-          "text": "Gravar"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Save",
           "text": "Salvar"
         },
@@ -586,18 +581,8 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SignHelp",
-          "text": "Toque nos dedos do desenho para dobrar ou estender. Laranja indica dobrado e ciano estendido. Uma barra indica não atribuído. Gravar captura sua mão. Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "NoSpells",
           "text": "Nenhuma magia disponível. Abra após o personagem aparecer."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Recorded",
-          "text": "Gravado"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -636,31 +621,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyLeft",
-          "text": "Usar mão esquerda"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyRight",
-          "text": "Usar mão direita"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Applied",
-          "text": "Método aplicado. Feche o painel para usar."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Left",
-          "text": "Mão esquerda"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Right",
-          "text": "Mão direita"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel",
           "text": "Roda de feitiços"
         },
@@ -686,13 +646,28 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SaveOnly",
-          "text": "Somente salvar"
+          "id": "ApplyNeeded",
+          "text": "Salvo. Ative este método nas opções do mod."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyNeeded",
-          "text": "Salvo, mas este método não está ativo em nenhuma mão. Escolha Usar mão esquerda ou Usar mão direita."
+          "id": "TapDots",
+          "text": "Toque nos pontos em ordem"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TraceDots",
+          "text": "Ligue os pontos com o dedo"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Clear",
+          "text": "Limpar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MakeSign",
+          "text": "Faça o sinal com a mão e mantenha a posição"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -717,7 +692,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
-          "text": "Clique nos dedos para alternar ignorado, dobrado e estendido. Cinza indica ignorado, laranja dobrado e ciano estendido. As ações podem ocorrer juntas. Padrão: dobre mínimo, anelar e médio para agarrar; estenda o polegar para girar e dobre para parar; dobre o indicador para puxar e estenda para repelir. Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado."
+          "text": "Toque em um dedo para alternar entre ignorado, dobrado e estendido. Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado."
         }
       ]
     }

@@ -551,11 +551,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Record",
-          "text": "Grabar"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Save",
           "text": "Guardar"
         },
@@ -586,18 +581,8 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SignHelp",
-          "text": "Pulsa los dedos del dibujo para doblarlos o extenderlos. Naranja indica doblado y cian extendido. Una barra indica sin asignar. Grabar captura tu mano. Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "NoSpells",
           "text": "No hay hechizos disponibles. Abre tras aparecer el personaje."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Recorded",
-          "text": "Grabado"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -636,31 +621,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyLeft",
-          "text": "Usar mano izquierda"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyRight",
-          "text": "Usar mano derecha"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Applied",
-          "text": "Método aplicado. Cierra el panel para usarlo."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Left",
-          "text": "Mano izquierda"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Right",
-          "text": "Mano derecha"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel",
           "text": "Rueda de hechizos"
         },
@@ -686,13 +646,28 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SaveOnly",
-          "text": "Solo guardar"
+          "id": "ApplyNeeded",
+          "text": "Guardado. Activa este método en las opciones del mod."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyNeeded",
-          "text": "Guardado, pero este método no está activo en ninguna mano. Elige Usar mano izquierda o Usar mano derecha."
+          "id": "TapDots",
+          "text": "Toca los puntos en orden"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TraceDots",
+          "text": "Une los puntos con el dedo"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Clear",
+          "text": "Borrar"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MakeSign",
+          "text": "Haz la seña con la mano y mantenla"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -717,7 +692,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
-          "text": "Pulsa cada dedo para alternar ignorado, doblado y extendido. Gris indica ignorado, naranja doblado y cian extendido. Las acciones pueden coincidir. Por defecto: dobla meñique, anular y medio para agarrar; extiende el pulgar para girar y dóblalo para parar; dobla el índice para atraer y extiéndelo para repeler. Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado."
+          "text": "Toca un dedo para alternar entre ignorado, doblado y extendido. Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado."
         }
       ]
     }

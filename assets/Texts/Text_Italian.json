@@ -551,11 +551,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Record",
-          "text": "Registra"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Save",
           "text": "Salva"
         },
@@ -586,18 +581,8 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SignHelp",
-          "text": "Premi le dita del disegno per piegarle o tenderle. Arancione indica piegato, ciano teso. Una barra indica non assegnato. Registra acquisisce la tua mano. I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "NoSpells",
           "text": "Nessun incantesimo disponibile. Apri dopo la comparsa del personaggio."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Recorded",
-          "text": "Registrato"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -636,31 +621,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyLeft",
-          "text": "Usa a sinistra"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyRight",
-          "text": "Usa a destra"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Applied",
-          "text": "Metodo applicato. Chiudi il pannello per usarlo."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Left",
-          "text": "Mano sinistra"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Right",
-          "text": "Mano destra"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel",
           "text": "Ruota degli incantesimi"
         },
@@ -686,13 +646,28 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SaveOnly",
-          "text": "Salva soltanto"
+          "id": "ApplyNeeded",
+          "text": "Salvato. Attiva questo metodo nelle opzioni della mod."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyNeeded",
-          "text": "Salvato, ma questo metodo non è attivo per nessuna mano. Scegli Usa a sinistra o Usa a destra."
+          "id": "TapDots",
+          "text": "Tocca i punti in ordine"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TraceDots",
+          "text": "Unisci i punti con il dito"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Clear",
+          "text": "Cancella"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MakeSign",
+          "text": "Fai il segno con la mano e mantienilo"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -717,7 +692,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
-          "text": "Premi un dito per alternare ignorato, piegato ed esteso. Grigio indica ignorato, arancione piegato, ciano esteso. Le azioni possono sovrapporsi. Predefinito: mignolo, anulare e medio piegati per afferrare; pollice esteso per ruotare, piegato per fermare; indice piegato per attirare, esteso per respingere. I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo."
+          "text": "Tocca un dito per alternare tra ignorato, piegato ed esteso. I segni funzionano solo con controller compatibili con Valve Index o Steam Frame e tracciamento delle dita attivo."
         }
       ]
     }

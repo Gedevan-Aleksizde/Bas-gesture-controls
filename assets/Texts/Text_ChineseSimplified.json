@@ -551,11 +551,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Record",
-          "text": "记录"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Save",
           "text": "保存"
         },
@@ -586,18 +581,8 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SignHelp",
-          "text": "点击手形图中的手指以切换弯曲和伸直。橙色表示弯曲，青色表示伸直，斜线表示未分配。记录可采集实际手形。 手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "NoSpells",
           "text": "没有可用魔法，请在角色生成后打开。"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Recorded",
-          "text": "已记录"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -636,31 +621,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyLeft",
-          "text": "用于左手"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyRight",
-          "text": "用于右手"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Applied",
-          "text": "已应用选择方式。关闭面板后即可使用。"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Left",
-          "text": "左手"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Right",
-          "text": "右手"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel",
           "text": "法术轮盘"
         },
@@ -686,13 +646,28 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SaveOnly",
-          "text": "仅保存"
+          "id": "ApplyNeeded",
+          "text": "已保存。请在模组选项中启用此方式。"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyNeeded",
-          "text": "已保存，但双手均未启用此方式。请选择用于左手或用于右手。"
+          "id": "TapDots",
+          "text": "依次点按圆点"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TraceDots",
+          "text": "用手指依次划过圆点"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Clear",
+          "text": "清除"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MakeSign",
+          "text": "用手做出手势并保持"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -717,7 +692,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
-          "text": "点击手指切换忽略、弯曲和伸直。灰色为忽略，橙色为弯曲，青色为伸直。条件可重叠，多个操作可同时生效。默认弯曲小指、无名指和中指抓取；伸直拇指旋转，弯曲停止；弯曲食指拉近，伸直推远。 手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
+          "text": "点按手指，在忽略、弯曲和伸直之间切换。手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
         }
       ]
     }

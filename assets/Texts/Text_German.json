@@ -551,11 +551,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Record",
-          "text": "Aufnehmen"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Save",
           "text": "Speichern"
         },
@@ -586,18 +581,8 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SignHelp",
-          "text": "Finger im Handbild anklicken zum Beugen oder Strecken. Orange ist gebeugt, Cyan gestreckt. Ein Schrägstrich bedeutet nicht zugewiesen. Aufnehmen erfasst Ihre Hand. Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "NoSpells",
           "text": "Keine Zauber verfügbar. Nach dem Erscheinen der Spielfigur öffnen."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Recorded",
-          "text": "Aufgenommen"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -636,31 +621,6 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyLeft",
-          "text": "Links verwenden"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyRight",
-          "text": "Rechts verwenden"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Applied",
-          "text": "Auswahl angewendet. Dieses Fenster zur Verwendung schließen."
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Left",
-          "text": "Linke Hand"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "Right",
-          "text": "Rechte Hand"
-        },
-        {
-          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "Wheel",
           "text": "Zauberrad"
         },
@@ -686,13 +646,28 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "SaveOnly",
-          "text": "Nur speichern"
+          "id": "ApplyNeeded",
+          "text": "Gespeichert. Methode in den Mod-Optionen aktivieren."
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
-          "id": "ApplyNeeded",
-          "text": "Gespeichert, aber für keine Hand aktiv. Links verwenden oder Rechts verwenden wählen."
+          "id": "TapDots",
+          "text": "Punkte der Reihe nach antippen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "TraceDots",
+          "text": "Punkte mit dem Finger verbinden"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "Clear",
+          "text": "Löschen"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "MakeSign",
+          "text": "Handzeichen mit der Hand formen und halten"
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
@@ -717,7 +692,7 @@
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
-          "text": "Finger anklicken: ignoriert, gebeugt, gestreckt. Grau bedeutet ignoriert, Orange gebeugt, Cyan gestreckt. Aktionen können gleichzeitig gelten. Standard: kleinen Finger, Ring- und Mittelfinger zum Greifen beugen; Daumen zum Drehen strecken, zum Stoppen beugen; Zeigefinger zum Heranziehen beugen, zum Wegdrücken strecken. Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking."
+          "text": "Finger antippen, um zwischen ignoriert, gebeugt und gestreckt zu wechseln. Handzeichen funktionieren nur mit Valve Index oder Steam Frame kompatiblen Controllern bei aktiviertem Fingertracking."
         }
       ]
     }
