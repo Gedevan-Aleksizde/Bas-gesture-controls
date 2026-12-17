@@ -5,27 +5,27 @@ namespace ImmersiveGestures
 {
     public partial class GestureScript
     {
-        [ModOptionCategory("Menu book", 2, "ImmersiveGesturesOptCat.Book")]
+        [ModOptionCategory("Menu book", 0, "ImmersiveGesturesOptCat.Book")]
         [ModOption(name = "Menu anchor", nameLocalizationId = "ImmersiveGesturesOpt.MenuAnchor", valueSourceName = nameof(MenuAnchors), defaultValueIndex = 1, order = 3)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.MenuAnchor_desc")]
         public static MenuAnchor MenuAnchorMode = MenuAnchor.Fixed;
 
-        [ModOptionCategory("Menu book", 2, "ImmersiveGesturesOptCat.Book")]
+        [ModOptionCategory("Menu book", 0, "ImmersiveGesturesOptCat.Book")]
         [ModOption(name = "Menu anchor offset", nameLocalizationId = "ImmersiveGesturesOpt.MenuAnchorOffset", valueSourceName = nameof(MenuAnchorOffsets), defaultValueIndex = 20, order = 4, interactionType = ModOption.InteractionType.Slider)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.MenuAnchorOffset_desc")]
         public static int MenuAnchorOffset;
 
-        [ModOptionCategory("Menu book", 2, "ImmersiveGesturesOptCat.Book")]
+        [ModOptionCategory("Menu book", 0, "ImmersiveGesturesOptCat.Book")]
         [ModOption(name = "Menu interaction", nameLocalizationId = "ImmersiveGesturesOpt.MenuInteraction", valueSourceName = nameof(MenuInteractions), defaultValueIndex = 1, order = 5)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.MenuInteraction_desc")]
         public static MenuInteraction MenuInput = MenuInteraction.Touch;
 
-        [ModOptionCategory("Menu book", 2, "ImmersiveGesturesOptCat.Book")]
+        [ModOptionCategory("Menu book", 0, "ImmersiveGesturesOptCat.Book")]
         [ModOption(name = "Touch with both hands", nameLocalizationId = "ImmersiveGesturesOpt.TouchBothHands", valueSourceName = nameof(EnabledValues), defaultValueIndex = 1, order = 6)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.TouchBothHands_desc")]
         public static bool TouchBothHands = true;
 
-        [ModOptionCategory("Menu book", 2, "ImmersiveGesturesOptCat.Book")]
+        [ModOptionCategory("Menu book", 0, "ImmersiveGesturesOptCat.Book")]
         [ModOption(name = "Menu fast opening", nameLocalizationId = "ImmersiveGesturesOpt.MenuFastOpen", valueSourceName = nameof(EnabledValues), defaultValueIndex = 1, order = 7)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.MenuFastOpen_desc")]
         public static bool MenuFastOpen = true;

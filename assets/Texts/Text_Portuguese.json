@@ -691,6 +691,11 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "CheckHint",
+          "text": "Teste em andamento. Pressione “{0}” para voltar à edição."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
           "text": "Toque em um dedo para alternar entre ignorado, dobrado e estendido. Os sinais funcionam apenas com controles compatíveis com Valve Index ou Steam Frame e rastreamento de dedos ativado."
         }

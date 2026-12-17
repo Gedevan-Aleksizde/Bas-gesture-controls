@@ -691,6 +691,11 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "CheckHint",
+          "text": "Prueba en curso. Pulsa «{0}» para volver a editar."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
           "text": "Toca un dedo para alternar entre ignorado, doblado y extendido. Las señas solo funcionan con mandos compatibles con Valve Index o Steam Frame y seguimiento de dedos activado."
         }

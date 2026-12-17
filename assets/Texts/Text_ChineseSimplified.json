@@ -691,6 +691,11 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "CheckHint",
+          "text": "正在测试。按“{0}”返回编辑。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
           "text": "点按手指，在忽略、弯曲和伸直之间切换。手指姿势仅适用于兼容Valve Index或Steam Frame且已启用手指追踪的控制器。"
         }

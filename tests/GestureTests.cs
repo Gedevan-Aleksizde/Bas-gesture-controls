@@ -37,6 +37,31 @@ internal static partial class GestureTests
 
     private static void Run()
     {
+        Test("Window grips require a fresh press near either handle", () =>
+        {
+            var grab = new PanelGrab();
+            Check(!grab.Pressed(0, true), "Opening grip picked up the window");
+            grab.Pressed(0, false);
+            Check(grab.Pressed(0, true) && !grab.Pressed(0, true), "Grip edge not isolated");
+            foreach (var p in new[] { new V3(0, 0, 0), new V3(350, 401, 0), new V3(0, -401, -300) })
+                grab.Begin(0, p, default, default);
+            Check(grab.Owner == -1, "Grid, side or distant grip grabbed panel");
+            foreach (int hand in new[] { 0, 1 })
+            {
+                int bar = hand == 0 ? 1 : -1;
+                var grip = new V3(.1f, .2f, .3f);
+                var panel = new V3(0, -.2f, .55f);
+                grab.Begin(hand, new V3(10, bar * PanelGrab.BarY, -125), grip, panel);
+                Check(grab.Owner == hand && grab.Bar == bar, "Wrong hand or handle");
+                Check(!grab.Move(1 - hand, grip), "Other hand stole panel");
+                var delta = new V3(.1f, -.08f, .15f);
+                Check(grab.Move(hand, grip + delta) && (grab.Position - panel - delta).Length < .00001f, "Panel snapped or lost depth");
+                grab.Reset();
+                Check(!grab.Move(hand, grip) && !grab.Pressed(hand, true), "Release did not detach panel");
+            }
+            grab.Begin(0, new V3(0, 401, 0), default, default);
+            Check(!grab.Move(0, new V3(5, 0, 0)) && grab.Owner < 0, "Tracking jump displaced panel");
+        });
         IconTests(); FixedGridTests();
         LineFeedbackTests();
         TelekinesisTests();

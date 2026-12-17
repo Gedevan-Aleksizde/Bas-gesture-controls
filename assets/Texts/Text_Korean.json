@@ -691,6 +691,11 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "CheckHint",
+          "text": "동작 확인 중입니다. 편집으로 돌아가려면 ‘{0}’을 누르세요."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
           "text": "손가락을 탭해 미사용, 굽힘, 펴기 상태를 전환합니다. 손 모양은 손가락 추적이 활성화된 Valve Index 또는 Steam Frame 호환 컨트롤러에서만 작동합니다."
         }

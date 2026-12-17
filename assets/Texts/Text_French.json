@@ -691,6 +691,11 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "CheckHint",
+          "text": "Test en cours. Appuyez sur « {0} » pour revenir à la modification."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
           "text": "Touchez un doigt pour alterner entre ignoré, plié et tendu. Les signes fonctionnent uniquement avec des contrôleurs compatibles Valve Index ou Steam Frame et le suivi des doigts activé."
         }

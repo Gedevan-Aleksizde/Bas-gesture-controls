@@ -691,6 +691,11 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "CheckHint",
+          "text": "動作確認中です。「{0}」を押すと編集に戻ります。"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
           "text": "指をタップして、未使用・曲げる・伸ばすを切り替えます。ハンドサインは指トラッキングが可能なValve IndexまたはSteam Frame互換コントローラーが有効な場合のみ動作します。"
         }

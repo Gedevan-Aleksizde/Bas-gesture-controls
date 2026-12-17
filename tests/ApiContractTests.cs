@@ -206,17 +206,21 @@ internal static partial class ApiContractTests
         var openingInput = panel.GetMethod("OpeningInputCleared", BindingFlags.NonPublic | BindingFlags.Static);
         bool ReadyForPractice(float elapsed, bool touching) =>
             (bool)openingInput.Invoke(null, new object[] { elapsed, touching });
-        Check(!ReadyForPractice(0f, false) && !ReadyForPractice(.1f, false), "Opening input cannot switch to practice");
-        Check(!ReadyForPractice(1f, true) && ReadyForPractice(1f, false), "A held opening touch must end before practice can be selected");
-        Check(panelOpen.Any(m => m.Name == "practice") && panelOpen.Any(m => m.Name == "RefreshMode")
-            && !panelOpen.Any(m => m.Name == "SwitchPractice"), "Both editors initialize their mode before allowing tab input");
-        var assignedHands = panel.GetMethod("AssignedHands", BindingFlags.NonPublic | BindingFlags.Static);
+        Check(!ReadyForPractice(0f, false) && !ReadyForPractice(.1f, false), "Opening input cannot trigger recognition");
+        Check(!ReadyForPractice(1f, true) && ReadyForPractice(1f, false), "A held opening touch must end before recognition starts");
+        Check(panelOpen.Any(m => m.Name == "checking"), "Editors reset the check lock when opened");
+        var nextMethod = panel.GetMethod("NextMethod", BindingFlags.NonPublic | BindingFlags.Static);
         var hintKey = panel.GetMethod("HintKey", BindingFlags.NonPublic | BindingFlags.Static);
-        string Hint(bool practice, bool sign, bool empty) =>
-            (string)hintKey.Invoke(null, new object[] { practice, sign, empty });
-        Check(Hint(false, false, false) == null && Hint(false, true, false) == null, "Idle settings do not prompt for taps");
-        Check(Hint(false, false, true) == "TapDots" && Hint(true, false, false) == "TraceDots"
-            && Hint(true, true, false) == "MakeSign" && Hint(false, true, true) == null, "Only empty patterns prompt for taps");
+        string Hint(bool sign, bool empty) =>
+            (string)hintKey.Invoke(null, new object[] { sign, empty });
+        Check(Hint(false, false) == null && Hint(true, true) == null && Hint(false, true) == "TapDots", "Only empty patterns prompt for taps");
+        var volume = panel.GetMethod("InTestVolume", BindingFlags.NonPublic | BindingFlags.Static);
+        bool Inside(float x, float z) => (bool)volume.Invoke(null, new object[] { x, 0f, z });
+        Check(Inside(.125f, -.10f) && Inside(0, 0) && Inside(.125f, .02f) && !Inside(0, -.2f) && !Inside(.2f, -.1f), "Check strokes reach the visible grid and tolerate depth drift");
+        var palmX = panel.GetMethod("PalmX", BindingFlags.NonPublic | BindingFlags.Static);
+        float Palm(int mode, bool left, bool sign = false) => (float)palmX.Invoke(null, new object[] { mode, left, sign });
+        Check(Palm(3,true) == 107 && Palm(3,false) == 143 && Palm(4,true) == 182 && Palm(4,false) == 218, "Both columns reserve stable left and right palm slots");
+        Check(Palm(0,true) == Palm(3,true) && Palm(0,false,true) == Palm(4,false), "Inactive palm starts over its proposed method");
         var visibleRows = panel.GetMethod("VisibleRows", BindingFlags.NonPublic | BindingFlags.Static);
         foreach (int count in new[] { 0, 1, 4, 6, 7, 8, 20 })
             Check((int)visibleRows.Invoke(null, new object[] { count, false }) == Math.Min(count, 7), "Spell list fits " + count + " entries");
@@ -224,11 +228,15 @@ internal static partial class ApiContractTests
         var editable = References(panel.GetMethod("SetEditable", BindingFlags.NonPublic | BindingFlags.Static)).ToArray();
         Check(editable.Any(m => m.Name == "set_disabledColor") && editable.Any(m => m.Name == "set_interactable"), "Read-only buttons are visibly disabled");
         Check(panel.GetField("openHandButton", BindingFlags.NonPublic | BindingFlags.Instance) == null, "No open-hand shortcut");
-        (bool, bool) Hands(int mode, int left, int right, bool enabled = true) =>
-            ((bool, bool))assignedHands.Invoke(null, new object[] { mode, left, right, enabled });
-        Check(Hands(3, 3, 4) == (true, false) && Hands(4, 3, 4) == (false, true), "Split hand markers follow their columns");
-        Check(Hands(4, 4, 4) == (true, true) && Hands(3, 4, 4) == (false, false), "Shared method marks both hands in one column");
-        Check(Hands(3, 0, 0) == (false, false) && Hands(4, 4, 4, false) == (false, false), "Inactive methods have no hand marker");
+        int Next(int mode, bool sign = false, bool patterns = true, bool signs = true) =>
+            (int)nextMethod.Invoke(null, new object[] { mode, sign, patterns, signs });
+        Check(Next(3) == 4 && Next(4) == 3, "Palm switches the active method");
+        Check(Next(0) == 3 && Next(0, true) == 4, "Inactive hand prefers the edited method");
+        Check(Next(3, signs: false) == 0 && Next(4, patterns: false) == 0 && Next(0, false, false, false) == 0, "Respect disabled methods");
+        Check(Next(3, patterns: false) == 4 && Next(4, signs: false) == 3, "Recover from disabled method");
+        var toggle = References(panel.GetMethod("ToggleHand", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        Check(toggle.Any(m => m.Name == "SetModOption") && toggle.Any(m => m.Name == "SelectionIndex")
+            && toggle.Any(m => m.Name == "waitingForOpeningInput") && !toggle.Any(m => m.Name == "Save"), "Palm persists method independently of bindings");
         Check(panelOpen.Any(m => m.DeclaringType == module && m.Name == "SetupCanvasWithUICamera"), "Configuration canvas uses the native pointer camera");
         Type[] castArguments = { game.GetType("ThunderRoad.SpellCastData", true) };
         Check(game.GetType("ThunderRoad.SpellCaster", true).GetMethod("LoadSpell", castArguments) != null, "LoadSpell game signature");
@@ -391,16 +399,41 @@ internal static partial class ApiContractTests
         FieldInfo savedOptions = optionsType.GetField("modOptions");
         savedOptions.SetValue(isolatedOptions, Activator.CreateInstance(savedOptions.FieldType));
         MethodInfo setOption = optionsType.GetMethod("SetModOption"), getOption = optionsType.GetMethod("TryGetModOptionParameter");
-        string[] wheelKeys = { "Left wheel gesture", "Right wheel gesture" };
-        for (int i = 0; i < wheelKeys.Length; i++) setOption.Invoke(isolatedOptions, new object[] { "GestureTest", wheelKeys[i], 3 + i, true });
+        string[] wheelKeys = { "Left spell selection", "Right spell selection" };
+        for (int i = 0; i < wheelKeys.Length; i++) setOption.Invoke(isolatedOptions, new object[] { "GestureTest", wheelKeys[i], 1 + i, true });
         for (int i = 0; i < wheelKeys.Length; i++)
         {
             object[] query = { "GestureTest", wheelKeys[i], 0, true };
-            Check((bool)getOption.Invoke(isolatedOptions, query) && (int)query[2] == 3 + i, "Native option store keeps " + wheelKeys[i] + " independent");
+            Check((bool)getOption.Invoke(isolatedOptions, query) && (int)query[2] == 1 + i, "Native option store keeps " + wheelKeys[i] + " independent");
         }
-        var switchMode = References(panel.GetMethod("SwitchPractice", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
-        Check(switchMode.Any(m => m.Name == "Preview") && switchMode.Any(m => m.Name == "RefreshMode")
-            && !switchMode.Any(m => m.Name == "Open" || m.Name == "Save"), "Practice switches in place without committing edits");
+        var resultUi = References(panel.GetMethod("ShowRecognition", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        var feedbackUi = References(panel.GetMethod("ShowStatus", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        Check(feedbackUi.Any(m => m.Name == "status") && !panelOpen.Any(m => m.Name == "feedback"), "Recognition uses the shared footer");
+        Check(resultUi.Any(m => m.Name == "ShowStatus") && !resultUi.Any(m => m.Name == "draft" || m.Name == "selected" || m.Name == "Save"), "Live results preserve selection and edits");
+        var matchesSaved = panel.GetMethod("MatchesSaved", BindingFlags.NonPublic | BindingFlags.Static);
+        var ruleType = matchesSaved.GetParameters()[0].ParameterType;
+        var baselineRule = Activator.CreateInstance(ruleType);
+        var draftRule = Activator.CreateInstance(ruleType);
+        bool CleanRule() => (bool)matchesSaved.Invoke(null, new[] { draftRule, baselineRule });
+        Check(CleanRule(), "Unmodified settings allow confirmation");
+        foreach (string field in new[] { "Pattern", "Sign", "ExtendedSign" })
+        {
+            var member = ruleType.GetField(field);
+            member.SetValue(draftRule, field == "Pattern" ? (object)"123" : 1);
+            Check(!CleanRule(), field + " changes block confirmation");
+            member.SetValue(draftRule, member.GetValue(baselineRule));
+            Check(CleanRule(), field + " restored allows confirmation");
+        }
+        var lockRefs = References(panel.GetMethod("RefreshMode", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        var hints = References(panel.GetMethod("ShowHint", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        Check(hints.Any(m => m.Name == "ShowStatus") && !lockRefs.Any(m => m.Name == "checkHint")
+            && !feedbackUi.Any(m => m.Name == "noticeUntil"), "Check hint and results replace each other immediately");
+        Check(lockRefs.Any(m => m.Name == "checking") && lockRefs.Any(m => m.Name == "set_interactable")
+            && panelTick.Any(m => m.Name == "checking"), "Confirmation locks editing and gates recognition");
+        Check(!lockRefs.Any(m => m.Name == "rows") && resultUi.Any(m => m.Name == "practiceMatches")
+            && rowReferences.Any(m => m.Name == "practiceMatches"), "Browse rows during checks and highlight recognized actions");
+        foreach (string action in new[] { "Visit", "Clear", "Save", "ToggleHand" })
+            Check(References(panel.GetMethod(action, BindingFlags.NonPublic | BindingFlags.Instance)).Any(m => m.Name == "checking"), action + " respects confirmation lock");
         Check(script.GetMethod("PracticeSpells") == null && script.GetMethod("PracticeTelekinesis") == null, "No separate practice launchers");
         foreach (string action in new[] { "ConfigureSpells", "ConfigureTelekinesis" })
         {
@@ -422,6 +455,13 @@ internal static partial class ApiContractTests
         Check(script.BaseType.FullName == "ThunderRoad.ThunderScript", "Mod entry point");
         var fields = script.GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(f => f.GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption")).ToArray();
+        foreach (var field in fields)
+        {
+            var category = field.GetCustomAttributesData().Single(a => a.AttributeType.Name == "ModOptionCategory").ConstructorArguments;
+            string title = (string)category[0].Value;
+            int expectedOrder = title == "Menu book" ? 0 : title == "Spell selection" ? 2 : title == "Spell gestures" ? 5 : 10;
+            Check(Convert.ToInt32(category[1].Value) == expectedOrder, field.Name + " category order");
+        }
         Check(fields.Length == 16, "Gesture and ported menu option fields");
         foreach (string field in new[] { "TKGrab", "TKSpin", "TKPull", "TKRepel", "BlockTKGrab", "BlockTKSpin", "BlockTKPull", "BlockTKRepel" })
             Check(!script.GetField(field).GetCustomAttributesData().Any(a => a.AttributeType.Name == "ModOption"), "No numeric sign selector for " + field);
@@ -434,7 +474,7 @@ internal static partial class ApiContractTests
         Check(panelSave.Any(m => m.Name == "ApplyTelekinesisBindings"), "Saved sign assignments reach live TK runtime");
         Check(panelSave.Any(m => m.Name == "get_CurrentMethodApplied"), "Save feedback distinguishes stored bindings from active hand methods");
         Check(panel.GetMethod("Activate", BindingFlags.NonPublic | BindingFlags.Instance) == null
-            && !panelSave.Any(m => m.Name == "SetModOption"), "Spell editor cannot change per-hand input settings");
+            && !panelSave.Any(m => m.Name == "SetModOption"), "Saving bindings leaves hand methods alone");
         Check(directReferences.Any(m => m.Name == "ResolveDeferredBook"), "Shape completion resolves overlapping book opening only after spell matching");
         Check(tickReferences.Any(m => m.Name == "Filter") && tickReferences.Any(m => m.Name == "SpellPatternContext"), "Freeform spell strokes are not interrupted by their horizontal book-swipe segment");
         foreach (FieldInfo field in fields)

@@ -4,35 +4,35 @@ namespace ImmersiveGestures
 {
     public partial class GestureScript
     {
-        [ModOptionCategory("Spell selection", 0, "ImmersiveGesturesOptCat.SpellSelection")]
+        [ModOptionCategory("Spell selection", 2, "ImmersiveGesturesOptCat.SpellSelection")]
         [ModOption(name = "Left spell selection", nameLocalizationId = "ImmersiveGesturesOpt.LeftMethod", valueSourceName = nameof(WheelValues), defaultValueIndex = 0, order = 0)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Wheel_desc")]
         public static int LeftWheel = 0;
 
-        [ModOptionCategory("Spell selection", 0, "ImmersiveGesturesOptCat.SpellSelection")]
+        [ModOptionCategory("Spell selection", 2, "ImmersiveGesturesOptCat.SpellSelection")]
         [ModOption(name = "Left wheel normal input", nameLocalizationId = "ImmersiveGesturesOpt.LeftNormal", valueSourceName = nameof(NormalInputValues), defaultValueIndex = 0, order = 1)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Block_desc")]
         public static bool BlockLeftWheel;
 
-        [ModOptionCategory("Spell selection", 0, "ImmersiveGesturesOptCat.SpellSelection")]
+        [ModOptionCategory("Spell selection", 2, "ImmersiveGesturesOptCat.SpellSelection")]
         [ModOption(name = "Right spell selection", nameLocalizationId = "ImmersiveGesturesOpt.RightMethod", valueSourceName = nameof(WheelValues), defaultValueIndex = 0, order = 2)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Wheel_desc")]
         public static int RightWheel = 0;
 
-        [ModOptionCategory("Spell selection", 0, "ImmersiveGesturesOptCat.SpellSelection")]
+        [ModOptionCategory("Spell selection", 2, "ImmersiveGesturesOptCat.SpellSelection")]
         [ModOption(name = "Right wheel normal input", nameLocalizationId = "ImmersiveGesturesOpt.RightNormal", valueSourceName = nameof(NormalInputValues), defaultValueIndex = 0, order = 3)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.Block_desc")]
         public static bool BlockRightWheel;
 
-        [ModOptionCategory("Menu book", 2, "ImmersiveGesturesOptCat.Book")]
+        [ModOptionCategory("Menu book", 0, "ImmersiveGesturesOptCat.Book")]
         [ModOption(name = "Menu normal enabled", nameLocalizationId = "ImmersiveGesturesOpt.BookNormal", valueSourceName = nameof(EnabledValues), defaultValueIndex = 1, order = 0)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.BookNormal_desc")]
         public static bool BookNormal = true;
-        [ModOptionCategory("Menu book", 2, "ImmersiveGesturesOptCat.Book")]
+        [ModOptionCategory("Menu book", 0, "ImmersiveGesturesOptCat.Book")]
         [ModOption(name = "Menu swipe enabled", nameLocalizationId = "ImmersiveGesturesOpt.BookSwipe", valueSourceName = nameof(EnabledValues), defaultValueIndex = 1, order = 1)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.BookSwipe_desc")]
         public static bool BookSwipe = true;
-        [ModOptionCategory("Menu book", 2, "ImmersiveGesturesOptCat.Book")]
+        [ModOptionCategory("Menu book", 0, "ImmersiveGesturesOptCat.Book")]
         [ModOption(name = "Menu opening enabled", nameLocalizationId = "ImmersiveGesturesOpt.BookOpen", valueSourceName = nameof(EnabledValues), defaultValueIndex = 1, order = 2)]
         [ModOptionTooltip("A", "ImmersiveGesturesOpt.BookOpen_desc")]
         public static bool BookOpen = true;

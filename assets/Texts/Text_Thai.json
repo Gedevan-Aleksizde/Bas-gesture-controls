@@ -691,6 +691,11 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "CheckHint",
+          "text": "กำลังทดสอบ กด “{0}” เพื่อกลับไปแก้ไข"
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
           "text": "แตะนิ้วเพื่อสลับระหว่างไม่ใช้ งอ และเหยียด สัญญาณมือทำงานเฉพาะกับคอนโทรลเลอร์ที่เข้ากันได้กับ Valve Index หรือ Steam Frame และเปิดการติดตามนิ้วไว้"
         }

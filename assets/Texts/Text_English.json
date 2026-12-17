@@ -691,6 +691,11 @@
         },
         {
           "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
+          "id": "CheckHint",
+          "text": "Testing. Press “{0}” to return to editing."
+        },
+        {
+          "$type": "ThunderRoad.TextData+TextID, ThunderRoad",
           "id": "TKSignHelp",
           "text": "Tap a finger to cycle through ignored, bent and extended. Hand signs only work with Valve Index or Steam Frame compatible controllers with finger tracking enabled."
         }
