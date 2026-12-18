@@ -78,6 +78,8 @@ namespace ImmersiveGestures
     public sealed class BookGesture
     {
         public const float PreparationDuration = .25f;
+        private const float JoinDistance = .16f;
+        private const float PalmOffset = .04f;
         private readonly HoldGesture joined = new HoldGesture();
         private bool ready, closingReady, wasShown, awaitingRelease;
         private float readyTime, previousDistance, poseGap;
@@ -92,10 +94,16 @@ namespace ImmersiveGestures
                 wasShown = shown;
                 awaitingRelease = true;
             }
-            float distance = (left.Position - right.Position).Length;
+            V3 separation = right.Position - left.Position;
+            float distance = separation.Length;
             bool chest = left.Available && right.Available && left.Open && right.Open
                 && AtChest(left.Position) && AtChest(right.Position);
-            bool together = chest && distance < .16f && V3.Dot(left.Palm, right.Palm) < -.5f;
+            bool opposed = chest && V3.Dot(left.Palm, right.Palm) < -.5f;
+            bool together = opposed && distance < JoinDistance;
+            // Only extend the opening pose toward the facing palm, never behind either hand.
+            if (!shown && opposed && !together && V3.Dot(left.Palm, separation) > 0
+                && V3.Dot(right.Palm, separation) < 0)
+                together = (separation + (right.Palm - left.Palm) * PalmOffset).Length < JoinDistance;
             if (awaitingRelease)
             {
                 if (!together) awaitingRelease = false;
@@ -118,7 +126,11 @@ namespace ImmersiveGestures
                 {
                     readyTime += dt;
                     poseGap = chest ? 0 : poseGap + dt;
-                    if (!left.Available || !right.Available || poseGap > .12f || readyTime > 4f) Reset();
+                    if (!left.Available || !right.Available || poseGap > .12f || readyTime > 4f)
+                    {
+                        Reset();
+                        awaitingRelease = together;
+                    }
                     else if (chest && distance > .30f && Math.Abs(left.Position.Y - right.Position.Y) < .18f
                         && left.Palm.Y > .4f && right.Palm.Y > .4f)
                     {

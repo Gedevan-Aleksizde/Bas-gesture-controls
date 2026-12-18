@@ -218,6 +218,32 @@ internal static partial class GestureTests
             l.Palm = r.Palm = new V3(0, 1, 0);
             Check(b.Step(l, r, false, .01f) == BookAction.Open && !b.Preview, "Book did not open");
         });
+        Test("Facing palms prepare the book without crossing the hands", () =>
+        {
+            var b = new BookGesture(); Join(out var l, out var r);
+            l.Position.X = -.11f; r.Position.X = .11f;
+            b.Step(l, r, false, .20f);
+            Check(!b.Preview, "Offset skipped the preparation hold");
+            b.Step(l, r, false, .06f);
+            Check(b.Preview && b.Guidance.Cue == BookCue.Ready, "Facing palms did not prepare");
+            l.Position.X = -.18f; r.Position.X = .18f;
+            l.Palm = r.Palm = new V3(0, 1, 0);
+            Check(b.Step(l, r, false, .01f) == BookAction.Open, "Opening failed after palm preparation");
+        });
+        Test("Palm offset applies only to approaching palm surfaces", () =>
+        {
+            var b = new BookGesture(); Join(out var l, out var r);
+            l.Position.X = -.13f; r.Position.X = .13f;
+            Ready(b, l, r); Check(!b.Preview, "Distant palms triggered preparation");
+            l.Position.X = .11f; r.Position.X = -.11f;
+            Ready(b, l, r); Check(!b.Preview, "Outward palms received an offset");
+            l.Position.X = -.2f; r.Position.X = .2f;
+            b.Step(l, r, true, .01f); b.Step(l, r, true, .01f); b.Step(l, r, true, .01f);
+            l.Position.X = -.11f; r.Position.X = .11f;
+            Check(b.Step(l, r, true, .01f) == BookAction.None, "Closing distance changed");
+            l.Position.X = -.07f; r.Position.X = .07f;
+            Check(b.Step(l, r, true, .01f) == BookAction.Close, "Original closing distance stopped working");
+        });
         Test("Book gesture away from chest is ignored", () =>
         {
             var b = new BookGesture(); Join(out var l, out var r); l.Position.Y = r.Position.Y = .2f;
@@ -256,6 +282,12 @@ internal static partial class GestureTests
             l.Position.X = -.1f; r.Position.X = .1f;
             for (int i = 0; i < 410; i++) b.Step(l, r, false, .01f);
             Check(!b.Preview, "Preview never expired");
+            Ready(b, l, r);
+            Check(!b.Preview, "Held palms restarted an expired preview");
+            l.Position.X = -.16f; r.Position.X = .16f;
+            b.Step(l, r, false, .01f);
+            Join(out l, out r); Ready(b, l, r);
+            Check(b.Preview, "Fresh join did not rearm the preview");
         });
         Test("Closing book requires an inward movement after opening", () =>
         {

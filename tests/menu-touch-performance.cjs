@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const surfaces = fs.readFileSync('src/DirectTouchSurfaces.cs', 'utf8');
 const hands = fs.readFileSync('src/HandPanelConstraint.cs', 'utf8');
-const update = surfaces.split('private void Update()')[1].split('private static bool IsAvailable')[0];
+const update = surfaces.split('protected override void ManagedUpdate()')[1].split('private static bool IsAvailable')[0];
 assert(!/Refresh\(|FindObjects|GetComponents/.test(update), 'steady update must not rescan objects or rebuild component arrays');
 assert(!/nextRefresh|nextVisualRefresh|ToArray\(/.test(surfaces), 'no timed full UI/cache rebuild');
 assert.match(surfaces, /GraphicRegistry.GetGraphicsForCanvas\(Canvas\)/);
@@ -12,7 +12,24 @@ assert.equal((pending.match(/pending.Dequeue\(\)/g) || []).length, 1, 'one new c
 assert(!/while\s*\(/.test(pending), 'discovery cannot drain an arbitrary backlog in one frame');
 assert.match(surfaces, /!driver.queued.Add\(canvas\)/, 'duplicate registration is coalesced');
 assert(!/nextRefresh|GetComponentsInChildren<Collider>\(true\)/.test(hands), 'no repeated hand collider arrays');
-assert(hands.indexOf('DirectTouchSurfaces.Roots.Count == 0') < hands.indexOf('var model ='), 'closed UI skips hand cache work');
-assert(hands.indexOf('NearRectangle(') < hands.indexOf('DirectTouchSurfaces.VisualPlane('), 'broad phase precedes graphic queries');
+const constrainHands = hands.split('internal static void Apply(PlayerHand tracked)')[1];
+assert(constrainHands.indexOf('DirectTouchSurfaces.Roots.Count == 0') < constrainHands.indexOf('var model ='), 'closed UI skips hand cache work');
+assert(hands.indexOf('DirectTouchSurfaces.Contains(') < hands.indexOf('DirectTouchSurfaces.VisualPlane('), 'content broad phase precedes graphic queries');
 assert.match(surfaces, /if \(box.size != size\)/, 'unchanged physics shape is not rebuilt');
 console.log('PASS: 11 touch performance integration checks (static contracts, not VR frame timings)');
+
+assert.equal((surfaces.match(/ConstrainHands\(\);/g)||[]).length,1,'only one hand-constraint dispatch path');
+assert(!/onBeforeRender|BeforeRenderOrder/.test(surfaces),'no duplicate before-render physics correction');
+assert(!/Physics.Raycast/.test(surfaces),'touch proximity does not raycast both hands at every input query');
+assert.match(surfaces,/visibilityFrame != Time.frameCount/,'touch visibility is cached within a frame');
+assert.match(hands,/Mathf.Abs\(Vector3.Dot\(tracked.grip.transform.position - planePoint, normal\)\) > .35f/,'far-behind panels skip expensive collision work');
+const hooks=fs.readFileSync('src/InputHooks.cs','utf8');
+assert(!hooks.includes('typeof(TrackedHandPanelConstraint)'),'tracking callbacks cannot duplicate LateUpdate correction');
+const spells=fs.readFileSync('src/SpellGestureRuntime.cs','utf8');
+assert(spells.includes('List<AvailableSpell> available = null;'),'idle spell selection does not build a spell list');
+console.log('PASS 7 additional duplicate-work and idle-allocation contracts.');
+
+assert.match(surfaces,/body.detectCollisions = false/,'UI helper bodies do not enter the physics contact solver');
+assert.match(surfaces,/box.enabled = false/,'helper slabs cannot collide with world objects');
+assert.match(surfaces,/IsAvailable\(pair.Key\) && NearPlayerHands\(pair.Key, surface.gameObject.activeSelf\)/,'only nearby UI surfaces enter per-frame hand processing');
+console.log('PASS 3 physics-isolation and proximity contracts.');
