@@ -1,7 +1,7 @@
 {
   "Name": "Gestures Controllers",
-  "Description": "This provides customizable gesture controls for direct spell selection and tap gesture controls for the menu book.",
+  "Description": "I don't like button controls in the VR game. This mod provides button-free controls for the menu, book, and spell selection.",
   "Author": "S-Katagiri",
-  "ModVersion": "0.6.1",
+  "ModVersion": "1.0.0",
   "GameVersion": "1.0.0.0"
 }
