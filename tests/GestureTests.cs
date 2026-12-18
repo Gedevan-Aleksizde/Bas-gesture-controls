@@ -434,6 +434,76 @@ internal static partial class GestureTests
             h.Available = true; s.Step(h, true, .01f); s.Reset();
             Check(!s.PoseActive, "Feedback persisted after mode or scene reset");
         });
+        Test("A single crossed node yields to the opening swipe outside the grid on either hand", () =>
+        {
+            foreach (bool right in new[] { false, true })
+            {
+                var swipe = new SwipeGesture();
+                var spell = new FixedGridTrace(true);
+                var arbitration = new SpellBookArbitration();
+                var hand = Hand(0, 0); hand.Middle = hand.Ring = hand.Little = .8f;
+                BookAction Move(float distance)
+                {
+                    hand.Position.X = right ? distance : -distance;
+                    var action = swipe.Step(hand, false, .1f, right);
+                    var filtered = arbitration.Filter(action, !spell.AwaitingRelease, right);
+                    if (spell.AwaitingRelease) return filtered;
+                    spell.Step(new V3(hand.Position.X, 0, 0), true, .1f);
+                    return spell.AwaitingRelease ? arbitration.Complete(right, false) : filtered;
+                }
+                Move(0); Move(.125f); Move(.14f);
+                Check(spell.Accepting && !swipe.ShowTrail(spell), "Blue line overlapped the spell line");
+                Move(.22f);
+                Check(spell.AwaitingRelease && !spell.GuideReady && swipe.ShowTrail(spell), "Swipe retained spell guide");
+                Check(Move(.65f) == BookAction.Open && swipe.ShowTrail(spell), "Cancelled spell delayed opening");
+                Check(arbitration.Complete(right, false) == BookAction.None, "Book opened twice");
+                swipe.Reset(); spell.Reset();
+                Move(0); Move(.125f);
+                Check(Move(.65f) == BookAction.Open && spell.AwaitingRelease, "Fast exit left book pending");
+                Check(arbitration.Complete(right, false) == BookAction.None, "Fast swipe opened twice");
+            }
+        });
+        Test("Brief overshoot preserves a spell segment but a wide swipe cancels it", () =>
+        {
+            var s = new SwipeGesture(); var spell = new FixedGridTrace(true);
+            var h = Hand(0, 0); h.Middle = h.Ring = h.Little = .8f;
+            s.Step(h, false, .2f); h.Position.X = -.24f; s.Step(h, false, .1f);
+            spell.Step(default, true, .01f);
+            Check(s.ShowTrail(spell), "Idle grid suppressed swipe");
+            spell.Step(FixedGridTrace.Node(4), true, .05f);
+            spell.Step(FixedGridTrace.Node(5), true, .05f);
+            spell.Step(new V3(.18f, 0, 0), true, .05f);
+            Check(spell.PointCount >= 2 && !spell.Accepting && !s.ShowTrail(spell), "Swipe returned mid spell");
+            spell.Step(new V3(.25f, 0, 0), true, .05f);
+            Check(!spell.Active && spell.PointCount == 0 && spell.Points.Count == 0 && s.ShowTrail(spell), "Stale spell blocked swipe");
+            spell.Step(default, true, .05f);
+            Check(!spell.GuideReady && spell.Step(default, false, .15f) == null, "Cancelled spell restarted or matched");
+            spell.Step(default, true, .05f);
+            Check(spell.GuideReady, "Fresh gesture failed after release");
+        });
+        Test("Vertical drift cancels opening and closing until pointing is released", () =>
+        {
+            foreach (bool right in new[] { true, false })
+            foreach (bool shown in new[] { true, false })
+            foreach (float direction in new[] { -1f, 1f })
+            {
+                var s = new SwipeGesture(); var h = Hand(0, 0); h.Middle = h.Ring = h.Little = .8f;
+                float travel = shown != right ? .7f : -.7f;
+                s.Step(h, shown, .2f, right);
+                h.Position.X = .1f; h.Position.Y = direction * .05f;
+                s.Step(h, shown, .02f, right);
+                Check(s.TrailReady && s.LineStart.Y == s.LineEnd.Y, "Line tilted with hand");
+                h.Position.Y = direction * .061f;
+                s.Step(h, shown, .02f, right);
+                Check(s.VerticalCancelled && !s.TrailReady, "Excess height retained swipe");
+                h.Position.Y = 0;
+                s.Step(h, shown, .2f, right); h.Position.X += travel;
+                Check(s.Step(h, shown, .1f, right) == BookAction.None && !s.PoseActive, "Cancelled swipe restarted");
+                h.Index = 1; s.Step(h, shown, .01f, right); h.Index = 0; s.Step(h, shown, .2f, right);
+                h.Position.X += travel;
+                Check(s.Step(h, shown, .1f, right) == (shown ? BookAction.Close : BookAction.Open), "Fresh swipe rejected");
+            }
+        });
         Test("Swipe trail waits for a continuous 0.2-second pointing pose", () =>
         {
             var s = new SwipeGesture(); var h = Hand(.25f, 0); h.Middle = h.Ring = h.Little = .8f;

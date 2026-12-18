@@ -134,15 +134,13 @@ namespace ImmersiveGestures
                         swipe.Reset(); spellBookArbitration.Reset(); SetSwipeTrail(false); swipeSide = side;
                     }
                     recognizedSwipe = StepSwipe(side, menuShown, dt);
+                    if (swipe.VerticalCancelled) spellBookArbitration.Cancel(side == Side.Right);
                     competingSpell = SpellPatternContext(side);
                     var swipeAction = spellBookArbitration.Filter(recognizedSwipe, competingSpell, side == Side.Right);
                     if (action == BookAction.None) action = swipeAction;
                 }
             }
             else { book.Reset(); swipe.Reset(); }
-            bool showSwipeTrail = (bookMode & 2) != 0 && swipe.TrailReady && swipe.HasHorizontalMotion && !SpellPatternContext(swipeSide)
-                && !spellTraces[swipeSide == Side.Left ? 0 : 1].Active;
-            SetSwipeTrail(showSwipeTrail);
             SetPreview((bookMode & 1) != 0 && book.Preview && !menuShown);
             SetBookGuide((bookMode & 1) != 0 && !SpellPanelOpen, left, right);
             if (action != BookAction.None)
@@ -160,6 +158,7 @@ namespace ImmersiveGestures
             UpdateDirectSpells(Side.Left, left, GestureScript.LeftWheel, blocked || TelekinesisClaims(Side.Left), dt);
             blocked |= UIPlayerMenu.instance && UIPlayerMenu.instance.IsShownToPlayer;
             UpdateDirectSpells(Side.Right, right, GestureScript.RightWheel, blocked || TelekinesisClaims(Side.Right), dt);
+            SetSwipeTrail((bookMode & 2) != 0 && swipe.ShowTrail(spellTraces[swipeSide == Side.Left ? 0 : 1]));
             UpdateTelekinesisFingers(Side.Left, blocked);
             UpdateTelekinesisFingers(Side.Right, blocked);
         }

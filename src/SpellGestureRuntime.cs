@@ -108,6 +108,11 @@ namespace ImmersiveGestures
             {
                 HandSample finger = Sample(side, true);
                 bool pointing = PatternPointing(finger, side);
+                if (spellTraces[index].AwaitingRelease)
+                {
+                    if (!pointing) spellTraces[index].Reset();
+                    return;
+                }
                 if (!spellTraces[index].Active && pointing)
                 {
                     Transform head = Player.local.head.transform;
@@ -128,7 +133,12 @@ namespace ImmersiveGestures
                     Vector3 point = playerHand && playerHand.ragdollHand && playerHand.ragdollHand.fingerIndex.tip
                         ? spellPlanes[index].InverseTransformPoint(playerHand.ragdollHand.fingerIndex.tip.position) : Vector3.one * 10;
                     string stroke = spellTraces[index].Step(Convert(point), pointing, dt);
-                    if (stroke != null)
+                    if (spellTraces[index].AwaitingRelease)
+                    {
+                        // A fast swipe may cross the grid and reach the book threshold in one frame.
+                        ResolveDeferredBook(side, false);
+                    }
+                    else if (stroke != null)
                     {
                         available = AvailableSpells();
                         selected = Bindings.Match(stroke, -1, available.Select(s => s.Id));

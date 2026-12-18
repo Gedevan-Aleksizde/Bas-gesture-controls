@@ -35,6 +35,22 @@ internal static partial class GestureTests
             Check(trace.GuideReady && !trace.Accepting, "Guide is hidden until the first node is reached");
             trace.Reset(); Check(!trace.GuideReady, "Reset retained the guide");
         });
+        Test("Leaving the play grid discards even a complete Fire pattern until release", () =>
+        {
+            foreach (var exit in new[] { new V3(-.21f,0,0), new V3(0,.21f,0), new V3(0,0,-.11f) })
+            {
+                var trace = new FixedGridTrace(true);
+                trace.Step(default, true, .01f);
+                string pattern = SpellBindings.Default("Fire").Pattern;
+                foreach (char digit in pattern)
+                    trace.Step(FixedGridTrace.Node(digit - '0'), true, .05f);
+                Check(trace.PointCount == pattern.Length && trace.PointCount >= 2, "Fire setup failed");
+                Check(trace.Step(exit, true, .01f) == null && trace.AwaitingRelease && !trace.GuideReady
+                    && !trace.Accepting && trace.PointCount == 0 && trace.Points.Count == 0, "Cancelled input retained feedback");
+                trace.Step(default, true, .01f);
+                Check(!trace.Active && trace.Step(default, false, .15f) == null, "Cancelled Fire was selected on release");
+            }
+        });
         Test("Fixed grid is 25 centimetres square", () =>
         {
             Check((FixedGridTrace.Node(3) - FixedGridTrace.Node(1)).Length == .25f, "Wrong grid width");

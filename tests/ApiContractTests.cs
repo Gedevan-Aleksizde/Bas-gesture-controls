@@ -373,7 +373,12 @@ internal static partial class ApiContractTests
         Check(tkPrefix.Any(m => m.Name == "OwnsTelekinesis") && tkPrefix.Any(m => m.Name == "DrivesTelekinesis"), "Hardware release and zero axes cannot overwrite active gesture TK");
         var tickReferences = References(runtime.GetMethod("Tick", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
         Check(tickReferences.Any(m => m.Name == "TelekinesisClaims"), "Targeted TK acquisition takes priority over spell and wheel signs");
-        Check(tickReferences.Any(m => m.DeclaringType.FullName == "ImmersiveGestures.SwipeGesture" && m.Name == "get_TrailReady"), "Swipe trail uses delayed readiness instead of instant pose recognition");
+        var trailGate = plugin.GetType("ImmersiveGestures.SwipeGesture", true).GetMethod("ShowTrail");
+        var gateCalls = References(trailGate).ToArray();
+        Check(gateCalls.Any(m => m.Name == "get_TrailReady") && gateCalls.Any(m => m.Name == "get_HasHorizontalMotion")
+            && tickReferences.Contains(trailGate) && gateCalls.Any(m => m.Name == "get_PointCount")
+            && tickReferences.Any(m => m.Name == "get_VerticalCancelled"),
+            "Horizontal feedback respects spell segments and vertical cancellation");
         Check(References(runtime.GetMethod("ResetState", BindingFlags.NonPublic | BindingFlags.Instance)).Any(m => m.Name == "ResetTelekinesis"), "Scene and input resets clean up owned TK");
         var patterns = script.GetField("UsePatterns"); var signs = script.GetField("UseSigns");
         Check((bool)patterns.GetValue(null) && (bool)signs.GetValue(null), "Global spell switches default enabled");

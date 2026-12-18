@@ -180,6 +180,11 @@ namespace ImmersiveGestures
         public V3 LineStart { get; private set; }
         public V3 LineEnd { get; private set; }
         public bool HasHorizontalMotion => Math.Abs(LineEnd.X - LineStart.X) >= .02f;
+        // A straight swipe also crosses one outer grid node. Two nodes form a spell segment.
+        public bool ShowTrail(FixedGridTrace spell) => TrailReady && HasHorizontalMotion
+            && !(spell.Active && (spell.PointCount >= 2 || (spell.Accepting && spell.PointCount > 0)));
+        public bool VerticalCancelled { get; private set; }
+        private const float MaxVerticalDrift = .06f;
         public const float MinimumSwipeDistance = .60f;
         public BookAction Step(HandSample hand, bool shown, float dt, bool rightHand = false, V3? motionPosition = null, float bookWidth = 0)
         {
@@ -191,6 +196,17 @@ namespace ImmersiveGestures
                 return BookAction.None;
             }
             bool continuing = tracking && menuShown == shown && trackingRightHand == rightHand;
+            if (VerticalCancelled)
+            {
+                if (hand.Point && menuShown == shown && trackingRightHand == rightHand) return BookAction.None;
+                Reset();
+            }
+            if (continuing && hand.Point && Math.Abs(position.Y - start.Y) > MaxVerticalDrift)
+            {
+                Reset();
+                VerticalCancelled = true;
+                return BookAction.None;
+            }
             float margin = continuing ? .05f : 0;
             bool pose = hand.Point && hand.Position.Y > -.23f - margin && hand.Position.Y < .20f + margin
                 && (continuing || (hand.Position.Z > .12f && hand.Position.Z < .8f));
@@ -214,11 +230,11 @@ namespace ImmersiveGestures
             poseElapsed += dt;
             cooldown = Math.Max(0, cooldown - dt);
             LineStart = new V3(start.X, start.Y, planeDepth);
-            LineEnd = new V3(position.X, position.Y, planeDepth);
+            LineEnd = new V3(position.X, start.Y, planeDepth);
             V3 delta = position - start;
             if (Math.Abs(delta.X) >= .02f) moving = true;
             if (moving) elapsed += dt;
-            if (elapsed > 1f || Math.Abs(delta.Y) > .12f)
+            if (elapsed > 1f)
             {
                 Reset(); return BookAction.None;
             }
@@ -235,7 +251,7 @@ namespace ImmersiveGestures
             }
             return BookAction.None;
         }
-        public void Reset() { tracking = PoseActive = nextStroke = moving = false; elapsed = cooldown = poseElapsed = poseGap = 0; }
+        public void Reset() { VerticalCancelled = tracking = PoseActive = nextStroke = moving = false; elapsed = cooldown = poseElapsed = poseGap = 0; }
     }
 
     public sealed class ThumbClick
