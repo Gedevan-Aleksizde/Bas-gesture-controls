@@ -9,24 +9,23 @@ namespace ImmersiveGestures
         private readonly GameObject root;
         private readonly LineRenderer renderer;
         private readonly Material material;
-        private readonly bool tapered;
 
         internal SwipeTrail(Transform parent, string name = "Menu gesture line", bool spell = false)
         {
-            tapered = spell;
             root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.SetActive(false);
             renderer = root.AddComponent<LineRenderer>();
             renderer.useWorldSpace = true;
+            renderer.alignment = LineAlignment.View;
+            renderer.widthCurve = AnimationCurve.Constant(0f, 1f, 1f);
             renderer.positionCount = 0;
             renderer.numCapVertices = 3;
             renderer.numCornerVertices = 3;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             Color tint = spell ? new Color(.35f, 1f, .45f, .9f) : new Color(.2f, .8f, 1f, .9f);
-            renderer.startColor = tint;
-            renderer.endColor = spell ? new Color(tint.r, tint.g, tint.b, 0) : tint;
+            renderer.startColor = renderer.endColor = tint;
             Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit")
                 ?? Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/Unlit")
                 ?? Shader.Find("Unlit/Color");
@@ -41,8 +40,7 @@ namespace ImmersiveGestures
         internal void Show(System.Collections.Generic.IReadOnlyList<V3> points, Transform frame, float scale, float coordinateScale = 1)
         {
             if (points == null || points.Count < 2) { Hide(); return; }
-            renderer.startWidth = Mathf.Clamp(.008f * scale, .004f, .016f);
-            renderer.endWidth = tapered ? 0f : renderer.startWidth * .5f;
+            renderer.widthMultiplier = Mathf.Clamp(.008f * scale, .004f, .016f);
             renderer.positionCount = points.Count;
             for (int i = 0; i < points.Count; i++)
             {

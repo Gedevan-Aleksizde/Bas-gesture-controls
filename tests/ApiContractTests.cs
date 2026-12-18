@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 internal static partial class ApiContractTests
 {
     private static int passed;
-    private static IEnumerable<MemberInfo> References(MethodInfo method)
+    private static IEnumerable<MemberInfo> References(MethodBase method)
     {
         var codes = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(f => f.FieldType == typeof(OpCode)).Select(f => (OpCode)f.GetValue(null))
@@ -153,6 +153,13 @@ internal static partial class ApiContractTests
             Check(renderer?.GetProperty(property)?.CanWrite == true, "Trail feedback " + property);
         Check(renderer?.GetMethods().Any(m => m.Name == "SetPosition") == true, "Explicit feedback vertices");
         var lineShow = References(trail.GetMethod("Show", BindingFlags.NonPublic | BindingFlags.Instance)).ToArray();
+        var lineSetup = References(trail.GetConstructors(BindingFlags.NonPublic | BindingFlags.Instance).Single()).ToArray();
+        Check(lineSetup.Any(m => m.Name == "set_alignment") && lineSetup.Any(m => m.Name == "set_widthCurve")
+            && lineSetup.Any(m => m.Name == "Constant" && m.DeclaringType.Name == "AnimationCurve"),
+            "Gesture trails explicitly configure alignment and a constant width curve");
+        Check(lineShow.Any(m => m.Name == "set_widthMultiplier")
+            && !lineShow.Any(m => m.Name == "set_startWidth" || m.Name == "set_endWidth" || m.Name == "set_widthCurve"),
+            "Gesture trail updates scale the whole stroke uniformly");
         Check(lineShow.Any(m => m.Name == "SetPosition") && lineShow.Any(m => m.Name == "TransformPoint"), "Line vertices use their source coordinate frame");
         Check(trailReferences.Any(m => m.Name == "get_LineStart") && trailReferences.Any(m => m.Name == "get_LineEnd"), "Menu line draws the exact endpoints used by recognition");
         Type script = plugin.GetType("ImmersiveGestures.GestureScript", true);
